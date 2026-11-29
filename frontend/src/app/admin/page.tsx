@@ -894,15 +894,19 @@ export default function AdminDashboard() {
                         {/* Header Bar */}
                         <div style={{
                             display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            flexWrap: "wrap",
-                            gap: "0.85rem",
+                            flexDirection: "column",
+                            gap: "0.45rem",
                             marginBottom: "1rem",
                             paddingBottom: "0.9rem",
                             borderBottom: "1px solid rgba(255, 255, 255, 0.07)",
                         }}>
-                            <div>
+                            <div style={{
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                gap: "0.85rem",
+                            }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
                                     <span style={{ fontSize: "1.2rem" }}>🏛️</span>
                                     <h2 style={{ fontSize: "1.1rem", fontWeight: "900", color: "#f8fafc", margin: 0, letterSpacing: "-0.01em" }}>
@@ -922,57 +926,57 @@ export default function AdminDashboard() {
                                         {t("accountability_command_badge")}
                                     </span>
                                 </div>
-                                <p style={{ margin: "0.25rem 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                    {t("accountability_subtitle")}
-                                </p>
-                            </div>
 
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-                                {/* District Overall Clearance Metric */}
-                                <div style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "0.45rem",
-                                    padding: "0.35rem 0.8rem",
-                                    borderRadius: "99px",
-                                    background: districtClearancePct >= 70 ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
-                                    border: districtClearancePct >= 70 ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(245, 158, 11, 0.3)",
-                                    fontSize: "0.78rem",
-                                    fontWeight: "800",
-                                    color: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
-                                }}>
-                                    <span style={{
-                                        width: "7px",
-                                        height: "7px",
-                                        borderRadius: "50%",
-                                        background: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
-                                        boxShadow: "0 0 6px currentColor",
-                                        display: "inline-block"
-                                    }} />
-                                    <span>{t("accountability_clearance")} <strong>{districtClearancePct}%</strong></span>
-                                </div>
-
-                                {/* Reset Filter Button */}
-                                <button
-                                    onClick={() => setDepartmentFilter("All")}
-                                    style={{
-                                        padding: "0.35rem 0.85rem",
-                                        borderRadius: "99px",
-                                        fontSize: "0.75rem",
-                                        fontWeight: "700",
-                                        background: departmentFilter === "All" ? "rgba(99, 102, 241, 0.22)" : "rgba(255, 255, 255, 0.05)",
-                                        border: departmentFilter === "All" ? "1px solid #818cf8" : "1px solid var(--border)",
-                                        color: departmentFilter === "All" ? "#c7d2fe" : "var(--text-muted)",
-                                        cursor: "pointer",
-                                        transition: "all 0.2s ease",
-                                        display: "inline-flex",
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                                    {/* District Overall Clearance Metric */}
+                                    <div style={{
+                                        display: "flex",
                                         alignItems: "center",
-                                        gap: "0.35rem",
-                                    }}
-                                >
-                                    {departmentFilter === "All" ? t("accountability_all_depts") : t("accountability_reset_depts")}
-                                </button>
+                                        gap: "0.45rem",
+                                        padding: "0.35rem 0.8rem",
+                                        borderRadius: "99px",
+                                        background: districtClearancePct >= 70 ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
+                                        border: districtClearancePct >= 70 ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(245, 158, 11, 0.3)",
+                                        fontSize: "0.78rem",
+                                        fontWeight: "800",
+                                        color: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
+                                    }}>
+                                        <span style={{
+                                            width: "7px",
+                                            height: "7px",
+                                            borderRadius: "50%",
+                                            background: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
+                                            boxShadow: "0 0 6px currentColor",
+                                            display: "inline-block"
+                                        }} />
+                                        <span>{t("accountability_clearance")} <strong>{districtClearancePct}%</strong></span>
+                                    </div>
+
+                                    {/* Reset Filter Button */}
+                                    <button
+                                        onClick={() => setDepartmentFilter("All")}
+                                        style={{
+                                            padding: "0.35rem 0.85rem",
+                                            borderRadius: "99px",
+                                            fontSize: "0.75rem",
+                                            fontWeight: "700",
+                                            background: departmentFilter === "All" ? "rgba(99, 102, 241, 0.22)" : "rgba(255, 255, 255, 0.05)",
+                                            border: departmentFilter === "All" ? "1px solid #818cf8" : "1px solid var(--border)",
+                                            color: departmentFilter === "All" ? "#c7d2fe" : "var(--text-muted)",
+                                            cursor: "pointer",
+                                            transition: "all 0.2s ease",
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            gap: "0.35rem",
+                                        }}
+                                    >
+                                        {departmentFilter === "All" ? t("accountability_all_depts") : t("accountability_reset_depts")}
+                                    </button>
+                                </div>
                             </div>
+                            <p style={{ margin: "0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                                {t("accountability_subtitle")}
+                            </p>
                         </div>
 
                         {/* 5 Department Vertical Rows */}
@@ -1122,7 +1126,7 @@ export default function AdminDashboard() {
                 )}
 
                 {/* ── Filter Bar ── */}
-                <div className="admin-filter-bar">
+                <div className="admin-filter-bar" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
                     {/* Left: Status Filter Pills */}
                     <div className="admin-filter-status-group">
                         <span style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", marginRight: "0.2rem", flexShrink: 0 }}>
@@ -2291,7 +2295,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* ── Mobile View (Responsive Cards List) ── */}
-                <div className="admin-mobile-cards">
+                <div className="admin-mobile-cards" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
                     {filtered.map((c) => {
                         const pCfg = PRIORITY_CONFIG[c.priority] ?? PRIORITY_CONFIG.Medium;
                         const sCfg = STATUS_CONFIG[c.status] ?? STATUS_CONFIG.Pending;
@@ -2302,7 +2306,7 @@ export default function AdminDashboard() {
                                 key={c.id}
                                 className={`admin-mobile-card${isExpanded ? " admin-mobile-card--expanded" : ""}`}
                                 onClick={() => toggleRow(c.id)}
-                                style={{ borderTop: `4px solid ${pCfg.color}` }}
+                                style={{ borderTop: `4px solid ${pCfg.color}`, width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
                             >
                                 {/* Header */}
                                 <div className="admin-mobile-card-header">
