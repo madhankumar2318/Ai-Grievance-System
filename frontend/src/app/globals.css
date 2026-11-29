@@ -213,7 +213,19 @@ p {
   max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
-  overflow-x: hidden;
+}
+
+@media (min-width: 1280px) {
+  .container,
+  .admin-main-container {
+    max-width: 1400px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-main-container {
+    overflow-x: hidden !important;
+  }
 }
 
 @media (min-width: 640px) {
@@ -1008,7 +1020,11 @@ tbody tr:hover {
 }
 
 .admin-desktop-table {
-  display: block; /* acts as standard wrapper */
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-mobile-cards {

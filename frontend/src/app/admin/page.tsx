@@ -750,7 +750,7 @@ export default function AdminDashboard() {
 
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
-            <main className="container section admin-main-container" style={{ maxWidth: "1200px", width: "100%", overflowX: "hidden", boxSizing: "border-box" }}>
+            <main className="container section admin-main-container">
 
                 {/* ── Official Inter-District Transfer Notification ── */}
                 {transferNotice && !isTransferDismissed && (
@@ -1362,12 +1362,12 @@ export default function AdminDashboard() {
 
                 {/* ── Desktop View (Table) ── */}
                 <div className="admin-desktop-table">
-                    <div className="glass" style={{ borderRadius: "1.5rem", overflow: "hidden", border: "1px solid var(--border)", boxShadow: "var(--shadow-md)" }}>
-                        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+                    <div className="glass" style={{ borderRadius: "1.5rem", overflowX: "auto", overflowY: "hidden", border: "1px solid var(--border)", boxShadow: "var(--shadow-md)", width: "100%" }}>
+                        <table style={{ width: "100%", minWidth: "960px", borderCollapse: "collapse", textAlign: "left" }}>
                             <thead>
                                 <tr style={{ background: "rgba(99,102,241,0.05)", borderBottom: "1px solid var(--border)" }}>
                                     {[t("admin_col_id"), t("admin_col_subject"), t("admin_col_citizen"), t("admin_col_priority"), t("admin_col_status"), t("admin_col_attachments"), t("admin_col_actions")].map((h, i) => (
-                                        <th key={i} style={{ padding: "1.1rem 1.25rem", fontWeight: "700", fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
+                                        <th key={i} style={{ padding: "0.95rem 1rem", fontWeight: "700", fontSize: "0.75rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", whiteSpace: "nowrap" }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -1413,14 +1413,14 @@ export default function AdminDashboard() {
                                                 onMouseLeave={e => { if (!isExpanded) (e.currentTarget as HTMLTableRowElement).style.background = "transparent"; }}
                                             >
                                                 {/* ID */}
-                                                <td style={{ padding: "1.1rem 1.25rem", fontWeight: "700", fontFamily: "monospace", fontSize: "0.82rem", color: "var(--primary)", whiteSpace: "nowrap" }}>{c.id}</td>
+                                                <td style={{ padding: "0.95rem 1rem", fontWeight: "700", fontFamily: "monospace", fontSize: "0.82rem", color: "var(--primary)", whiteSpace: "nowrap" }}>{c.id}</td>
                                                 {/* Subject */}
-                                                <td style={{ padding: "1.1rem 1.25rem", minWidth: "260px" }}>
+                                                <td style={{ padding: "0.95rem 1rem", minWidth: "220px" }}>
                                                     <div style={{ fontWeight: "600", marginBottom: "0.2rem", lineHeight: 1.4 }}>{c.subject}</div>
                                                     <span style={{ fontSize: "0.7rem", padding: "0.15rem 0.55rem", borderRadius: "99px", background: "var(--border-subtle)", color: "var(--primary)", fontWeight: "700" }}>{c.category}</span>
                                                 </td>
                                                 {/* User */}
-                                                <td style={{ padding: "1.1rem 1.25rem", fontSize: "0.875rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
+                                                <td style={{ padding: "0.95rem 1rem", fontSize: "0.875rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                         <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.65rem", fontWeight: "800", color: "var(--text-muted)", flexShrink: 0 }}>
                                                             {c.user.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)}
@@ -1429,7 +1429,7 @@ export default function AdminDashboard() {
                                                     </div>
                                                 </td>
                                                 {/* Priority */}
-                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
+                                                <td style={{ padding: "0.95rem 1rem", whiteSpace: "nowrap" }}>
                                                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.3rem 0.75rem", borderRadius: "99px", fontSize: "0.75rem", fontWeight: "700", background: `${pCfg.color}18`, color: pCfg.color, border: `1px solid ${pCfg.color}35` }}>
                                                         {c.priority === "Critical" && (
                                                             <span style={{ width: 6, height: 6, borderRadius: "50%", background: pCfg.color, display: "inline-block", position: "relative" }}>
@@ -1482,7 +1482,7 @@ export default function AdminDashboard() {
                                                     })()}
                                                 </td>
                                                 {/* Status */}
-                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
+                                                <td style={{ padding: "0.95rem 1rem", whiteSpace: "nowrap" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                         <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: sCfg.dot, flexShrink: 0 }} />
                                                         <span style={{ fontSize: "0.875rem", fontWeight: "600" }}>{c.status}</span>
@@ -1505,7 +1505,7 @@ export default function AdminDashboard() {
                                                     })()}
                                                 </td>
                                                 {/* Attachments */}
-                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
+                                                <td style={{ padding: "0.95rem 1rem", whiteSpace: "nowrap" }}>
                                                     {c.attachments > 0 ? (
                                                         <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "#6366f1", background: "#6366f115", padding: "0.25rem 0.6rem", borderRadius: "99px", border: "1px solid #6366f130" }}>📎 {c.attachments}</span>
                                                     ) : (
@@ -1513,7 +1513,7 @@ export default function AdminDashboard() {
                                                     )}
                                                 </td>
                                                 {/* Actions */}
-                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }} onClick={e => e.stopPropagation()}>
+                                                <td style={{ padding: "0.95rem 1rem", whiteSpace: "nowrap" }} onClick={e => e.stopPropagation()}>
                                                     <button
                                                         onClick={() => toggleRow(c.id)}
                                                         style={{
