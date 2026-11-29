@@ -742,6 +742,44 @@ tbody tr:hover {
   min-width: 220px;
 }
 
+/* ── Department Scorecard Alignment ── */
+.dept-scorecard-pct {
+  font-family: monospace;
+  font-size: 0.88rem;
+  font-weight: 900;
+  width: 48px;
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.dept-scorecard-workload {
+  font-size: 0.8rem;
+  text-align: right;
+  width: 165px;
+  min-width: 165px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dept-scorecard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.25rem 0.65rem;
+  border-radius: 99px;
+  width: 135px;
+  min-width: 135px;
+  max-width: 135px;
+  justify-content: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
 @media (max-width: 1024px) {
   .admin-stats-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -883,6 +921,16 @@ tbody tr:hover {
     width: 100% !important;
     margin-left: 0 !important;
     justify-content: space-between !important;
+  }
+  .dept-scorecard-workload {
+    width: auto !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+  .dept-scorecard-badge {
+    width: auto !important;
+    min-width: 105px !important;
+    max-width: none !important;
   }
 }
 

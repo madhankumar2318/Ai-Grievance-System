@@ -1087,21 +1087,14 @@ export default function AdminDashboard() {
                                             </div>
 
                                             {/* Percentage Display */}
-                                            <div style={{
-                                                fontFamily: "monospace",
-                                                fontSize: "0.88rem",
-                                                fontWeight: "900",
-                                                color: barColor,
-                                                width: "44px",
-                                                textAlign: "right",
-                                            }}>
+                                            <div className="dept-scorecard-pct" style={{ color: barColor }}>
                                                 {sc.resolutionPct}%
                                             </div>
                                         </div>
 
                                         {/* 3. Workload & Status Badges */}
                                         <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 0 }}>
-                                            <div style={{ fontSize: "0.8rem", textAlign: "right" }}>
+                                            <div className="dept-scorecard-workload">
                                                 <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399" }}>
                                                     {sc.pending} pending
                                                 </span>
@@ -1111,19 +1104,10 @@ export default function AdminDashboard() {
                                                 </span>
                                             </div>
 
-                                            <div style={{
-                                                display: "inline-flex",
-                                                alignItems: "center",
-                                                gap: "0.3rem",
-                                                fontSize: "0.72rem",
-                                                fontWeight: "800",
+                                            <div className="dept-scorecard-badge" style={{
                                                 color: sc.healthColor,
                                                 background: `${sc.healthColor}16`,
-                                                padding: "0.22rem 0.65rem",
-                                                borderRadius: "99px",
                                                 border: `1px solid ${sc.healthColor}35`,
-                                                minWidth: "115px",
-                                                justifyContent: "center",
                                             }}>
                                                 <span>{sc.healthStatus}</span>
                                             </div>
