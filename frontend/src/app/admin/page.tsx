@@ -1453,39 +1453,40 @@ export default function AdminDashboard() {
                                                         )}
                                                         {c.priority}
                                                     </span>
-                                                    {c.description && c.description.includes("[COLLECTOR_DIRECTIVE:") && (() => {
+                                                    {/* Compact active directive pill on outer table (hidden when resolved to keep rows clean) */}
+                                                    {c.status !== "Resolved" && c.status !== "Rejected" && c.description && c.description.includes("[COLLECTOR_DIRECTIVE:") && (() => {
                                                         const dir = parseEmbeddedTag<EmbeddedDirective>(c.description, "COLLECTOR_DIRECTIVE");
                                                         const atr = parseEmbeddedTag<{ resolvedAt?: string }>(c.description, "ACTION_TAKEN_REPORT");
                                                         const sla = dir ? computeDirectiveSlaStatus(dir.issuedAt, dir.priorityTarget, c.status, dir.deadlineHours, Date.now(), atr?.resolvedAt) : null;
                                                         return (
-                                                            <div style={{ marginTop: "0.3rem", display: "flex", flexDirection: "column", gap: "0.22rem", alignItems: "flex-start" }}>
+                                                            <div style={{ marginTop: "0.25rem", display: "inline-flex", alignItems: "center", gap: "0.25rem", flexWrap: "wrap" }}>
                                                                 <span style={{
                                                                     display: "inline-flex",
                                                                     alignItems: "center",
                                                                     gap: "0.25rem",
-                                                                    padding: "0.15rem 0.5rem",
+                                                                    padding: "0.15rem 0.45rem",
                                                                     borderRadius: "99px",
-                                                                    background: "linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.15))",
-                                                                    border: "1px solid rgba(245, 158, 11, 0.5)",
+                                                                    background: "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.12))",
+                                                                    border: "1px solid rgba(245, 158, 11, 0.45)",
                                                                     color: "#fbbf24",
-                                                                    fontSize: "0.68rem",
+                                                                    fontSize: "0.66rem",
                                                                     fontWeight: "800",
-                                                                    boxShadow: "0 0 10px rgba(245, 158, 11, 0.2)",
+                                                                    boxShadow: "0 0 8px rgba(245, 158, 11, 0.15)",
                                                                     whiteSpace: "nowrap"
                                                                 }}>
                                                                     <span>🏛️</span>
-                                                                    <span>Collector Directive</span>
+                                                                    <span>Directive</span>
                                                                 </span>
-                                                                {sla && (
+                                                                {sla && !sla.isResolved && (
                                                                     <span style={{
                                                                         display: "inline-flex",
                                                                         alignItems: "center",
-                                                                        padding: "0.1rem 0.45rem",
+                                                                        padding: "0.1rem 0.4rem",
                                                                         borderRadius: "99px",
                                                                         background: sla.bg,
                                                                         border: `1px solid ${sla.border}`,
                                                                         color: sla.color,
-                                                                        fontSize: "0.65rem",
+                                                                        fontSize: "0.62rem",
                                                                         fontWeight: "800",
                                                                         whiteSpace: "nowrap"
                                                                     }}>
@@ -2346,6 +2347,12 @@ export default function AdminDashboard() {
                                         <span style={{ width: 6, height: 6, borderRadius: "50%", background: sCfg.dot }} />
                                         {c.status}
                                     </span>
+                                    {/* Show compact directive tag only if active/unresolved */}
+                                    {c.status !== "Resolved" && c.status !== "Rejected" && c.description && c.description.includes("[COLLECTOR_DIRECTIVE:") && (
+                                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem", padding: "0.15rem 0.55rem", borderRadius: "99px", fontSize: "0.68rem", fontWeight: "800", background: "rgba(245, 158, 11, 0.18)", color: "#fbbf24", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
+                                            🏛️ Directive
+                                        </span>
+                                    )}
                                 </div>
 
                                 {/* Meta details bar (collapsible trigger hint) */}
@@ -2363,12 +2370,61 @@ export default function AdminDashboard() {
                                     if (atrMatch) {
                                         try { atrData = JSON.parse(atrMatch[1]); } catch {}
                                     }
+                                    const directiveMatch = (c.description || "").match(/\[COLLECTOR_DIRECTIVE:([\s\S]*?)\]/);
+                                    let directiveData: CollectorDirectiveData | null = null;
+                                    if (directiveMatch) {
+                                        try { directiveData = JSON.parse(directiveMatch[1]); } catch {}
+                                    }
                                     const photoMatch = (c.description || "").match(/\[EVIDENCE_PHOTO:([^\]]+)\]/);
                                     const evidencePhoto = photoMatch ? photoMatch[1] : null;
                                     const cleanDesc = stripEmbeddedTags(c.description || "");
 
                                     return (
                                         <div className="admin-mobile-card-details">
+                                            {/* Collector Directive Official Order Card inside Mobile Details */}
+                                            {directiveData && (() => {
+                                                const sla = computeDirectiveSlaStatus(
+                                                    directiveData.issuedAt,
+                                                    directiveData.priorityTarget,
+                                                    c.status,
+                                                    directiveData.deadlineHours,
+                                                    Date.now(),
+                                                    atrData?.resolvedAt
+                                                );
+                                                return (
+                                                    <div style={{
+                                                        padding: "0.85rem",
+                                                        borderRadius: "0.75rem",
+                                                        background: sla.isDelayedResolution
+                                                            ? "linear-gradient(135deg, rgba(251, 146, 60, 0.16), rgba(194, 65, 12, 0.08))"
+                                                            : sla.isOverdue
+                                                            ? "linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(185, 28, 28, 0.08))"
+                                                            : sla.isResolved
+                                                            ? "linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(5, 150, 105, 0.08))"
+                                                            : "linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08))",
+                                                        border: `1.5px solid ${sla.isDelayedResolution ? "rgba(251, 146, 60, 0.5)" : sla.isOverdue ? "rgba(239, 68, 68, 0.5)" : sla.isResolved ? "rgba(16, 185, 129, 0.45)" : "rgba(245, 158, 11, 0.45)"}`,
+                                                        marginBottom: "0.85rem",
+                                                    }}>
+                                                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.35rem" }}>
+                                                            <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                                                                <span style={{ fontSize: "1.1rem" }}>🏛️</span>
+                                                                <span style={{ fontWeight: "800", color: "#fbbf24", fontSize: "0.82rem" }}>
+                                                                    Directive (#{directiveData.orderId})
+                                                                </span>
+                                                            </div>
+                                                            <span style={{ padding: "0.15rem 0.5rem", borderRadius: "99px", background: sla.bg, color: sla.color, fontSize: "0.68rem", fontWeight: "800", border: `1px solid ${sla.border}` }}>
+                                                                {sla.label}
+                                                            </span>
+                                                        </div>
+                                                        <p style={{ margin: "0.25rem 0 0.35rem", fontSize: "0.8rem", color: "#fef3c7", fontStyle: "italic", lineHeight: "1.4", wordBreak: "break-word" }}>
+                                                            "{directiveData.directiveNote}"
+                                                        </p>
+                                                        <div style={{ fontSize: "0.68rem", color: "rgba(253, 230, 138, 0.75)" }}>
+                                                            Issued by {directiveData.officerName || "District Magistrate"}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })()}
                                             {/* Description */}
                                             <div>
                                                 <div style={{ fontSize: "0.68rem", fontWeight: "800", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.3rem" }}>
