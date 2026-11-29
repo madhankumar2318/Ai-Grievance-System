@@ -1019,7 +1019,7 @@ export default function AdminDashboard() {
                                         }}
                                     >
                                         {/* 1. Department Identity Column */}
-                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: "230px", minWidth: "210px", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: lang === "ta" ? "255px" : "230px", minWidth: lang === "ta" ? "240px" : "210px", flexShrink: 0 }}>
                                             <div style={{
                                                 width: "34px",
                                                 height: "34px",
@@ -1034,13 +1034,15 @@ export default function AdminDashboard() {
                                             }}>
                                                 {sc.icon}
                                             </div>
-                                            <div style={{ minWidth: 0, flex: 1 }}>
+                                            <div style={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
                                                 <div style={{
                                                     fontWeight: "800",
-                                                    fontSize: "0.88rem",
+                                                    fontSize: lang === "ta" ? "0.82rem" : "0.88rem",
                                                     color: "#ffffff",
                                                     lineHeight: 1.25,
                                                     whiteSpace: "nowrap",
+                                                    overflow: "hidden",
+                                                    textOverflow: "ellipsis",
                                                 }}>
                                                     {translateDepartment(sc.name, lang)}
                                                 </div>

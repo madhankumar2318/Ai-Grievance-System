@@ -612,13 +612,13 @@ const translations: Record<Language, Translations> = {
         accountability_all_depts: "✓ அனைத்தும் (5 துறைகள்)",
         accountability_reset_depts: "அனைத்து துறைகளுக்கும் மீட்டமைக்க",
         accountability_active_filter: "● செயலில் உள்ள வடிகட்டி",
-        accountability_pending: "நிலுவையில்",
-        accountability_resolved: "தீர்க்கப்பட்டது",
-        status_on_track: "🟢 சீராக உள்ளது",
-        status_directive_active: "🏛️ ஆட்சியர் ஆணை செயலில்",
+        accountability_pending: "நிலுவை",
+        accountability_resolved: "தீர்வு",
+        status_on_track: "🟢 சீரானது",
+        status_directive_active: "🏛️ ஆணை செயலில்",
         status_critical_risk: "🚨 தீவிர ஆபத்து",
-        status_action_needed: "🔴 உடனடி நடவடிக்கை தேவை",
-        status_cleared: "✓ 100% தீர்க்கப்பட்டது",
+        status_action_needed: "🔴 நடவடிக்கை தேவை",
+        status_cleared: "✓ 100% தீர்வு",
         // Admin filter bar
         admin_filter_status: "நிலை:",
         admin_filter_collector: "ஆட்சியர்:",
@@ -743,11 +743,11 @@ export function translateRole(role: string, lang: Language): string {
 
 export function translateHealthStatus(status: string, lang: Language): string {
     if (lang !== "ta") return status;
-    if (status.includes("On Track")) return "🟢 சீராக உள்ளது";
-    if (status.includes("Directive Active")) return "🏛️ ஆட்சியர் ஆணை செயலில்";
+    if (status.includes("On Track")) return "🟢 சீரானது";
+    if (status.includes("Directive Active")) return "🏛️ ஆணை செயலில்";
     if (status.includes("Critical Risk")) return "🚨 தீவிர ஆபத்து";
-    if (status.includes("Action Needed")) return "🔴 உடனடி நடவடிக்கை தேவை";
-    if (status.includes("100% Cleared")) return "✓ 100% தீர்க்கப்பட்டது";
+    if (status.includes("Action Needed")) return "🔴 நடவடிக்கை தேவை";
+    if (status.includes("100% Cleared")) return "✓ 100% தீர்வு";
     return status;
 }
 
