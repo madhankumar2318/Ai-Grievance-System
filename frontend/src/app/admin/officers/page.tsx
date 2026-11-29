@@ -1282,14 +1282,25 @@ export default function DistrictOfficersPage() {
                                             </div>
 
                                             {/* Bottom Action Footer */}
-                                            <div style={{ display: "flex", gap: "0.5rem", marginTop: "auto", paddingTop: "0.5rem" }}>
+                                            <div
+                                                style={{
+                                                    display: "flex",
+                                                    flexDirection: "column",
+                                                    gap: "0.5rem",
+                                                    marginTop: "auto",
+                                                    paddingTop: "0.75rem",
+                                                    borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                                                    width: "100%",
+                                                }}
+                                            >
+                                                {/* Row 1: Full-width Primary Inspect Action */}
                                                 <Link
                                                     href={`/admin?dept=${encodeURIComponent(officer.category)}`}
                                                     className="btn btn-primary"
                                                     style={{
-                                                        flex: 1,
-                                                        padding: "0.55rem 0.75rem",
-                                                        fontSize: "0.78rem",
+                                                        width: "100%",
+                                                        padding: "0.6rem 0.85rem",
+                                                        fontSize: "0.82rem",
                                                         fontWeight: "700",
                                                         textAlign: "center",
                                                         textDecoration: "none",
@@ -1297,58 +1308,100 @@ export default function DistrictOfficersPage() {
                                                         display: "flex",
                                                         alignItems: "center",
                                                         justifyContent: "center",
-                                                        gap: "0.4rem",
+                                                        gap: "0.45rem",
+                                                        boxSizing: "border-box",
+                                                        letterSpacing: "0.01em",
                                                     }}
                                                 >
                                                     <span>🔍</span>
                                                     <span>Inspect Grievances ({officer.totalAssigned})</span>
                                                 </Link>
-                                                <a
-                                                    href={`tel:${officer.phone}`}
-                                                    style={{
-                                                        padding: "0.55rem 0.85rem",
-                                                        borderRadius: "0.65rem",
-                                                        background: "rgba(255, 255, 255, 0.05)",
-                                                        border: "1px solid rgba(255, 255, 255, 0.1)",
-                                                        color: "#f8fafc",
-                                                        textDecoration: "none",
-                                                        fontSize: "0.78rem",
-                                                        fontWeight: "700",
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        gap: "0.3rem",
-                                                    }}
-                                                    title={`Call ${officer.name}`}
-                                                >
-                                                    📞 Call
-                                                </a>
 
-                                                {/* District Collector Official Transfer Action */}
-                                                {isDistrictHead && officer.email.toLowerCase() !== user?.email?.toLowerCase() && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleOpenTransferModal(officer)}
+                                                {/* Row 2: Secondary Actions (Call & Transfer split 50/50, or Call full-width) */}
+                                                {isDistrictHead && officer.email.toLowerCase() !== user?.email?.toLowerCase() ? (
+                                                    <div
                                                         style={{
+                                                            display: "grid",
+                                                            gridTemplateColumns: "1fr 1fr",
+                                                            gap: "0.5rem",
+                                                            width: "100%",
+                                                        }}
+                                                    >
+                                                        <a
+                                                            href={`tel:${officer.phone}`}
+                                                            style={{
+                                                                padding: "0.55rem 0.65rem",
+                                                                borderRadius: "0.65rem",
+                                                                background: "rgba(255, 255, 255, 0.05)",
+                                                                border: "1px solid rgba(255, 255, 255, 0.12)",
+                                                                color: "#f8fafc",
+                                                                textDecoration: "none",
+                                                                fontSize: "0.78rem",
+                                                                fontWeight: "700",
+                                                                display: "flex",
+                                                                alignItems: "center",
+                                                                justifyContent: "center",
+                                                                gap: "0.35rem",
+                                                                boxSizing: "border-box",
+                                                                transition: "all 0.2s ease",
+                                                            }}
+                                                            title={`Call ${officer.name}`}
+                                                        >
+                                                            <span>📞</span>
+                                                            <span>Call</span>
+                                                        </a>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenTransferModal(officer)}
+                                                            style={{
+                                                                padding: "0.55rem 0.65rem",
+                                                                borderRadius: "0.65rem",
+                                                                background: "linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.24))",
+                                                                border: "1px solid rgba(245, 158, 11, 0.45)",
+                                                                color: "#fbbf24",
+                                                                fontSize: "0.78rem",
+                                                                fontWeight: "700",
+                                                                cursor: "pointer",
+                                                                display: "inline-flex",
+                                                                alignItems: "center",
+                                                                justifyContent: "center",
+                                                                gap: "0.35rem",
+                                                                whiteSpace: "nowrap",
+                                                                boxSizing: "border-box",
+                                                                transition: "all 0.2s ease",
+                                                            }}
+                                                            title={`Sanction official inter-district or departmental transfer for ${officer.name}`}
+                                                        >
+                                                            <span>🔄</span>
+                                                            <span>Transfer</span>
+                                                        </button>
+                                                    </div>
+                                                ) : (
+                                                    <a
+                                                        href={`tel:${officer.phone}`}
+                                                        style={{
+                                                            width: "100%",
                                                             padding: "0.55rem 0.85rem",
                                                             borderRadius: "0.65rem",
-                                                            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.25))",
-                                                            border: "1px solid rgba(245, 158, 11, 0.45)",
-                                                            color: "#fbbf24",
+                                                            background: "rgba(255, 255, 255, 0.05)",
+                                                            border: "1px solid rgba(255, 255, 255, 0.12)",
+                                                            color: "#f8fafc",
+                                                            textDecoration: "none",
                                                             fontSize: "0.78rem",
                                                             fontWeight: "700",
-                                                            cursor: "pointer",
-                                                            display: "inline-flex",
+                                                            display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            gap: "0.3rem",
-                                                            whiteSpace: "nowrap",
+                                                            gap: "0.4rem",
+                                                            boxSizing: "border-box",
+                                                            transition: "all 0.2s ease",
                                                         }}
-                                                        title={`Sanction official inter-district or departmental transfer for ${officer.name}`}
+                                                        title={`Call ${officer.name}`}
                                                     >
-                                                        <span>🔄</span>
-                                                        <span>Transfer</span>
-                                                    </button>
+                                                        <span>📞</span>
+                                                        <span>Call Officer</span>
+                                                    </a>
                                                 )}
                                             </div>
                                         </div>
