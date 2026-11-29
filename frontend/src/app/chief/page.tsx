@@ -186,6 +186,8 @@ export default function ChiefDashboard() {
     const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
     const [isViewerOpen, setIsViewerOpen] = useState(false);
     const [selectedDistrictFilter, setSelectedDistrictFilter] = useState("all");
+    const [leaderboardView, setLeaderboardView] = useState<"active" | "all">("active");
+    const [leaderboardSearch, setLeaderboardSearch] = useState("");
     const [isPrinting, setIsPrinting] = useState(false);
     const isPrintStatePushed = useRef(false);
 
@@ -319,19 +321,26 @@ export default function ChiefDashboard() {
         fetchRetirementNotices();
     }, []);
 
-    /* ── Derived Stats ──────────────────────────────────────────────────── */
-    const total       = complaints.length;
-    const pending     = complaints.filter(c => c.status === "Pending").length;
-    const resolved    = complaints.filter(c => c.status === "Resolved").length;
-    const inProgress  = complaints.filter(c => c.status === "In Progress").length;
-    const critical    = complaints.filter(c => c.priority === "Critical").length;
+    /* ── Filtered complaints for current jurisdiction ── */
+    const filteredComplaints = useMemo(() => {
+        if (selectedDistrictFilter === "all") return complaints;
+        const dLower = selectedDistrictFilter.toLowerCase();
+        return complaints.filter(c => (c.location || "").toLowerCase().includes(dLower));
+    }, [complaints, selectedDistrictFilter]);
+
+    /* ── Derived Stats (Bound reactively to selected district) ── */
+    const total       = filteredComplaints.length;
+    const pending     = filteredComplaints.filter(c => c.status === "Pending").length;
+    const resolved    = filteredComplaints.filter(c => c.status === "Resolved").length;
+    const inProgress  = filteredComplaints.filter(c => c.status === "In Progress").length;
+    const critical    = filteredComplaints.filter(c => c.priority === "Critical").length;
     const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
 
     const categoryCounts = useMemo(() =>
-        complaints.reduce<Record<string, number>>((acc, c) => {
+        filteredComplaints.reduce<Record<string, number>>((acc, c) => {
             acc[c.category] = (acc[c.category] || 0) + 1; return acc;
         }, {}),
-    [complaints]);
+    [filteredComplaints]);
 
     const pieData = useMemo(() =>
         Object.entries(categoryCounts).map(([name, value]) => ({ name, value })),
@@ -340,15 +349,15 @@ export default function ChiefDashboard() {
     const priorityBarData = useMemo(() =>
         Object.entries(PRIORITY_COLORS).map(([name]) => ({
             name,
-            count: complaints.filter(c => c.priority === name).length,
+            count: filteredComplaints.filter(c => c.priority === name).length,
         })),
-    [complaints]);
+    [filteredComplaints]);
 
     const priorityCounts = useMemo(() =>
-        complaints.reduce<Record<string, number>>((acc, c) => {
+        filteredComplaints.reduce<Record<string, number>>((acc, c) => {
             acc[c.priority] = (acc[c.priority] || 0) + 1; return acc;
         }, {}),
-    [complaints]);
+    [filteredComplaints]);
 
     /* ── Build real 7-day trend from actual complaint timestamps ───────── */
     const trendData = useMemo(() => {
@@ -357,7 +366,7 @@ export default function ChiefDashboard() {
         const resolvedMap: Record<string, number> = {};
         days.forEach(d => { filedMap[d] = 0; resolvedMap[d] = 0; });
 
-        complaints.forEach(c => {
+        filteredComplaints.forEach(c => {
             const filedKey = formatDayKey(c.created_at);
             if (filedKey in filedMap) filedMap[filedKey]++;
 
@@ -372,13 +381,56 @@ export default function ChiefDashboard() {
             Filed: filedMap[day],
             Resolved: resolvedMap[day],
         }));
-    }, [complaints]);
+    }, [filteredComplaints]);
 
-    const filteredComplaints = useMemo(() => {
-        if (selectedDistrictFilter === "all") return complaints;
-        const dLower = selectedDistrictFilter.toLowerCase();
-        return complaints.filter(c => (c.location || "").toLowerCase().includes(dLower));
-    }, [complaints, selectedDistrictFilter]);
+    /* ── Statewide District Governance Performance Leaderboard ── */
+    const districtLeaderboard = useMemo(() => {
+        const stats = TAMIL_NADU_DISTRICTS.map(district => {
+            const dLower = district.toLowerCase();
+            const dComplaints = complaints.filter(c => (c.location || "").toLowerCase().includes(dLower));
+            const dTotal = dComplaints.length;
+            const dResolved = dComplaints.filter(c => c.status === "Resolved").length;
+            const dPending = dComplaints.filter(c => c.status === "Pending" || c.status === "In Progress").length;
+            const dCritical = dComplaints.filter(c => c.priority === "Critical" && c.status !== "Resolved").length;
+            const rate = dTotal > 0 ? Math.round((dResolved / dTotal) * 100) : 0;
+
+            let healthGrade = "Grade A";
+            let healthColor = "#10b981";
+            let healthLabel = "High Efficiency";
+            if (dCritical > 0 || (dTotal > 0 && rate < 60)) {
+                healthGrade = "Grade C";
+                healthColor = "#ef4444";
+                healthLabel = "Critical Backlog Alert";
+            } else if (dPending > 1 || (dTotal > 0 && rate < 85)) {
+                healthGrade = "Grade B";
+                healthColor = "#f59e0b";
+                healthLabel = "Moderate Backlog";
+            }
+
+            return {
+                district,
+                total: dTotal,
+                resolved: dResolved,
+                pending: dPending,
+                critical: dCritical,
+                rate,
+                healthGrade,
+                healthColor,
+                healthLabel,
+                hasActiveCases: dTotal > 0,
+            };
+        });
+
+        return stats.sort((a, b) => {
+            if (a.hasActiveCases && !b.hasActiveCases) return -1;
+            if (!a.hasActiveCases && b.hasActiveCases) return 1;
+            if (a.hasActiveCases && b.hasActiveCases) {
+                if (b.rate !== a.rate) return b.rate - a.rate;
+                return b.total - a.total;
+            }
+            return a.district.localeCompare(b.district);
+        });
+    }, [complaints]);
 
     /* ── Render ─────────────────────────────────────────────────────────── */
     const statusLabel = (s: string) =>
@@ -466,6 +518,92 @@ export default function ChiefDashboard() {
                         >
                             {t("chief_export_pdf")}
                         </button>
+                    </div>
+                </div>
+
+                {/* ── Global State District Command Bar ── */}
+                <div className="no-print glass" style={{
+                    padding: "1rem 1.35rem",
+                    borderRadius: "1.15rem",
+                    marginBottom: "2rem",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "1rem",
+                    border: "1px solid rgba(99, 102, 241, 0.25)",
+                    background: "linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(236, 72, 153, 0.05))",
+                    boxShadow: "0 4px 20px rgba(0, 0, 0, 0.2)",
+                }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", flexWrap: "wrap" }}>
+                        <div style={{
+                            width: "42px",
+                            height: "42px",
+                            borderRadius: "12px",
+                            background: "linear-gradient(135deg, #6366f1, #ec4899)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "1.3rem",
+                            boxShadow: "0 4px 14px rgba(99, 102, 241, 0.35)",
+                            flexShrink: 0
+                        }}>
+                            📍
+                        </div>
+                        <div>
+                            <div style={{ fontSize: "0.72rem", fontWeight: "800", color: "#a5b4fc", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                                Active Surveillance Scope
+                            </div>
+                            <div style={{ fontSize: "1.1rem", fontWeight: "900", color: "#f8fafc" }}>
+                                {selectedDistrictFilter === "all" ? "Tamil Nadu (All 38 Districts Command)" : `${selectedDistrictFilter} District Collectorate Jurisdiction`}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+                        <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: "600" }}>
+                            Switch Jurisdiction:
+                        </span>
+                        <select
+                            value={selectedDistrictFilter}
+                            onChange={e => setSelectedDistrictFilter(e.target.value)}
+                            style={{
+                                padding: "0.6rem 1.1rem",
+                                borderRadius: "0.65rem",
+                                background: "var(--bg-card)",
+                                color: "var(--text-main)",
+                                border: "1.5px solid rgba(99, 102, 241, 0.4)",
+                                fontWeight: "700",
+                                fontSize: "0.85rem",
+                                cursor: "pointer",
+                                minWidth: "230px",
+                                outline: "none",
+                                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                            }}
+                        >
+                            <option value="all">🏛️ Tamil Nadu (All 38 Districts)</option>
+                            {TAMIL_NADU_DISTRICTS.map(d => (
+                                <option key={d} value={d}>📍 {d} District</option>
+                            ))}
+                        </select>
+                        {selectedDistrictFilter !== "all" && (
+                            <button
+                                onClick={() => setSelectedDistrictFilter("all")}
+                                style={{
+                                    padding: "0.6rem 0.95rem",
+                                    borderRadius: "0.65rem",
+                                    background: "rgba(239, 68, 68, 0.12)",
+                                    border: "1px solid rgba(239, 68, 68, 0.3)",
+                                    color: "#f87171",
+                                    fontSize: "0.8rem",
+                                    fontWeight: "700",
+                                    cursor: "pointer",
+                                    transition: "all 0.15s ease",
+                                }}
+                            >
+                                ✕ Reset to All Districts
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -557,6 +695,333 @@ export default function ChiefDashboard() {
                                 sub={total > 0 ? `${resolved} of ${total} resolved` : "No data yet"} />
                         </>
                     )}
+                </div>
+
+                {/* ── District Governance Performance Leaderboard & Health Scorecard ── */}
+                <div className="glass no-print" style={{
+                    padding: "2rem",
+                    borderRadius: "1.5rem",
+                    marginBottom: "2.5rem",
+                    border: "1px solid rgba(99, 102, 241, 0.25)",
+                    background: "linear-gradient(180deg, rgba(15, 15, 26, 0.75), rgba(15, 15, 26, 0.95))",
+                    boxShadow: "0 8px 32px rgba(0, 0, 0, 0.35)",
+                }}>
+                    {/* Header */}
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                            <div style={{
+                                width: "48px",
+                                height: "48px",
+                                borderRadius: "14px",
+                                background: "linear-gradient(135deg, #f59e0b, #d97706)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "1.6rem",
+                                boxShadow: "0 6px 18px rgba(245, 158, 11, 0.35)",
+                                flexShrink: 0
+                            }}>
+                                🏆
+                            </div>
+                            <div>
+                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: "rgba(245, 158, 11, 0.15)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.25rem" }}>
+                                    ⚡ STATE CABINET GOVERNANCE INDEX
+                                </div>
+                                <h2 style={{ fontSize: "1.45rem", fontWeight: "900", margin: 0, color: "#f8fafc" }}>
+                                    Tamil Nadu District Performance &amp; Collectorate Leaderboard
+                                </h2>
+                                <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", margin: "0.3rem 0 0" }}>
+                                    Real-time ranking of all 38 District Collectorates by grievance resolution rate, speed, and critical backlog
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Search & Toggle Controls */}
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+                            <div style={{ display: "flex", background: "rgba(255, 255, 255, 0.04)", padding: "0.25rem", borderRadius: "0.6rem", border: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                                <button
+                                    onClick={() => setLeaderboardView("active")}
+                                    style={{
+                                        padding: "0.4rem 0.85rem",
+                                        borderRadius: "0.45rem",
+                                        border: "none",
+                                        background: leaderboardView === "active" ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "transparent",
+                                        color: leaderboardView === "active" ? "#ffffff" : "var(--text-muted)",
+                                        fontWeight: "700",
+                                        fontSize: "0.78rem",
+                                        cursor: "pointer",
+                                        transition: "all 0.15s ease",
+                                    }}
+                                >
+                                    Active Jurisdictions ({districtLeaderboard.filter(d => d.hasActiveCases).length})
+                                </button>
+                                <button
+                                    onClick={() => setLeaderboardView("all")}
+                                    style={{
+                                        padding: "0.4rem 0.85rem",
+                                        borderRadius: "0.45rem",
+                                        border: "none",
+                                        background: leaderboardView === "all" ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "transparent",
+                                        color: leaderboardView === "all" ? "#ffffff" : "var(--text-muted)",
+                                        fontWeight: "700",
+                                        fontSize: "0.78rem",
+                                        cursor: "pointer",
+                                        transition: "all 0.15s ease",
+                                    }}
+                                >
+                                    All 38 Districts
+                                </button>
+                            </div>
+
+                            <input
+                                type="text"
+                                placeholder="🔍 Search district..."
+                                value={leaderboardSearch}
+                                onChange={e => setLeaderboardSearch(e.target.value)}
+                                style={{
+                                    padding: "0.45rem 0.85rem",
+                                    borderRadius: "0.6rem",
+                                    background: "rgba(255, 255, 255, 0.04)",
+                                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                                    color: "#f8fafc",
+                                    fontSize: "0.8rem",
+                                    outline: "none",
+                                    width: "160px",
+                                }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* Statewide Health Overview Ribbon */}
+                    <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                        gap: "0.75rem",
+                        marginBottom: "1.5rem",
+                    }}>
+                        <div style={{
+                            padding: "0.85rem 1rem",
+                            borderRadius: "0.75rem",
+                            background: "rgba(16, 185, 129, 0.08)",
+                            border: "1px solid rgba(16, 185, 129, 0.25)",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem"
+                        }}>
+                            <span style={{ fontSize: "1.5rem" }}>🟢</span>
+                            <div>
+                                <div style={{ fontSize: "1.25rem", fontWeight: "900", color: "#10b981", lineHeight: 1 }}>
+                                    {districtLeaderboard.filter(d => d.healthGrade === "Grade A" && d.hasActiveCases).length} Districts
+                                </div>
+                                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                                    Grade A · High Efficiency (&ge;85% Resolved)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{
+                            padding: "0.85rem 1rem",
+                            borderRadius: "0.75rem",
+                            background: "rgba(245, 158, 11, 0.08)",
+                            border: "1px solid rgba(245, 158, 11, 0.25)",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem"
+                        }}>
+                            <span style={{ fontSize: "1.5rem" }}>🟡</span>
+                            <div>
+                                <div style={{ fontSize: "1.25rem", fontWeight: "900", color: "#f59e0b", lineHeight: 1 }}>
+                                    {districtLeaderboard.filter(d => d.healthGrade === "Grade B" && d.hasActiveCases).length} Districts
+                                </div>
+                                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                                    Grade B · Moderate Backlog Under Review
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style={{
+                            padding: "0.85rem 1rem",
+                            borderRadius: "0.75rem",
+                            background: "rgba(239, 68, 68, 0.08)",
+                            border: "1px solid rgba(239, 68, 68, 0.25)",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem"
+                        }}>
+                            <span style={{ fontSize: "1.5rem" }}>🚨</span>
+                            <div>
+                                <div style={{ fontSize: "1.25rem", fontWeight: "900", color: "#ef4444", lineHeight: 1 }}>
+                                    {districtLeaderboard.filter(d => d.healthGrade === "Grade C" && d.hasActiveCases).length} Districts
+                                </div>
+                                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                                    Grade C · Red Alert / Critical Unresolved
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Leaderboard Table / Cards */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                        {(() => {
+                            let list = districtLeaderboard;
+                            if (leaderboardView === "active") {
+                                list = list.filter(d => d.hasActiveCases);
+                            }
+                            if (leaderboardSearch.trim()) {
+                                const q = leaderboardSearch.toLowerCase().trim();
+                                list = list.filter(d => d.district.toLowerCase().includes(q));
+                            }
+
+                            if (list.length === 0) {
+                                return (
+                                    <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "var(--text-muted)" }}>
+                                        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🔍</div>
+                                        <div style={{ fontWeight: "700", color: "#f8fafc" }}>No districts match your search</div>
+                                        <div style={{ fontSize: "0.8rem", marginTop: "0.25rem" }}>Try searching another district name or switch to &ldquo;All 38 Districts&rdquo;.</div>
+                                    </div>
+                                );
+                            }
+
+                            return list.map((item, idx) => {
+                                const isCurrentDistrict = selectedDistrictFilter.toLowerCase() === item.district.toLowerCase();
+                                const rankBadge = idx === 0 ? "🥇 Rank 1" : idx === 1 ? "🥈 Rank 2" : idx === 2 ? "🥉 Rank 3" : `#${idx + 1}`;
+                                const rankColor = idx === 0 ? "#fbbf24" : idx === 1 ? "#cbd5e1" : idx === 2 ? "#d97706" : "var(--text-muted)";
+
+                                return (
+                                    <div
+                                        key={item.district}
+                                        style={{
+                                            padding: "1rem 1.25rem",
+                                            borderRadius: "1rem",
+                                            background: isCurrentDistrict ? "rgba(99, 102, 241, 0.12)" : "rgba(255, 255, 255, 0.02)",
+                                            border: isCurrentDistrict ? "1.5px solid rgba(99, 102, 241, 0.5)" : "1px solid rgba(255, 255, 255, 0.06)",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "space-between",
+                                            flexWrap: "wrap",
+                                            gap: "1rem",
+                                            transition: "all 0.2s ease",
+                                            boxShadow: isCurrentDistrict ? "0 4px 20px rgba(99, 102, 241, 0.2)" : "none",
+                                        }}
+                                    >
+                                        {/* Rank & District Info */}
+                                        <div style={{ display: "flex", alignItems: "center", gap: "1rem", minWidth: "220px" }}>
+                                            <div style={{
+                                                minWidth: "68px",
+                                                padding: "0.3rem 0.6rem",
+                                                borderRadius: "0.5rem",
+                                                background: idx < 3 ? "rgba(245, 158, 11, 0.15)" : "rgba(255, 255, 255, 0.04)",
+                                                border: `1px solid ${idx < 3 ? "rgba(245, 158, 11, 0.3)" : "rgba(255, 255, 255, 0.08)"}`,
+                                                color: rankColor,
+                                                fontWeight: "900",
+                                                fontSize: "0.8rem",
+                                                textAlign: "center",
+                                            }}>
+                                                {rankBadge}
+                                            </div>
+                                            <div>
+                                                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                    <span style={{ fontSize: "1.05rem", fontWeight: "800", color: "#f8fafc" }}>
+                                                        {item.district}
+                                                    </span>
+                                                    <span style={{
+                                                        padding: "0.15rem 0.5rem",
+                                                        borderRadius: "99px",
+                                                        fontSize: "0.68rem",
+                                                        fontWeight: "700",
+                                                        background: `${item.healthColor}18`,
+                                                        color: item.healthColor,
+                                                        border: `1px solid ${item.healthColor}35`,
+                                                    }}>
+                                                        {item.healthGrade} · {item.healthLabel}
+                                                    </span>
+                                                </div>
+                                                <div style={{ fontSize: "0.74rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                                                    District Collectorate &amp; Executive Magistrate · Tamil Nadu
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Resolution Rate & Progress Bar */}
+                                        <div style={{ flex: "1 1 200px", minWidth: "180px", maxWidth: "340px" }}>
+                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.35rem" }}>
+                                                <span style={{ fontSize: "0.74rem", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase" }}>
+                                                    Resolution Rate
+                                                </span>
+                                                <span style={{ fontSize: "1.1rem", fontWeight: "900", color: item.total > 0 ? (item.rate >= 80 ? "#10b981" : item.rate >= 50 ? "#f59e0b" : "#ef4444") : "var(--text-muted)" }}>
+                                                    {item.total > 0 ? `${item.rate}%` : "No Cases"}
+                                                </span>
+                                            </div>
+                                            <div style={{
+                                                height: "7px",
+                                                borderRadius: "99px",
+                                                background: "rgba(255, 255, 255, 0.08)",
+                                                overflow: "hidden"
+                                            }}>
+                                                <div style={{
+                                                    height: "100%",
+                                                    width: `${item.total > 0 ? item.rate : 0}%`,
+                                                    borderRadius: "99px",
+                                                    background: item.rate >= 80 ? "linear-gradient(90deg, #10b981, #06b6d4)" : item.rate >= 50 ? "linear-gradient(90deg, #f59e0b, #f97316)" : "linear-gradient(90deg, #ef4444, #f43f5e)",
+                                                    transition: "width 0.8s ease"
+                                                }} />
+                                            </div>
+                                        </div>
+
+                                        {/* Case Counts Summary */}
+                                        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.78rem" }}>
+                                            <span style={{ padding: "0.25rem 0.55rem", borderRadius: "0.45rem", background: "rgba(99, 102, 241, 0.12)", color: "#93c5fd", fontWeight: "700" }}>
+                                                📋 {item.total} Total
+                                            </span>
+                                            <span style={{ padding: "0.25rem 0.55rem", borderRadius: "0.45rem", background: "rgba(16, 185, 129, 0.12)", color: "#6ee7b7", fontWeight: "700" }}>
+                                                ✅ {item.resolved} Resolved
+                                            </span>
+                                            <span style={{ padding: "0.25rem 0.55rem", borderRadius: "0.45rem", background: "rgba(245, 158, 11, 0.12)", color: "#fcd34d", fontWeight: "700" }}>
+                                                ⏳ {item.pending} Pending
+                                            </span>
+                                            {item.critical > 0 && (
+                                                <span style={{ padding: "0.25rem 0.55rem", borderRadius: "0.45rem", background: "rgba(239, 68, 68, 0.18)", color: "#fca5a5", fontWeight: "800", animation: "pulse 1.8s infinite" }}>
+                                                    🚨 {item.critical} Critical
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {/* 1-Click Action to Focus Dashboard */}
+                                        <button
+                                            onClick={() => {
+                                                if (isCurrentDistrict) {
+                                                    setSelectedDistrictFilter("all");
+                                                } else {
+                                                    setSelectedDistrictFilter(item.district);
+                                                }
+                                            }}
+                                            style={{
+                                                padding: "0.55rem 1rem",
+                                                borderRadius: "0.65rem",
+                                                border: isCurrentDistrict ? "1px solid rgba(99, 102, 241, 0.4)" : "1px solid rgba(255, 255, 255, 0.12)",
+                                                background: isCurrentDistrict ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "rgba(255, 255, 255, 0.05)",
+                                                color: "#ffffff",
+                                                fontSize: "0.8rem",
+                                                fontWeight: "700",
+                                                cursor: "pointer",
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "0.4rem",
+                                                transition: "all 0.2s ease",
+                                                boxShadow: isCurrentDistrict ? "0 4px 14px rgba(99, 102, 241, 0.4)" : "none",
+                                            }}
+                                        >
+                                            {isCurrentDistrict ? (
+                                                <>✓ Inspecting ({item.district})</>
+                                            ) : (
+                                                <>📍 Inspect District Command</>
+                                            )}
+                                        </button>
+                                    </div>
+                                );
+                            });
+                        })()}
+                    </div>
                 </div>
 
                 {/* ── Analytics Charts (Space Pre-allocated & Skeleton Supported) ── */}
@@ -708,7 +1173,12 @@ export default function ChiefDashboard() {
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: "0.25rem" }}>Plotting verified complaint locations across Tamil Nadu</div>
                         </div>
                     ) : (
-                        <ComplaintMap title={t("map_title")} subtitle={t("map_subtitle")} initialComplaints={complaints} />
+                        <ComplaintMap
+                            key={selectedDistrictFilter}
+                            title={selectedDistrictFilter === "all" ? t("map_title") : `📍 ${selectedDistrictFilter} District Tactical Surveillance Map`}
+                            subtitle={selectedDistrictFilter === "all" ? t("map_subtitle") : `Filtered complaints and active clusters in ${selectedDistrictFilter} District`}
+                            initialComplaints={filteredComplaints}
+                        />
                     )}
                 </div>
 
