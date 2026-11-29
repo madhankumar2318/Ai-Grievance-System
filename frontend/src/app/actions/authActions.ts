@@ -287,7 +287,6 @@ export async function registerUserServerAction(params: RegisterUserParams): Prom
       dob: dob || "",
       authority_role: params.authorityRole || (role === "chief" ? "Chief Secretary to Government" : null),
       service_id: params.serviceId || (role === "chief" ? "IAS-TN-CHIEF-01" : null),
-      working_place: params.workingPlace || (role === "chief" ? "State Secretariat, Fort St. George, Chennai" : null),
       created_at: new Date().toISOString(),
     };
     if (params.department) {
@@ -305,10 +304,11 @@ export async function registerUserServerAction(params: RegisterUserParams): Prom
       body: JSON.stringify(userPayload),
     });
 
-    // If Supabase returns 42703 (department column not created yet), gracefully retry without department
-    if (!insertRes.ok && userPayload.department) {
+    // If Supabase returns 42703 (column not created yet), gracefully retry with base schema
+    if (!insertRes.ok) {
       const errCheck = await insertRes.clone().text();
-      if (errCheck.includes("department") || errCheck.includes("42703")) {
+      console.warn("⚠️ Initial Supabase user insert failed, checking schema compatibility:", errCheck);
+      if (errCheck.includes("department") || errCheck.includes("42703") || errCheck.includes("column")) {
         delete userPayload.department;
         insertRes = await fetch(`${SUPABASE_URL}/rest/v1/users`, {
           method: "POST",
@@ -326,7 +326,11 @@ export async function registerUserServerAction(params: RegisterUserParams): Prom
     if (!insertRes.ok) {
       const errText = await insertRes.text();
       console.error("⚠️ Supabase user insert failed:", errText);
-      return { success: false, error: "Failed to save user in database." };
+      let userMsg = "Failed to save user in database.";
+      if (errText.includes("duplicate key") || errText.includes("already exists")) {
+        userMsg = "This email is already registered. Please log in.";
+      }
+      return { success: false, error: userMsg };
     }
 
     return {
