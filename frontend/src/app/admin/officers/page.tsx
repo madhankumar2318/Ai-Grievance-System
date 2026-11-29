@@ -1188,7 +1188,7 @@ export default function DistrictOfficersPage() {
 
                                                 {/* Contact & Office Location */}
                                                 <div style={{
-                                                    padding: "0.65rem 0.75rem",
+                                                    padding: "0.65rem 0.85rem",
                                                     borderRadius: "0.75rem",
                                                     background: "rgba(255, 255, 255, 0.02)",
                                                     border: "1px solid rgba(255, 255, 255, 0.05)",
@@ -1202,23 +1202,28 @@ export default function DistrictOfficersPage() {
                                                     boxSizing: "border-box",
                                                     minWidth: 0,
                                                 }}>
+                                                    {/* Location */}
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
-                                                        <span style={{ flexShrink: 0 }}>📍</span>
-                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>📍</span>
+                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.officeLocation}>
                                                             {officer.officeLocation}
                                                         </span>
                                                     </div>
-                                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.35rem", width: "100%", minWidth: 0 }}>
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", minWidth: 0, flexShrink: 0 }}>
-                                                            <span>📞</span>
-                                                            <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "600", fontSize: "0.75rem" }}>
-                                                                {officer.phone}
-                                                            </a>
-                                                        </div>
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--text-muted)", fontSize: "0.72rem", minWidth: 0, flex: "1 1 auto", justifyContent: "flex-end" }}>
-                                                            <span style={{ flexShrink: 0 }}>✉️</span>
-                                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, maxWidth: "140px" }}>{officer.email}</span>
-                                                        </div>
+
+                                                    {/* Phone */}
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", width: "100%", minWidth: 0 }}>
+                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>📞</span>
+                                                        <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "600", fontSize: "0.75rem" }}>
+                                                            {officer.phone}
+                                                        </a>
+                                                    </div>
+
+                                                    {/* Email (Left-aligned & vertically stacked for laser-straight alignment) */}
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", fontSize: "0.74rem", width: "100%", minWidth: 0 }}>
+                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>✉️</span>
+                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.email}>
+                                                            {officer.email}
+                                                        </span>
                                                     </div>
                                                 </div>
 
