@@ -661,7 +661,7 @@ export default function DistrictOfficersPage() {
 
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
-            <div className="container" style={{ padding: "2rem 1.25rem 4rem", maxWidth: "1250px", width: "100%", margin: "0 auto", overflowX: "hidden", boxSizing: "border-box" }}>
+            <div className="container officers-container" style={{ padding: "2rem 1.25rem 4rem", maxWidth: "1250px", width: "100%", margin: "0 auto", overflowX: "hidden", boxSizing: "border-box" }}>
 
                 {/* ── Security Isolation Check: Only Collector / Chief ── */}
                 {!isDistrictHead ? (
@@ -851,11 +851,13 @@ export default function DistrictOfficersPage() {
                         ))}
 
                         {/* ── KPI Stat Cards ── */}
-                        <div style={{
+                        <div className="officers-stat-grid" style={{
                             display: "grid",
-                            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
                             gap: "1rem",
                             marginBottom: "2rem",
+                            width: "100%",
+                            boxSizing: "border-box",
                         }}>
                             {/* Card 1: Total Officers */}
                             <div className="glass card-hover" style={{
@@ -939,7 +941,7 @@ export default function DistrictOfficersPage() {
                         </div>
 
                         {/* ── Control Bar: Duty Filters + Department Filters + Search ── */}
-                        <div style={{
+                        <div className="officers-control-bar" style={{
                             display: "flex",
                             flexDirection: "column",
                             gap: "0.85rem",
@@ -948,10 +950,13 @@ export default function DistrictOfficersPage() {
                             borderRadius: "1rem",
                             background: "rgba(255, 255, 255, 0.02)",
                             border: "1px solid var(--border)",
+                            width: "100%",
+                            maxWidth: "100%",
+                            boxSizing: "border-box",
                         }}>
                             {/* Row 1: Duty Status + Search */}
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
-                                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap", maxWidth: "100%" }}>
                                     <span style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", marginRight: "0.25rem" }}>
                                         {t("officers_filter_duty")}
                                     </span>
@@ -982,7 +987,7 @@ export default function DistrictOfficersPage() {
                                     })}
                                 </div>
 
-                                <div style={{ position: "relative", minWidth: "260px" }}>
+                                <div className="officers-search-box" style={{ position: "relative", minWidth: 0, flex: "1 1 auto", maxWidth: "100%" }}>
                                     <input
                                         type="text"
                                         placeholder={t("officers_search_placeholder")}
@@ -1039,10 +1044,12 @@ export default function DistrictOfficersPage() {
 
                         {/* ── Officers Grid / Loading Skeleton ── */}
                         {loading ? (
-                            <div style={{
+                            <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
                                 gap: "1.25rem",
+                                width: "100%",
+                                boxSizing: "border-box",
                             }}>
                                 {[1, 2, 3, 4, 5].map(i => (
                                     <div
@@ -1075,16 +1082,18 @@ export default function DistrictOfficersPage() {
                                 ))}
                             </div>
                         ) : (
-                            <div style={{
+                            <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
                                 gap: "1.25rem",
+                                width: "100%",
+                                boxSizing: "border-box",
                             }}>
                                 {filteredOfficers.map(officer => {
                                     return (
                                         <div
                                             key={officer.id}
-                                            className="glass card-hover"
+                                            className="glass card-hover officers-card"
                                             style={{
                                                 borderRadius: "1.15rem",
                                                 padding: "1.4rem",
@@ -1095,6 +1104,9 @@ export default function DistrictOfficersPage() {
                                                 justifyContent: "space-between",
                                                 gap: "1.1rem",
                                                 position: "relative",
+                                                width: "100%",
+                                                maxWidth: "100%",
+                                                boxSizing: "border-box",
                                             }}
                                         >
                                             {/* Top Card Section: Officer Info & Status */}

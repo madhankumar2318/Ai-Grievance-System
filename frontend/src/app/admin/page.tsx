@@ -767,7 +767,7 @@ export default function AdminDashboard() {
                         gap: "1rem",
                         boxShadow: "0 8px 30px rgba(245, 158, 11, 0.12)",
                     }}>
-                        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", maxWidth: "800px" }}>
+                        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", maxWidth: "100%", minWidth: 0 }}>
                             <div style={{ fontSize: "2rem", flexShrink: 0 }}>🏛️</div>
                             <div>
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: "rgba(245, 158, 11, 0.25)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
@@ -880,7 +880,7 @@ export default function AdminDashboard() {
 
                 {/* ── Executive Department Accountability Index (Vertical Column Metric List with Animated Loading Strips) ── */}
                 {isDistrictHead && (
-                    <div style={{
+                    <div className="admin-accountability-index" style={{
                         marginBottom: "2rem",
                         background: "rgba(15, 23, 42, 0.78)",
                         backdropFilter: "blur(16px)",
@@ -890,6 +890,10 @@ export default function AdminDashboard() {
                         padding: "1.25rem 1.4rem",
                         boxShadow: "0 12px 36px rgba(0, 0, 0, 0.35)",
                         animation: "fadeIn 0.3s ease",
+                        width: "100%",
+                        maxWidth: "100%",
+                        boxSizing: "border-box",
+                        overflow: "hidden",
                     }}>
                         {/* Header Bar */}
                         <div style={{
@@ -1008,6 +1012,10 @@ export default function AdminDashboard() {
                                             alignItems: "center",
                                             gap: "1.25rem",
                                             flexWrap: "wrap",
+                                            width: "100%",
+                                            maxWidth: "100%",
+                                            boxSizing: "border-box",
+                                            overflow: "hidden",
                                         }}
                                         onMouseEnter={e => {
                                             if (!isSelected) {
@@ -1023,7 +1031,7 @@ export default function AdminDashboard() {
                                         }}
                                     >
                                         {/* 1. Department Identity Column */}
-                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: "280px", minWidth: "250px", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: "280px", minWidth: 0, flexShrink: 1 }}>
                                             <div style={{
                                                 width: "34px",
                                                 height: "34px",
@@ -1059,7 +1067,7 @@ export default function AdminDashboard() {
                                         </div>
 
                                         {/* 2. Animated Percentage Loading Bar Strip */}
-                                        <div className="dept-scorecard-col-bar" style={{ flex: 1, minWidth: "180px", display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                                        <div className="dept-scorecard-col-bar" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "0.85rem" }}>
                                             <div style={{
                                                 flex: 1,
                                                 height: "9px",
@@ -1099,7 +1107,7 @@ export default function AdminDashboard() {
                                         </div>
 
                                         {/* 3. Workload & Status Badges */}
-                                        <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 1 }}>
                                             <div className="dept-scorecard-workload">
                                                 <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399", fontVariantNumeric: "tabular-nums" }}>
                                                     {sc.pending} {t("accountability_pending")}
