@@ -521,7 +521,22 @@ tbody tr:hover {
   .nav-btn-text { display: inline; }
 }
 
-.nav-container { padding: 0 1rem; }
+.nav-container {
+  padding: 0 1rem;
+  overflow: visible !important;
+}
+
+.nav-inner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
 
 @media (min-width: 768px) {
   .nav-container { padding: 0 2rem; }

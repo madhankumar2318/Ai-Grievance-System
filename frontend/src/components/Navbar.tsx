@@ -230,12 +230,13 @@ function NavbarContent() {
         <nav
             className="glass no-print nav-container"
             style={{
-                position: "sticky", top: 0, zIndex: 100,
+                position: "sticky", top: 0, zIndex: 1000,
                 borderBottom: "1px solid var(--border)",
                 backdropFilter: "blur(20px) saturate(180%)",
+                overflow: "visible",
             }}
         >
-            <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", padding: "0" }}>
+            <div className="nav-inner-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", padding: "0", maxWidth: "1200px", margin: "0 auto", width: "100%", boxSizing: "border-box", overflow: "visible" }}>
 
                 {/* Brand */}
                 <Link
@@ -295,6 +296,7 @@ function NavbarContent() {
                                     display: "flex", alignItems: "center", justifyContent: "center",
                                     position: "relative", transition: "var(--transition)",
                                     color: showNotifMenu ? "var(--primary)" : "var(--text-muted)",
+                                    touchAction: "manipulation",
                                 }}
                                 title="Notifications"
                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--primary)"; (e.currentTarget as HTMLElement).style.color = "var(--primary)"; }}
@@ -334,7 +336,7 @@ function NavbarContent() {
                                         background: "var(--bg-card, #1e293b)",
                                         boxShadow: "0 20px 40px -10px rgba(0,0,0,0.5)",
                                         overflow: "hidden",
-                                        zIndex: 250,
+                                        zIndex: 1002,
                                     }}
                                 >
                                     {/* Header */}
@@ -484,7 +486,7 @@ function NavbarContent() {
 
                             {/* Backdrop to close notification panel when clicking outside */}
                             {showNotifMenu && (
-                                <div onClick={() => setShowNotifMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 199 }} />
+                                <div onClick={() => setShowNotifMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 1001 }} />
                             )}
                         </div>
                     )}
@@ -492,7 +494,11 @@ function NavbarContent() {
                     {/* Language Selector — visible on both desktop & mobile for easy access */}
                     <div style={{ position: "relative" }}>
                         <button
-                            onClick={() => setShowLangMenu(p => !p)}
+                            onClick={() => {
+                                setShowLangMenu(p => !p);
+                                setShowUserMenu(false);
+                                setShowNotifMenu(false);
+                            }}
                             style={{
                                 padding: "0.35rem 0.5rem", borderRadius: "0.5rem",
                                 border: "1px solid var(--border)", background: "var(--bg-card)",
@@ -500,6 +506,7 @@ function NavbarContent() {
                                 display: "flex", alignItems: "center", gap: "0.2rem",
                                 color: "var(--text-main)", transition: "var(--transition)",
                                 whiteSpace: "nowrap",
+                                touchAction: "manipulation",
                             }}
                             title="Change Language"
                         >
@@ -509,9 +516,10 @@ function NavbarContent() {
                         {showLangMenu && (
                             <div className="glass animate-fade-in" style={{
                                 position: "absolute", top: "calc(100% + 0.5rem)", right: 0,
-                                minWidth: "160px", borderRadius: "0.875rem",
+                                minWidth: "160px", maxWidth: "calc(100vw - 1.5rem)", borderRadius: "0.875rem",
                                 border: "1px solid var(--border)", overflow: "hidden",
-                                boxShadow: "var(--shadow-lg)", zIndex: 200,
+                                boxShadow: "var(--shadow-lg)", zIndex: 1002,
+                                background: "var(--bg-card)",
                             }}>
                                 {(Object.keys(LANGUAGE_NAMES) as Language[]).map((l) => (
                                     <button
@@ -525,6 +533,7 @@ function NavbarContent() {
                                             color: l === lang ? "var(--primary)" : "var(--text-main)",
                                             display: "flex", alignItems: "center", justifyContent: "space-between",
                                             transition: "background 0.15s",
+                                            touchAction: "manipulation",
                                         }}
                                         onMouseEnter={e => { if (l !== lang) e.currentTarget.style.background = "var(--bg-main)"; }}
                                         onMouseLeave={e => { if (l !== lang) e.currentTarget.style.background = "transparent"; }}
@@ -536,7 +545,7 @@ function NavbarContent() {
                             </div>
                         )}
                         {showLangMenu && (
-                            <div onClick={() => setShowLangMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 199 }} />
+                            <div onClick={() => setShowLangMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 1001 }} />
                         )}
                     </div>
 
@@ -564,13 +573,18 @@ function NavbarContent() {
                     {isLoggedIn && user ? (
                         <div style={{ position: "relative" }}>
                             <button
-                                onClick={() => setShowUserMenu(p => !p)}
+                                onClick={() => {
+                                    setShowUserMenu(p => !p);
+                                    setShowLangMenu(false);
+                                    setShowNotifMenu(false);
+                                }}
                                 style={{
                                     display: "flex", alignItems: "center", gap: "0.5rem",
                                     padding: "0.3rem 0.45rem 0.3rem 0.3rem",
                                     borderRadius: "99px", border: "1px solid var(--border)",
                                     background: "var(--bg-card)", cursor: "pointer",
                                     transition: "var(--transition)",
+                                    touchAction: "manipulation",
                                 }}
                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = ROLE_BADGE[user.role].color; }}
                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; }}
@@ -595,9 +609,9 @@ function NavbarContent() {
                                 <>
                                     <div className="glass animate-fade-in" style={{
                                         position: "absolute", top: "calc(100% + 0.5rem)", right: 0,
-                                        minWidth: "220px", borderRadius: "0.875rem",
+                                        minWidth: "220px", maxWidth: "calc(100vw - 1.5rem)", borderRadius: "0.875rem",
                                         border: "1px solid var(--border)",
-                                        boxShadow: "var(--shadow-xl)", zIndex: 200,
+                                        boxShadow: "var(--shadow-xl)", zIndex: 1002,
                                         overflow: "hidden",
                                         background: "var(--bg-card)",
                                     }}>
@@ -803,7 +817,7 @@ function NavbarContent() {
                                             <span>{t("nav_logout")}</span>
                                         </button>
                                     </div>
-                                    <div onClick={() => setShowUserMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 199 }} />
+                                    <div onClick={() => setShowUserMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 1001 }} />
                                 </>
                             )}
                         </div>
