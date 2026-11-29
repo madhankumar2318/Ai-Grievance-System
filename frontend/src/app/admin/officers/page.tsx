@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-import { useLang } from "@/context/LanguageContext";
+import { useLang, translateDepartment, translateDistrict, translateRole, translateDutyStatus } from "@/context/LanguageContext";
 import { getComplaintsServerAction } from "@/app/actions/complaintActions";
 import {
     getDistrictOfficersServerAction,
@@ -306,7 +306,7 @@ const DEPARTMENT_ROLES_MAP: Record<string, string[]> = {
 
 export default function DistrictOfficersPage() {
     const { user } = useAuth();
-    const { t } = useLang();
+    const { t, lang } = useLang();
 
     const [complaints, setComplaints] = useState<GrievanceItem[]>([]);
     const [registeredOfficers, setRegisteredOfficers] = useState<RegisteredOfficer[]>([]);
@@ -701,11 +701,11 @@ export default function DistrictOfficersPage() {
                                     }}
                                 >
                                     <span>←</span>
-                                    <span>Return to Complaints Portal</span>
+                                    <span>{t("officers_return_portal")}</span>
                                 </Link>
                                 <span style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>/</span>
                                 <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: "600" }}>
-                                    District Officers Roster
+                                    {t("officers_roster_title")}
                                 </span>
                             </div>
 
@@ -721,7 +721,7 @@ export default function DistrictOfficersPage() {
                                 <div>
                                     <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                                         <h1 style={{ fontSize: "1.85rem", fontWeight: "900", color: "#f8fafc", letterSpacing: "-0.02em", margin: 0 }}>
-                                            District Field Officers &amp; Workload Command
+                                            {t("officers_main_heading")}
                                         </h1>
                                         <span style={{
                                             padding: "0.25rem 0.65rem",
@@ -733,11 +733,15 @@ export default function DistrictOfficersPage() {
                                             fontWeight: "800",
                                             letterSpacing: "0.03em",
                                         }}>
-                                            🏛️ {officerDistrict} District Collectorate
+                                            🏛️ {translateDistrict(officerDistrict, lang)} {t("officers_collectorate_badge")}
                                         </span>
                                     </div>
                                     <p style={{ marginTop: "0.4rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                                        Supervised by <strong>{user?.username || "District Collector"}</strong> ({user?.email}) · Live duty roster &amp; real-time grievance allocation.
+                                        {lang === "ta" ? (
+                                            <><strong>{user?.username || "மாவட்ட ஆட்சியர்"}</strong> ({user?.email}) {t("officers_supervised_by")} · நேரடி பணிப்பட்டியல் & நிகழ்நேர புகார் ஒதுக்கீடு.</>
+                                        ) : (
+                                            <>Supervised by <strong>{user?.username || "District Collector"}</strong> ({user?.email}) · Live duty roster &amp; real-time grievance allocation.</>
+                                        )}
                                     </p>
                                 </div>
 
@@ -755,7 +759,7 @@ export default function DistrictOfficersPage() {
                                         gap: "0.4rem",
                                     }}>
                                         <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", display: "inline-block", boxShadow: "0 0 8px #10b981" }} />
-                                        <span>Live Supabase Sync Active</span>
+                                        <span>{t("officers_live_sync")}</span>
                                     </div>
                                 </div>
                             </div>
@@ -792,17 +796,29 @@ export default function DistrictOfficersPage() {
                                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
                                     <div>
                                         <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: "rgba(245, 158, 11, 0.2)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
-                                            🔔 EXECUTIVE SANCTION REQUIRED · OFFICER RETIREMENT NOTICE
+                                            {lang === "ta" ? "🔔 நிர்வாக ஒப்புதல் தேவை · அதிகாரி ஓய்வு அறிவிப்பு" : "🔔 EXECUTIVE SANCTION REQUIRED · OFFICER RETIREMENT NOTICE"}
                                         </div>
                                         <div style={{ fontSize: "1.15rem", fontWeight: "800", color: "var(--text-main)" }}>
-                                            {notice.officerName} <span style={{ fontSize: "0.85rem", color: "#f97316", fontWeight: "600" }}>({notice.authorityRole} · {notice.serviceId})</span>
+                                            {notice.officerName} <span style={{ fontSize: "0.85rem", color: "#f97316", fontWeight: "600" }}>({translateRole(notice.authorityRole, lang)} · {notice.serviceId})</span>
                                         </div>
                                         <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.35rem", lineHeight: "1.5" }}>
-                                            Department: <strong style={{ color: "var(--text-main)" }}>{notice.department}</strong> · 
-                                            Jurisdiction: <strong style={{ color: "var(--text-main)" }}>{notice.district}</strong> · 
-                                            Requested Date: <strong style={{ color: "var(--text-main)" }}>{notice.effectiveDate}</strong>
-                                            <br />
-                                            Grounds: <em style={{ color: "#f59e0b" }}>&ldquo;{notice.reason}&rdquo;</em>
+                                            {lang === "ta" ? (
+                                                <>
+                                                    துறை: <strong style={{ color: "var(--text-main)" }}>{translateDepartment(notice.department, lang)}</strong> · 
+                                                    ஆளுகை: <strong style={{ color: "var(--text-main)" }}>{translateDistrict(notice.district, lang)}</strong> · 
+                                                    கோரப்பட்ட தேதி: <strong style={{ color: "var(--text-main)" }}>{notice.effectiveDate}</strong>
+                                                    <br />
+                                                    காரணம்: <em style={{ color: "#f59e0b" }}>&ldquo;{notice.reason}&rdquo;</em>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Department: <strong style={{ color: "var(--text-main)" }}>{notice.department}</strong> · 
+                                                    Jurisdiction: <strong style={{ color: "var(--text-main)" }}>{notice.district}</strong> · 
+                                                    Requested Date: <strong style={{ color: "var(--text-main)" }}>{notice.effectiveDate}</strong>
+                                                    <br />
+                                                    Grounds: <em style={{ color: "#f59e0b" }}>&ldquo;{notice.reason}&rdquo;</em>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
                                     <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
@@ -819,7 +835,7 @@ export default function DistrictOfficersPage() {
                                                 boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)",
                                             }}
                                         >
-                                            {processingNoticeId === notice.id ? "Processing..." : "✅ Sanction Retirement & Relieve Cases"}
+                                            {processingNoticeId === notice.id ? (lang === "ta" ? "செயல்படுத்தப்படுகிறது..." : "Processing...") : (lang === "ta" ? "✅ ஓய்வை அனுமதித்து வழக்குகளை விடுவிக்கவும்" : "✅ Sanction Retirement & Relieve Cases")}
                                         </button>
                                         <button
                                             onClick={() => handleProcessRetirement(notice.id, "rejected")}
@@ -827,7 +843,7 @@ export default function DistrictOfficersPage() {
                                             className="btn btn-secondary"
                                             style={{ padding: "0.6rem 1rem", fontSize: "0.82rem" }}
                                         >
-                                            ❌ Decline
+                                            {lang === "ta" ? "❌ நிராகரி" : "❌ Decline"}
                                         </button>
                                     </div>
                                 </div>
@@ -850,14 +866,14 @@ export default function DistrictOfficersPage() {
                                 overflow: "hidden",
                             }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>Total Field Officers</span>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>{t("officers_stat_total")}</span>
                                     <span style={{ fontSize: "1.3rem" }}>👥</span>
                                 </div>
                                 <div style={{ fontSize: "2.2rem", fontWeight: "900", color: "#6366f1", lineHeight: 1 }}>
                                     {loading ? "···" : totalOfficers}
                                 </div>
                                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                    Covering all vital sectors in {officerDistrict}
+                                    {lang === "ta" ? `${translateDistrict(officerDistrict, lang)}-ல் ${t("officers_stat_total_sub")}` : `Covering all vital sectors in ${officerDistrict}`}
                                 </div>
                             </div>
 
@@ -870,14 +886,14 @@ export default function DistrictOfficersPage() {
                                 overflow: "hidden",
                             }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>Free &amp; Available</span>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>{t("officers_stat_free")}</span>
                                     <span style={{ fontSize: "1.3rem" }}>🟢</span>
                                 </div>
                                 <div style={{ fontSize: "2.2rem", fontWeight: "900", color: "#10b981", lineHeight: 1 }}>
                                     {loading ? "···" : availableCount}
                                 </div>
                                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                    0 active cases · Ready for urgent dispatch
+                                    {t("officers_stat_free_sub")}
                                 </div>
                             </div>
 
@@ -890,14 +906,14 @@ export default function DistrictOfficersPage() {
                                 overflow: "hidden",
                             }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>Active On Duty</span>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>{t("officers_stat_active")}</span>
                                     <span style={{ fontSize: "1.3rem" }}>🟡</span>
                                 </div>
                                 <div style={{ fontSize: "2.2rem", fontWeight: "900", color: "#f59e0b", lineHeight: 1 }}>
                                     {loading ? "···" : activeCount}
                                 </div>
                                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                    Resolving 1–2 field grievances
+                                    {t("officers_stat_active_sub")}
                                 </div>
                             </div>
 
@@ -910,14 +926,14 @@ export default function DistrictOfficersPage() {
                                 overflow: "hidden",
                             }}>
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>High Workload</span>
+                                    <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "var(--text-muted)" }}>{t("officers_stat_busy")}</span>
                                     <span style={{ fontSize: "1.3rem" }}>🔴</span>
                                 </div>
                                 <div style={{ fontSize: "2.2rem", fontWeight: "900", color: "#ef4444", lineHeight: 1 }}>
                                     {loading ? "···" : busyCount}
                                 </div>
                                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                    3+ complaints pending resolution
+                                    {t("officers_stat_busy_sub")}
                                 </div>
                             </div>
                         </div>
@@ -937,7 +953,7 @@ export default function DistrictOfficersPage() {
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
                                     <span style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", marginRight: "0.25rem" }}>
-                                        Duty Status:
+                                        {t("officers_filter_duty")}
                                     </span>
                                     {(["All", "Available", "Active", "Busy"] as const).map(f => {
                                         const isSel = statusFilter === f;
@@ -957,10 +973,10 @@ export default function DistrictOfficersPage() {
                                                     transition: "all 0.15s ease",
                                                 }}
                                             >
-                                                {f === "All" ? `All Officers (${totalOfficers})` :
-                                                    f === "Available" ? `🟢 Free (${availableCount})` :
-                                                        f === "Active" ? `🟡 Active (${activeCount})` :
-                                                            `🔴 Busy (${busyCount})`}
+                                                {f === "All" ? `${t("officers_filter_all")} (${totalOfficers})` :
+                                                    f === "Available" ? `🟢 ${t("officers_filter_free")} (${availableCount})` :
+                                                        f === "Active" ? `🟡 ${t("officers_filter_active")} (${activeCount})` :
+                                                            `🔴 ${t("officers_filter_busy")} (${busyCount})`}
                                             </button>
                                         );
                                     })}
@@ -969,7 +985,7 @@ export default function DistrictOfficersPage() {
                                 <div style={{ position: "relative", minWidth: "260px" }}>
                                     <input
                                         type="text"
-                                        placeholder="Search by name, role, email..."
+                                        placeholder={t("officers_search_placeholder")}
                                         value={searchTerm}
                                         onChange={e => setSearchTerm(e.target.value)}
                                         style={{
@@ -989,7 +1005,7 @@ export default function DistrictOfficersPage() {
                             {/* Row 2: Department Filter Tabs */}
                             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap", paddingTop: "0.4rem", borderTop: "1px solid rgba(255, 255, 255, 0.05)" }}>
                                 <span style={{ fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", marginRight: "0.25rem" }}>
-                                    Department:
+                                    {t("officers_filter_dept")}
                                 </span>
                                 {["All", "Environment", "Infrastructure", "Public Health", "Safety", "Administrative"].map(d => {
                                     const isSel = departmentFilter === d;
@@ -1014,7 +1030,7 @@ export default function DistrictOfficersPage() {
                                             }}
                                         >
                                             <span>{icon}</span>
-                                            <span>{d === "All" ? "All Departments" : d}</span>
+                                            <span>{d === "All" ? t("officers_filter_dept_all") : translateDepartment(d, lang)}</span>
                                         </button>
                                     );
                                 })}
@@ -1121,12 +1137,12 @@ export default function DistrictOfficersPage() {
                                                                         flexShrink: 0,
                                                                     }} title="Verified Registered Official Account">
                                                                         <span>✓</span>
-                                                                        <span>Registered</span>
+                                                                        <span>{t("officers_badge_registered")}</span>
                                                                     </span>
                                                                 )}
                                                             </div>
                                                             <div style={{ fontSize: "0.76rem", color: officer.accentColor, fontWeight: "700", marginTop: "0.15rem" }}>
-                                                                {officer.designation}
+                                                                {translateRole(officer.designation, lang)}
                                                             </div>
                                                             <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: "0.15rem", fontFamily: "monospace" }}>
                                                                 ID: {officer.serviceId}
@@ -1147,9 +1163,9 @@ export default function DistrictOfficersPage() {
                                                         textTransform: "uppercase",
                                                         whiteSpace: "nowrap",
                                                     }}>
-                                                        {officer.dutyStatus === "Available" ? "🟢 Free" :
-                                                            officer.dutyStatus === "Active" ? "🟡 In Action" :
-                                                                "🔴 Busy"}
+                                                        {officer.dutyStatus === "Available" ? `🟢 ${t("officers_badge_free")}` :
+                                                            officer.dutyStatus === "Active" ? `🟡 ${t("officers_badge_in_action")}` :
+                                                                `🔴 ${t("officers_badge_busy")}`}
                                                     </span>
                                                 </div>
 
@@ -1188,9 +1204,11 @@ export default function DistrictOfficersPage() {
                                                 {/* Workload Meter & Metrics */}
                                                 <div style={{ marginBottom: "0.85rem" }}>
                                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", marginBottom: "0.35rem" }}>
-                                                        <span style={{ color: "var(--text-muted)", fontWeight: "600" }}>Live Active Workload:</span>
+                                                        <span style={{ color: "var(--text-muted)", fontWeight: "600" }}>{t("officers_workload_title")}</span>
                                                         <strong style={{ color: officer.statusColor }}>
-                                                            {officer.activeCount === 0 ? "0 pending (Free to assign)" : `${officer.activeCount} active complaint${officer.activeCount > 1 ? "s" : ""}`}
+                                                            {officer.activeCount === 0 
+                                                                ? t("officers_workload_free") 
+                                                                : `${officer.activeCount} ${officer.activeCount === 1 ? t("officers_workload_active_singular") : t("officers_workload_active_plural")}`}
                                                         </strong>
                                                     </div>
                                                     {/* Mini Bar */}
@@ -1222,13 +1240,13 @@ export default function DistrictOfficersPage() {
                                                     {officer.activeCount === 0 ? (
                                                         <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "#10b981" }}>
                                                             <span>✅</span>
-                                                            <span>Ready for new assignments. No unresolved complaints pending in this sector.</span>
+                                                            <span>{t("officers_ready_desc")}</span>
                                                         </div>
                                                     ) : (
                                                         <div>
                                                             <div style={{ fontWeight: "700", color: "#f1f5f9", marginBottom: "0.3rem", display: "flex", justifyContent: "space-between" }}>
-                                                                <span>Active Case List:</span>
-                                                                <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{officer.resolvedCount} resolved</span>
+                                                                <span>{t("officers_active_cases_title")}</span>
+                                                                <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{officer.resolvedCount} {t("officers_resolved_count")}</span>
                                                             </div>
                                                             <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
                                                                 {officer.activeGrievances.slice(0, 2).map(g => (
@@ -1266,13 +1284,13 @@ export default function DistrictOfficersPage() {
                                                                             fontWeight: "700",
                                                                             flexShrink: 0,
                                                                         }}>
-                                                                            {g.status}
+                                                                            {g.status === "Pending" ? t("status_pending") : g.status === "In Progress" ? t("status_in_progress") : g.status === "Resolved" ? t("status_resolved") : t("status_rejected")}
                                                                         </span>
                                                                     </div>
                                                                 ))}
                                                                 {officer.activeGrievances.length > 2 && (
                                                                     <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontStyle: "italic", textAlign: "right" }}>
-                                                                        +{officer.activeGrievances.length - 2} more active cases...
+                                                                        +{officer.activeGrievances.length - 2} {t("officers_more_cases")}
                                                                     </div>
                                                                 )}
                                                             </div>
@@ -1314,7 +1332,7 @@ export default function DistrictOfficersPage() {
                                                     }}
                                                 >
                                                     <span>🔍</span>
-                                                    <span>Inspect Grievances ({officer.totalAssigned})</span>
+                                                    <span>{t("officers_btn_inspect")} ({officer.totalAssigned})</span>
                                                 </Link>
 
                                                 {/* Row 2: Secondary Actions (Call & Transfer split 50/50, or Call full-width) */}
@@ -1348,7 +1366,7 @@ export default function DistrictOfficersPage() {
                                                             title={`Call ${officer.name}`}
                                                         >
                                                             <span>📞</span>
-                                                            <span>Call</span>
+                                                            <span>{t("officers_btn_call")}</span>
                                                         </a>
 
                                                         <button
@@ -1374,7 +1392,7 @@ export default function DistrictOfficersPage() {
                                                             title={`Sanction official inter-district or departmental transfer for ${officer.name}`}
                                                         >
                                                             <span>🔄</span>
-                                                            <span>Transfer</span>
+                                                            <span>{t("officers_btn_transfer")}</span>
                                                         </button>
                                                     </div>
                                                 ) : (
@@ -1400,7 +1418,7 @@ export default function DistrictOfficersPage() {
                                                         title={`Call ${officer.name}`}
                                                     >
                                                         <span>📞</span>
-                                                        <span>Call Officer</span>
+                                                        <span>{t("officers_btn_call_officer")}</span>
                                                     </a>
                                                 )}
                                             </div>
@@ -1445,10 +1463,10 @@ export default function DistrictOfficersPage() {
                                 </div>
                                 <div>
                                     <div style={{ fontWeight: "800", fontSize: "1.1rem", color: "var(--text-main)" }}>
-                                        Executive Service Transfer Order
+                                        {t("transfer_modal_title")}
                                     </div>
                                     <div style={{ fontSize: "0.72rem", color: "#f59e0b", fontWeight: "700" }}>
-                                        OFFICIAL POSTING SANCTION · DISTRICT COLLECTORATE
+                                        {t("transfer_modal_gov_mandate")}
                                     </div>
                                 </div>
                             </div>
@@ -1463,16 +1481,20 @@ export default function DistrictOfficersPage() {
                                 {/* Officer Dossier Summary */}
                                 <div style={{ padding: "0.85rem 1rem", borderRadius: "0.75rem", background: "var(--bg-main)", border: "1px solid var(--border)" }}>
                                     <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: "800", textTransform: "uppercase" }}>
-                                        OFFICER CURRENT ASSIGNMENT
+                                        {lang === "ta" ? "அதிகாரியின் தற்போதைய பணி விவரம்" : "OFFICER CURRENT ASSIGNMENT"}
                                     </div>
                                     <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "var(--text-main)", marginTop: "0.2rem" }}>
                                         {selectedOfficerForTransfer.name} ({selectedOfficerForTransfer.serviceId})
                                     </div>
                                     <div style={{ fontSize: "0.78rem", color: "#f97316", marginTop: "0.15rem" }}>
-                                        {selectedOfficerForTransfer.designation} · {selectedOfficerForTransfer.category} Department
+                                        {translateRole(selectedOfficerForTransfer.designation, lang)} · {translateDepartment(selectedOfficerForTransfer.category, lang)} {lang === "ta" ? "துறை" : "Department"}
                                     </div>
                                     <div style={{ fontSize: "0.74rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
-                                        Current Jurisdiction: <strong>{officerDistrict}, Tamil Nadu</strong>
+                                        {lang === "ta" ? (
+                                            <>தற்போதைய ஆளுகை எல்லை: <strong>{translateDistrict(officerDistrict, lang)}, தமிழ்நாடு</strong></>
+                                        ) : (
+                                            <>Current Jurisdiction: <strong>{officerDistrict}, Tamil Nadu</strong></>
+                                        )}
                                     </div>
                                 </div>
 
@@ -1480,7 +1502,7 @@ export default function DistrictOfficersPage() {
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
-                                            📍 Target District
+                                            📍 {t("transfer_dest_district")}
                                         </label>
                                         <select
                                             value={targetDistrict}
@@ -1496,14 +1518,14 @@ export default function DistrictOfficersPage() {
                                             }}
                                         >
                                             {TAMIL_NADU_DISTRICTS.map(dist => (
-                                                <option key={dist} value={dist}>{dist}</option>
+                                                <option key={dist} value={dist}>{translateDistrict(dist, lang)}</option>
                                             ))}
                                         </select>
                                     </div>
 
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
-                                            🏢 Target Department
+                                            🏢 {t("transfer_dest_dept")}
                                         </label>
                                         <select
                                             value={targetDepartment}
@@ -1515,7 +1537,7 @@ export default function DistrictOfficersPage() {
                                             }}
                                         >
                                             {Object.keys(DEPARTMENT_ROLES_MAP).map(dept => (
-                                                <option key={dept} value={dept}>{dept}</option>
+                                                <option key={dept} value={dept}>{translateDepartment(dept, lang)}</option>
                                             ))}
                                         </select>
                                     </div>
@@ -1525,7 +1547,7 @@ export default function DistrictOfficersPage() {
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
-                                            🎖️ New Designation
+                                            🎖️ {lang === "ta" ? "புதிய பதவி / பதவிப் பெயர்" : "New Designation"}
                                         </label>
                                         <select
                                             value={targetRole}
@@ -1537,14 +1559,14 @@ export default function DistrictOfficersPage() {
                                             }}
                                         >
                                             {(DEPARTMENT_ROLES_MAP[targetDepartment] || [targetRole]).map(role => (
-                                                <option key={role} value={role}>{role}</option>
+                                                <option key={role} value={role}>{translateRole(role, lang)}</option>
                                             ))}
                                         </select>
                                     </div>
 
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
-                                            🏛️ Target Office / HQ
+                                            🏛️ {lang === "ta" ? "இடமாற்ற அலுவலகம் / தலைமையகம்" : "Target Office / HQ"}
                                         </label>
                                         <input
                                             type="text"
@@ -1564,13 +1586,13 @@ export default function DistrictOfficersPage() {
                                 {/* Government Order Number */}
                                 <div>
                                     <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
-                                        📜 Official G.O. / Transfer Order No.
+                                        📜 {t("transfer_go_number")}
                                     </label>
                                     <input
                                         type="text"
                                         value={transferOrderNo}
                                         onChange={e => setTransferOrderNo(e.target.value)}
-                                        placeholder="e.g. G.O. Ms. No. 108/2026"
+                                        placeholder={lang === "ta" ? "எ.கா. அரசாணை எண் 108/2026" : "e.g. G.O. Ms. No. 108/2026"}
                                         required
                                         style={{
                                             width: "100%", padding: "0.6rem 0.75rem", borderRadius: "0.6rem",
@@ -1590,7 +1612,11 @@ export default function DistrictOfficersPage() {
                                     color: "#34d399",
                                     lineHeight: 1.45
                                 }}>
-                                    🔒 <strong>Zero Abandoned Cases Safeguard:</strong> Any active complaints currently claimed or in progress by this officer in {officerDistrict} will be automatically relieved and returned to the district pool for immediate reassignment.
+                                    {lang === "ta" ? (
+                                        <>🔒 <strong>{t("transfer_zero_abandoned_title")}:</strong> {translateDistrict(officerDistrict, lang)}-ல் இந்த அதிகாரி தற்போது பொறுப்பேற்றுள்ள அனைத்து வழக்குகளும் விடுவிக்கப்பட்டு மாவட்ட பொதுப் பட்டியலுக்கு உடனடியாக மாற்றப்படும்.</>
+                                    ) : (
+                                        <>🔒 <strong>Zero Abandoned Cases Safeguard:</strong> Any active complaints currently claimed or in progress by this officer in {officerDistrict} will be automatically relieved and returned to the district pool for immediate reassignment.</>
+                                    )}
                                 </div>
 
                                 {/* Modal Buttons */}
@@ -1609,7 +1635,7 @@ export default function DistrictOfficersPage() {
                                             cursor: "pointer"
                                         }}
                                     >
-                                        Cancel
+                                        {t("transfer_cancel_btn")}
                                     </button>
                                     <button
                                         type="submit"
@@ -1630,7 +1656,7 @@ export default function DistrictOfficersPage() {
                                             gap: "0.4rem"
                                         }}
                                     >
-                                        {transferLoading ? "Sanctioning Transfer..." : "🎖️ Issue Official Transfer Order"}
+                                        {transferLoading ? (lang === "ta" ? "ஆணை பிறப்பிக்கப்படுகிறது..." : "Sanctioning Transfer...") : (lang === "ta" ? "🎖️ அதிகாரப்பூர்வ இடமாற்ற ஆணையை பிறப்பிக்கவும்" : "🎖️ Issue Official Transfer Order")}
                                     </button>
                                 </div>
                             </form>

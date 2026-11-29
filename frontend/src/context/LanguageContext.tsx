@@ -66,7 +66,40 @@ export type TranslationKey =
     | "profile_phone_label" | "profile_workplace_label" | "profile_email_locked"
     | "profile_dept_locked" | "profile_cancel" | "profile_save" | "profile_saving" | "profile_success"
     | "profile_change_pw" | "profile_change_pw_desc" | "profile_old_pw" | "profile_new_pw"
-    | "profile_confirm_pw" | "profile_pw_mismatch" | "profile_pw_min" | "profile_pw_success" | "profile_update_pw";
+    | "profile_confirm_pw" | "profile_pw_mismatch" | "profile_pw_min" | "profile_pw_success" | "profile_update_pw"
+    // Officers Page & Accountability Index
+    | "officers_return_portal" | "officers_roster_title"
+    | "officers_main_heading" | "officers_collectorate_badge"
+    | "officers_supervised_by" | "officers_live_sync"
+    | "officers_stat_total" | "officers_stat_total_sub"
+    | "officers_stat_free" | "officers_stat_free_sub"
+    | "officers_stat_active" | "officers_stat_active_sub"
+    | "officers_stat_busy" | "officers_stat_busy_sub"
+    | "officers_filter_duty" | "officers_filter_all"
+    | "officers_filter_free" | "officers_filter_active" | "officers_filter_busy"
+    | "officers_filter_dept" | "officers_filter_dept_all"
+    | "officers_search_placeholder"
+    | "officers_badge_registered" | "officers_badge_free" | "officers_badge_in_action" | "officers_badge_busy"
+    | "officers_workload_title" | "officers_workload_free" | "officers_workload_active_singular" | "officers_workload_active_plural"
+    | "officers_ready_desc"
+    | "officers_active_cases_title" | "officers_resolved_count" | "officers_more_cases"
+    | "officers_btn_inspect" | "officers_btn_call" | "officers_btn_transfer" | "officers_btn_call_officer"
+    // Transfer Modal
+    | "transfer_modal_title" | "transfer_modal_gov_mandate"
+    | "transfer_designated_officer" | "transfer_current_post"
+    | "transfer_dest_district" | "transfer_dest_dept"
+    | "transfer_handover_protocol" | "transfer_zero_abandoned_title" | "transfer_zero_abandoned_desc"
+    | "transfer_go_number" | "transfer_go_placeholder"
+    | "transfer_reason_label" | "transfer_submit_btn" | "transfer_cancel_btn"
+    // Accountability Index
+    | "accountability_title" | "accountability_command_badge" | "accountability_subtitle"
+    | "accountability_clearance" | "accountability_all_depts" | "accountability_reset_depts"
+    | "accountability_active_filter" | "accountability_pending" | "accountability_resolved"
+    | "status_on_track" | "status_directive_active" | "status_critical_risk" | "status_action_needed" | "status_cleared"
+    // Admin filter bar
+    | "admin_filter_status" | "admin_filter_collector" | "admin_filter_all_priorities"
+    | "admin_search_in" | "admin_click_row_hint" | "admin_showing_count"
+    | "admin_btn_view_details" | "admin_btn_inspect_review" | "admin_btn_close_details";
 
 type Translations = Record<TranslationKey, string>;
 
@@ -254,6 +287,85 @@ const translations: Record<Language, Translations> = {
         profile_pw_min: "Password must be at least 8 characters long.",
         profile_pw_success: "Password updated successfully in database!",
         profile_update_pw: "Update Password",
+        // Officers Page & Accountability Index
+        officers_return_portal: "← Return to Complaints Portal",
+        officers_roster_title: "District Officers Roster",
+        officers_main_heading: "District Field Officers & Workload Command",
+        officers_collectorate_badge: "District Collectorate",
+        officers_supervised_by: "Supervised by",
+        officers_live_sync: "Live Supabase Sync Active",
+        officers_stat_total: "Total Field Officers",
+        officers_stat_total_sub: "Covering all vital sectors in",
+        officers_stat_free: "Free & Available",
+        officers_stat_free_sub: "0 active cases · Ready for urgent dispatch",
+        officers_stat_active: "Active On Duty",
+        officers_stat_active_sub: "Resolving 1–2 field grievances",
+        officers_stat_busy: "High Workload",
+        officers_stat_busy_sub: "3+ complaints pending resolution",
+        officers_filter_duty: "Duty Status:",
+        officers_filter_all: "All Officers",
+        officers_filter_free: "Free",
+        officers_filter_active: "Active",
+        officers_filter_busy: "Busy",
+        officers_filter_dept: "Department:",
+        officers_filter_dept_all: "All Departments",
+        officers_search_placeholder: "Search by name, role, email...",
+        officers_badge_registered: "Registered",
+        officers_badge_free: "Free",
+        officers_badge_in_action: "In Action",
+        officers_badge_busy: "Busy",
+        officers_workload_title: "Live Active Workload:",
+        officers_workload_free: "0 pending (Free to assign)",
+        officers_workload_active_singular: "active complaint",
+        officers_workload_active_plural: "active complaints",
+        officers_ready_desc: "Ready for new assignments. No unresolved complaints pending in this sector.",
+        officers_active_cases_title: "Active Case List:",
+        officers_resolved_count: "resolved",
+        officers_more_cases: "more active cases...",
+        officers_btn_inspect: "Inspect Grievances",
+        officers_btn_call: "Call",
+        officers_btn_transfer: "Transfer",
+        officers_btn_call_officer: "Call Officer",
+        // Transfer Modal
+        transfer_modal_title: "Sanction Official Service Transfer",
+        transfer_modal_gov_mandate: "GOVERNMENT OF TAMIL NADU · PUBLIC SERVICE MANDATE",
+        transfer_designated_officer: "Designated Officer:",
+        transfer_current_post: "Current Post & Department:",
+        transfer_dest_district: "Select Destination District:",
+        transfer_dest_dept: "Select Transfer Department:",
+        transfer_handover_protocol: "Handover / Active Grievance Protocol:",
+        transfer_zero_abandoned_title: "Zero Abandoned Cases Policy Active",
+        transfer_zero_abandoned_desc: "All currently assigned pending/active grievances will be automatically relieved back to the district grievance pool.",
+        transfer_go_number: "Government Order (G.O.) Reference Number:",
+        transfer_go_placeholder: "e.g. TN-GO-REV-2026-",
+        transfer_reason_label: "Official Transfer Reason & Service Justification:",
+        transfer_submit_btn: "Sanction & Issue Transfer Order",
+        transfer_cancel_btn: "Cancel & Dismiss",
+        // Accountability Index
+        accountability_title: "District Department Accountability Index",
+        accountability_command_badge: "District Magistrate Command",
+        accountability_subtitle: "Live resolution velocity & executive compliance tracking across all 5 municipal wings. Click any row to filter complaints.",
+        accountability_clearance: "District Clearance:",
+        accountability_all_depts: "✓ All (5 Departments)",
+        accountability_reset_depts: "Reset to All Departments",
+        accountability_active_filter: "● Active Filter",
+        accountability_pending: "pending",
+        accountability_resolved: "resolved",
+        status_on_track: "🟢 On Track",
+        status_directive_active: "🏛️ Directive Active",
+        status_critical_risk: "🚨 Critical Risk",
+        status_action_needed: "🔴 Action Needed",
+        status_cleared: "✓ 100% Cleared",
+        // Admin filter bar
+        admin_filter_status: "Status:",
+        admin_filter_collector: "Collector:",
+        admin_filter_all_priorities: "All Priorities",
+        admin_search_in: "Search in",
+        admin_click_row_hint: "Click any row to view full complaint details",
+        admin_showing_count: "grievances in",
+        admin_btn_view_details: "View Details",
+        admin_btn_inspect_review: "Inspect & Review",
+        admin_btn_close_details: "Close Details",
     },
     ta: {
         nav_home: "புகார் பதிவு",
@@ -438,6 +550,85 @@ const translations: Record<Language, Translations> = {
         profile_pw_min: "கடவுச்சொல் குறைந்தது 8 எழுத்துக்கள் இருக்க வேண்டும்.",
         profile_pw_success: "கடவுச்சொல் வெற்றிகரமாக புதுப்பிக்கப்பட்டது!",
         profile_update_pw: "கடவுச்சொல்லை புதுப்பி",
+        // Officers Page & Accountability Index
+        officers_return_portal: "← புகார்கள் போர்ட்டலுக்குத் திரும்பு",
+        officers_roster_title: "மாவட்ட அதிகாரிகள் பட்டியல்",
+        officers_main_heading: "மாவட்ட கள அதிகாரிகள் & பணிச்சுமை கட்டளை மையம்",
+        officers_collectorate_badge: "மாவட்ட ஆட்சியர் அலுவலகம்",
+        officers_supervised_by: "மேற்பார்வை:",
+        officers_live_sync: "நேரடி தரவுத்தள இணைப்பு செயலில் உள்ளது",
+        officers_stat_total: "மொத்த கள அதிகாரிகள்",
+        officers_stat_total_sub: "அனைத்து முக்கிய துறைகளையும் உள்ளடக்கியது",
+        officers_stat_free: "பணிக்கு தயார் / ஓய்வு",
+        officers_stat_free_sub: "0 தீவிர வழக்குகள் · உடனடி ஒதுக்கீட்டிற்கு தயார்",
+        officers_stat_active: "பணியில் உள்ளார்",
+        officers_stat_active_sub: "1–2 களப் புகார்களைத் தீர்க்கிறார்",
+        officers_stat_busy: "அதிக பணிச்சுமை",
+        officers_stat_busy_sub: "3+ புகார்கள் நிலுவையில் உள்ளன",
+        officers_filter_duty: "பணி நிலை:",
+        officers_filter_all: "அனைத்து அதிகாரிகள்",
+        officers_filter_free: "தயார்",
+        officers_filter_active: "செயலில்",
+        officers_filter_busy: "அதிக பணி",
+        officers_filter_dept: "துறை:",
+        officers_filter_dept_all: "அனைத்து துறைகள்",
+        officers_search_placeholder: "பெயர், பதவி, மின்னஞ்சல் மூலம் தேடவும்...",
+        officers_badge_registered: "பதிவு செய்யப்பட்டது",
+        officers_badge_free: "தயார்",
+        officers_badge_in_action: "செயலில்",
+        officers_badge_busy: "அதிக பணி",
+        officers_workload_title: "நேரடி பணிச்சுமை:",
+        officers_workload_free: "0 நிலுவை (ஒதுக்கீட்டிற்கு தயார்)",
+        officers_workload_active_singular: "செயலில் உள்ள புகார்",
+        officers_workload_active_plural: "செயலில் உள்ள புகார்கள்",
+        officers_ready_desc: "புதிய பணிகளுக்கு தயார். இத்துறையில் தீர்க்கப்படாத புகார்கள் எதுவும் இல்லை.",
+        officers_active_cases_title: "தீர்க்கப்படும் வழக்குகள்:",
+        officers_resolved_count: "தீர்க்கப்பட்டது",
+        officers_more_cases: "கூடுதல் வழக்குகள்...",
+        officers_btn_inspect: "புகார்களை ஆய்வு செய்",
+        officers_btn_call: "அழைக்க",
+        officers_btn_transfer: "பணியிட மாற்றம்",
+        officers_btn_call_officer: "அதிகாரியை அழைக்க",
+        // Transfer Modal
+        transfer_modal_title: "அதிகாரப்பூர்வ பணியிட மாறுதல் ஆணை",
+        transfer_modal_gov_mandate: "தமிழ்நாடு அரசு · பொது சேவை ஆணை",
+        transfer_designated_officer: "நியமிக்கப்பட்ட அதிகாரி:",
+        transfer_current_post: "தற்போதைய பதவி & துறை:",
+        transfer_dest_district: "இடமாற்றம் செய்யப்படும் மாவட்டம்:",
+        transfer_dest_dept: "இடமாற்றம் செய்யப்படும் துறை:",
+        transfer_handover_protocol: "செயலில் உள்ள வழக்குகள் நெறிமுறை:",
+        transfer_zero_abandoned_title: "வழக்குகள் கைவிடப்படாமை கொள்கை செயலில் உள்ளது",
+        transfer_zero_abandoned_desc: "தற்போது ஒதுக்கப்பட்டுள்ள நிலுவை/செயலில் உள்ள புகார்கள் உடனடியாக பொது ஒதுக்கீட்டிற்கு விடுவிக்கப்படும்.",
+        transfer_go_number: "அரசாணை (G.O.) குறிப்பு எண்:",
+        transfer_go_placeholder: "எ.கா. TN-GO-REV-2026-",
+        transfer_reason_label: "பணியிட மாறுதலுக்கான காரணம் & விளக்கம்:",
+        transfer_submit_btn: "இடமாற்ற ஆணையை பிறப்பிக்கவும்",
+        transfer_cancel_btn: "ரத்து செய்க",
+        // Accountability Index
+        accountability_title: "மாவட்ட துறை பொறுப்புக்கூறல் குறியீடு",
+        accountability_command_badge: "மாவட்ட ஆட்சியர் கட்டளை",
+        accountability_subtitle: "அனைத்து 5 நகராட்சி பிரிவுகளிலும் நிகழ்நேர தீர்வு வேகம் மற்றும் நிர்வாக கண்காணிப்பு. புகார்களை வடிகட்ட ஏதேனும் வரிசையைக் கிளிக் செய்யவும்.",
+        accountability_clearance: "மாவட்ட தீர்வு விகிதம்:",
+        accountability_all_depts: "✓ அனைத்தும் (5 துறைகள்)",
+        accountability_reset_depts: "அனைத்து துறைகளுக்கும் மீட்டமைக்க",
+        accountability_active_filter: "● செயலில் உள்ள வடிகட்டி",
+        accountability_pending: "நிலுவையில்",
+        accountability_resolved: "தீர்க்கப்பட்டது",
+        status_on_track: "🟢 சீராக உள்ளது",
+        status_directive_active: "🏛️ ஆட்சியர் ஆணை செயலில்",
+        status_critical_risk: "🚨 தீவிர ஆபத்து",
+        status_action_needed: "🔴 உடனடி நடவடிக்கை தேவை",
+        status_cleared: "✓ 100% தீர்க்கப்பட்டது",
+        // Admin filter bar
+        admin_filter_status: "நிலை:",
+        admin_filter_collector: "ஆட்சியர்:",
+        admin_filter_all_priorities: "அனைத்து முன்னுரிமைகள்",
+        admin_search_in: "தேடவும்...",
+        admin_click_row_hint: "முழு புகார் விவரங்களைக் காண ஏதேனும் ஒரு வரிசையைக் கிளிக் செய்யவும்",
+        admin_showing_count: "புகார்கள் காட்டப்படுகின்றன",
+        admin_btn_view_details: "விவரங்களைக் காண்க",
+        admin_btn_inspect_review: "ஆய்வு செய்து தீர்க்க",
+        admin_btn_close_details: "விவரங்களை மூடுக",
     },
 };
 
@@ -480,4 +671,92 @@ export function useLang() {
     const ctx = useContext(LanguageContext);
     if (!ctx) throw new Error("useLang must be used within LanguageProvider");
     return ctx;
+}
+
+export function translateDepartment(dept: string, lang: Language): string {
+    if (lang !== "ta") return dept;
+    const map: Record<string, string> = {
+        "All": "அனைத்து துறைகள்",
+        "All Departments": "அனைத்து துறைகள்",
+        "Environment": "சுற்றுச்சூழல்",
+        "Infrastructure": "உள்கட்டமைப்பு",
+        "Infrastructure & Utilities": "உள்கட்டமைப்பு & பயன்பாடுகள்",
+        "Public Health": "பொது சுகாதாரம்",
+        "Safety": "காவல்துறை & பாதுகாப்பு",
+        "Police & Public Safety": "காவல்துறை & பொது பாதுகாப்பு",
+        "Administrative": "மாவட்ட நிர்வாகம்",
+        "District Administration": "மாவட்ட நிர்வாகம்",
+    };
+    return map[dept] || dept;
+}
+
+export function translateDistrict(district: string, lang: Language): string {
+    if (lang !== "ta") return district;
+    const map: Record<string, string> = {
+        "Tiruchirappalli": "திருச்சிராப்பள்ளி",
+        "Madurai": "மதுரை",
+        "Chennai": "சென்னை",
+        "Coimbatore": "கோயம்புத்தூர்",
+        "Salem": "சேலம்",
+        "Tirunelveli": "திருநெல்வேலி",
+        "Thanjavur": "தஞ்சாவூர்",
+        "Erode": "ஈரோடு",
+        "Vellore": "வேலூர்",
+        "Dindigul": "திண்டுக்கல்",
+        "Cuddalore": "கடலூர்",
+        "Kanchipuram": "காஞ்சிபுரம்",
+        "Karur": "கரூர்",
+        "Trichy": "திருச்சிராப்பள்ளி",
+    };
+    return map[district] || district;
+}
+
+export function translateRole(role: string, lang: Language): string {
+    if (lang !== "ta") return role;
+    const map: Record<string, string> = {
+        "Environment Protection Officer": "சுற்றுச்சூழல் பாதுகாப்பு அதிகாரி",
+        "Pollution Control Inspector": "மாசு கட்டுப்பாட்டு ஆய்வாளர்",
+        "Green Zone Compliance Lead": "பசுமை மண்டல இணக்கத் தலைவர்",
+        "Infrastructure & Utilities Field Officer": "உள்கட்டமைப்பு & பயன்பாடுகள் கள அதிகாரி",
+        "Infrastructure & PWD Engineer": "உள்கட்டமைப்பு & பொதுப்பணித்துறை பொறியாளர்",
+        "Roads & Highways Supervisor": "சாலைகள் & நெடுஞ்சாலைகள் மேற்பார்வையாளர்",
+        "Civic Drainage & Water Works Lead": "நகராட்சி வடிகால் & குடிநீர் பணித் தலைவர்",
+        "Public Health Field Officer": "பொது சுகாதார கள அதிகாரி",
+        "Health & Sanitation Inspector": "சுகாதாரம் & துப்புரவு ஆய்வாளர்",
+        "Epidemic & Vector Control Lead": "தொற்றுநோய் தடுப்புப் பணித் தலைவர்",
+        "Hospital & Clinic Liaison": "மருத்துவமனை தொடர்பு அதிகாரி",
+        "Police & Public Safety Field Officer": "காவல்துறை & பொதுப் பாதுகாப்பு கள அதிகாரி",
+        "Traffic Management Officer": "போக்குவரத்து மேலாண்மை அதிகாரி",
+        "Law & Order Field Lead": "சட்டம் & ஒழுங்கு களத் தலைவர்",
+        "Emergency Response Coordinator": "அவசரக்கால நடவடிக்கை ஒருங்கிணைப்பாளர்",
+        "District Administration Field Officer": "மாவட்ட நிர்வாக கள அதிகாரி",
+        "Tahsildar (Revenue Administration)": "வட்டாட்சியர் (வருவாய் நிர்வாகம்)",
+        "Zonal Revenue Officer": "மண்டல வருவாய் அதிகாரி",
+        "Public Grievance Redressal Officer": "பொது மக்கள் குறைதீர்க்கும் அதிகாரி",
+        "District Collector & Magistrate": "மாவட்ட ஆட்சியர் & குற்றவியல் நடுவர்",
+        "District Magistrate / Collector": "மாவட்ட ஆட்சியர் / நடுவர்",
+        "Collector": "மாவட்ட ஆட்சியர்",
+        "District Collector": "மாவட்ட ஆட்சியர்",
+    };
+    return map[role] || role;
+}
+
+export function translateHealthStatus(status: string, lang: Language): string {
+    if (lang !== "ta") return status;
+    if (status.includes("On Track")) return "🟢 சீராக உள்ளது";
+    if (status.includes("Directive Active")) return "🏛️ ஆட்சியர் ஆணை செயலில்";
+    if (status.includes("Critical Risk")) return "🚨 தீவிர ஆபத்து";
+    if (status.includes("Action Needed")) return "🔴 உடனடி நடவடிக்கை தேவை";
+    if (status.includes("100% Cleared")) return "✓ 100% தீர்க்கப்பட்டது";
+    return status;
+}
+
+export function translateDutyStatus(status: string, lang: Language): string {
+    if (lang !== "ta") return status;
+    const map: Record<string, string> = {
+        "Available": "தயார் / ஓய்வு",
+        "Active": "செயலில்",
+        "Busy": "அதிக பணிச்சுமை",
+    };
+    return map[status] || status;
 }
