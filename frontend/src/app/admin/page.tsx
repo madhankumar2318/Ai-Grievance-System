@@ -1019,7 +1019,7 @@ export default function AdminDashboard() {
                                         }}
                                     >
                                         {/* 1. Department Identity Column */}
-                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: lang === "ta" ? "255px" : "230px", minWidth: lang === "ta" ? "240px" : "210px", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: lang === "ta" ? "290px" : "230px", minWidth: lang === "ta" ? "275px" : "210px", flexShrink: 0 }}>
                                             <div style={{
                                                 width: "34px",
                                                 height: "34px",
