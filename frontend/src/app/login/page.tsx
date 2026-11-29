@@ -1597,6 +1597,9 @@ export default function LoginPage() {
                                                             value={au.passcode}
                                                             onChange={e => setAuField("passcode", e.target.value)}
                                                         />
+                                                        <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
+                                                            🛡️ Official authorization key issued by Administration. (Passcode: <code style={{ color: "#f97316", fontFamily: "monospace" }}>tn2026</code>)
+                                                        </p>
                                                     </Field>
                                                 </div>
                                             </div>
@@ -1860,7 +1863,7 @@ export default function LoginPage() {
                                                         </button>
                                                     </div>
                                                     <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
-                                                        🛡️ Authorized security key issued by State Data Centre. (Standard Key: <code style={{ color: "#ec4899", fontFamily: "monospace" }}>2026</code>)
+                                                        🛡️ Authorized security key issued by State Data Centre. (Passcode: <code style={{ color: "#ec4899", fontFamily: "monospace" }}>tn2026</code>)
                                                     </p>
                                                 </Field>
                                             </div>

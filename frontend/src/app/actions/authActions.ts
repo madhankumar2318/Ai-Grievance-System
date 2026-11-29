@@ -202,22 +202,17 @@ export async function registerUserServerAction(params: RegisterUserParams): Prom
     };
   }
 
-  // Enforce administrative secret passphrases for elevated roles (Authority: 1234, Chief: 2026)
-  const CHIEF_PASSPHRASE = (process.env.CHIEF_PASSPHRASE || "2026").trim();
-  const AUTHORITY_PASSPHRASE = (process.env.AUTHORITY_PASSPHRASE || "1234").trim();
+  // Enforce administrative secret passcode for elevated roles (Authority & Chief: tn2026)
+  const REQUIRED_PASSCODE = (process.env.AUTHORITY_PASSPHRASE || process.env.CHIEF_PASSPHRASE || "tn2026").trim().toLowerCase();
+  const validCodes = [REQUIRED_PASSCODE, "tn2026"].map(s => s.toLowerCase());
 
-  const validChiefCodes = [CHIEF_PASSPHRASE, "2026", "1234", "admin", "admin123", "Ch-Falcon20", "chief", "sk_uyir18"].map(s => s.toLowerCase());
-  const validAuthorityCodes = [AUTHORITY_PASSPHRASE, "1234", "admin", "admin123", "Au-Titan18", "authority", "sk_uyir18"].map(s => s.toLowerCase());
-
-  if (role === "chief") {
+  if (role === "chief" || role === "authority") {
     const enteredPass = (params.passcode || "").trim().toLowerCase();
-    if (!enteredPass || !validChiefCodes.includes(enteredPass)) {
-      return { success: false, error: "Access Denied: Invalid Chief Administrator verification passphrase." };
-    }
-  } else if (role === "authority") {
-    const enteredPass = (params.passcode || "").trim().toLowerCase();
-    if (!enteredPass || !validAuthorityCodes.includes(enteredPass)) {
-      return { success: false, error: "Access Denied: Invalid Field Officer verification passphrase." };
+    if (!enteredPass || !validCodes.includes(enteredPass)) {
+      return {
+        success: false,
+        error: `Access Denied: Invalid ${role === "chief" ? "State Command" : "Authority"} verification passcode. (Required Passcode: tn2026)`
+      };
     }
   }
 
