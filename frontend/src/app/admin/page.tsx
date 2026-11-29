@@ -804,9 +804,9 @@ export default function AdminDashboard() {
                 )}
 
                 {/* ── Header ── */}
-                <div className="admin-header-container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
-                    <div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+                <div className="admin-header-container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
+                    <div style={{ width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.4rem", width: "100%", maxWidth: "100%", minWidth: 0, boxSizing: "border-box" }}>
                             <h1 className="gradient-text admin-header-title">{t("admin_title")}</h1>
                             {/* Locked District Badge */}
                             <div className="admin-header-badge" style={{
@@ -820,6 +820,10 @@ export default function AdminDashboard() {
                                 color: "#34d399",
                                 fontSize: "0.8rem",
                                 fontWeight: "700",
+                                maxWidth: "100%",
+                                boxSizing: "border-box",
+                                wordBreak: "break-word",
+                                whiteSpace: "normal",
                                 boxShadow: "0 0 15px rgba(16, 185, 129, 0.15)",
                             }}>
                                 <span>🔒</span>
@@ -838,12 +842,16 @@ export default function AdminDashboard() {
                                 color: isDistrictHead ? "#fbbf24" : "#a5b4fc",
                                 fontSize: "0.8rem",
                                 fontWeight: "700",
+                                maxWidth: "100%",
+                                boxSizing: "border-box",
+                                wordBreak: "break-word",
+                                whiteSpace: "normal",
                             }}>
                                 <span>{isDistrictHead ? "🏛️" : (CATEGORY_ICONS[assignedDepartment || ""] || "🎖️")}</span>
                                 <span>{user?.authorityRole || (isDistrictHead ? "District Collector & District Magistrate" : "Department Authority Officer")}</span>
                             </div>
                         </div>
-                        <p className="admin-header-desc" style={{ margin: "0.25rem 0 0 0", color: "var(--text-muted)", fontSize: "0.85rem" }}>
+                        <p className="admin-header-desc" style={{ margin: "0.25rem 0 0 0", color: "var(--text-muted)", fontSize: "0.85rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", wordBreak: "break-word" }}>
                             {isDistrictHead ? (
                                 <>
                                     🏛️ <strong>District Collector Oversight:</strong> Supervising all department grievances across <strong>{officerDistrict} ({officerState})</strong>
@@ -858,7 +866,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* ── Stat Cards ── */}
-                <div className="stagger-children admin-stats-grid">
+                <div className="stagger-children admin-stats-grid" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
                     {STATS.map(({ label, value, color, icon, grad }, idx) => (
                         <div key={`${lang}-${idx}`} className="glass card-hover animate-fade-in admin-stat-card" style={{ borderTop: `3px solid ${color}`, position: "relative", overflow: "hidden" }}>
                             <div style={{ position: "absolute", top: "-20px", right: "-20px", width: "80px", height: "80px", borderRadius: "50%", background: `${color}18`, filter: "blur(20px)" }} />
@@ -1340,11 +1348,11 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Counter & Hint Row */}
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem", fontSize: "0.76rem", color: "var(--text-muted)", flexWrap: "wrap", gap: "0.5rem" }}>
-                    <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem", fontSize: "0.76rem", color: "var(--text-muted)", flexWrap: "wrap", gap: "0.5rem", width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
+                    <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.4rem", maxWidth: "100%", wordBreak: "break-word" }}>
                         <span>👆</span> {t("admin_click_row_hint")}
                     </p>
-                    <span style={{ fontWeight: "600" }}>
+                    <span style={{ fontWeight: "600", maxWidth: "100%", wordBreak: "break-word" }}>
                         {lang === "ta" ? (
                             <><strong>{translateDistrict(officerDistrict, lang)}</strong>-ல் <strong>{officerDomainComplaints.length}</strong> புகார்களில் <strong>{filtered.length}</strong> {t("admin_showing_count")}</>
                         ) : (
