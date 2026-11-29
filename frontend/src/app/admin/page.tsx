@@ -1114,8 +1114,8 @@ export default function AdminDashboard() {
                                                 color: sc.healthColor,
                                                 background: `${sc.healthColor}16`,
                                                 border: `1px solid ${sc.healthColor}35`,
-                                                minWidth: "140px",
-                                                width: "140px",
+                                                minWidth: "160px",
+                                                width: "160px",
                                             }}>
                                                 <span>{translateHealthStatus(sc.healthStatus, lang)}</span>
                                             </div>

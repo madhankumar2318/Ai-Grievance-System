@@ -815,10 +815,10 @@ tbody tr:hover {
   gap: 0.35rem;
   font-size: 0.72rem;
   font-weight: 800;
-  padding: 0.28rem 0.65rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 99px;
-  min-width: 140px;
-  width: 140px;
+  min-width: 160px;
+  width: 160px;
   white-space: nowrap;
   text-align: center;
   flex-shrink: 0;
