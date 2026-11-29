@@ -1023,7 +1023,7 @@ export default function AdminDashboard() {
                                         }}
                                     >
                                         {/* 1. Department Identity Column */}
-                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: lang === "ta" ? "290px" : "230px", minWidth: lang === "ta" ? "275px" : "210px", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: "280px", minWidth: "250px", flexShrink: 0 }}>
                                             <div style={{
                                                 width: "34px",
                                                 height: "34px",
@@ -1101,11 +1101,11 @@ export default function AdminDashboard() {
                                         {/* 3. Workload & Status Badges */}
                                         <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 0 }}>
                                             <div className="dept-scorecard-workload">
-                                                <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399" }}>
+                                                <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399", fontVariantNumeric: "tabular-nums" }}>
                                                     {sc.pending} {t("accountability_pending")}
                                                 </span>
-                                                <span style={{ color: "var(--text-muted)", margin: "0 0.35rem" }}>·</span>
-                                                <span style={{ color: "#34d399", fontWeight: "700" }}>
+                                                <span style={{ color: "var(--text-muted)", margin: "0 0.4rem" }}>·</span>
+                                                <span style={{ color: "#34d399", fontWeight: "700", fontVariantNumeric: "tabular-nums" }}>
                                                     {sc.resolved} {t("accountability_resolved")}
                                                 </span>
                                             </div>
@@ -1114,6 +1114,8 @@ export default function AdminDashboard() {
                                                 color: sc.healthColor,
                                                 background: `${sc.healthColor}16`,
                                                 border: `1px solid ${sc.healthColor}35`,
+                                                minWidth: "140px",
+                                                width: "140px",
                                             }}>
                                                 <span>{translateHealthStatus(sc.healthStatus, lang)}</span>
                                             </div>
