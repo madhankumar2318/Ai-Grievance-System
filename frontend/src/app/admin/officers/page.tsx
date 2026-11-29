@@ -661,7 +661,7 @@ export default function DistrictOfficersPage() {
 
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
-            <div className="container" style={{ padding: "2rem 1.25rem 4rem", maxWidth: "1250px", margin: "0 auto" }}>
+            <div className="container" style={{ padding: "2rem 1.25rem 4rem", maxWidth: "1250px", width: "100%", margin: "0 auto", overflowX: "hidden", boxSizing: "border-box" }}>
 
                 {/* ── Security Isolation Check: Only Collector / Chief ── */}
                 {!isDistrictHead ? (

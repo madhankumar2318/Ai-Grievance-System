@@ -750,7 +750,7 @@ export default function AdminDashboard() {
 
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
-            <main className="container section">
+            <main className="container section admin-main-container" style={{ maxWidth: "1200px", width: "100%", overflowX: "hidden", boxSizing: "border-box" }}>
 
                 {/* ── Official Inter-District Transfer Notification ── */}
                 {transferNotice && !isTransferDismissed && (
@@ -1170,11 +1170,16 @@ export default function AdminDashboard() {
                                     fontSize: "0.76rem",
                                     fontWeight: "700",
                                     cursor: "default",
+                                    maxWidth: "100%",
+                                    boxSizing: "border-box",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
                                 }}
                             >
-                                <span>📍</span>
-                                <span>{translateDistrict(officerDistrict, lang)}</span>
-                                <span style={{ fontSize: "0.68rem", opacity: 0.8 }}>🔒</span>
+                                <span style={{ flexShrink: 0 }}>📍</span>
+                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{translateDistrict(officerDistrict, lang)}</span>
+                                <span style={{ fontSize: "0.68rem", opacity: 0.8, flexShrink: 0 }}>🔒</span>
                             </div>
 
                             {/* Department Filter / Locked Boundary */}
@@ -1192,11 +1197,16 @@ export default function AdminDashboard() {
                                         color: "#a5b4fc",
                                         fontSize: "0.76rem",
                                         fontWeight: "700",
+                                        maxWidth: "100%",
+                                        boxSizing: "border-box",
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                        whiteSpace: "nowrap",
                                     }}
                                 >
-                                    <span>{CATEGORY_ICONS[assignedDepartment] || "📁"}</span>
-                                    <span>{lang === "ta" ? "துறை: " : "Dept: "}{translateDepartment(assignedDepartment, lang)}</span>
-                                    <span style={{ fontSize: "0.68rem", opacity: 0.8 }}>🔒</span>
+                                    <span style={{ flexShrink: 0 }}>{CATEGORY_ICONS[assignedDepartment] || "📁"}</span>
+                                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lang === "ta" ? "துறை: " : "Dept: "}{translateDepartment(assignedDepartment, lang)}</span>
+                                    <span style={{ fontSize: "0.68rem", opacity: 0.8, flexShrink: 0 }}>🔒</span>
                                 </div>
                             ) : (
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
@@ -1252,7 +1262,7 @@ export default function AdminDashboard() {
 
                         {/* Search Input & Reset Box */}
                         <div className="admin-search-wrapper">
-                            <div style={{ position: "relative", flex: 1 }}>
+                            <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
                                 <input
                                     type="text"
                                     className="admin-search-input"
