@@ -288,7 +288,7 @@ const translations: Record<Language, Translations> = {
         profile_pw_success: "Password updated successfully in database!",
         profile_update_pw: "Update Password",
         // Officers Page & Accountability Index
-        officers_return_portal: "← Return to Complaints Portal",
+        officers_return_portal: "Return to Complaints Portal",
         officers_roster_title: "District Officers Roster",
         officers_main_heading: "District Field Officers & Workload Command",
         officers_collectorate_badge: "District Collectorate",
@@ -551,7 +551,7 @@ const translations: Record<Language, Translations> = {
         profile_pw_success: "கடவுச்சொல் வெற்றிகரமாக புதுப்பிக்கப்பட்டது!",
         profile_update_pw: "கடவுச்சொல்லை புதுப்பி",
         // Officers Page & Accountability Index
-        officers_return_portal: "← புகார்கள் போர்ட்டலுக்குத் திரும்பு",
+        officers_return_portal: "புகார்கள் போர்ட்டலுக்குத் திரும்பு",
         officers_roster_title: "மாவட்ட அதிகாரிகள் பட்டியல்",
         officers_main_heading: "மாவட்ட கள அதிகாரிகள் & பணிச்சுமை கட்டளை மையம்",
         officers_collectorate_badge: "மாவட்ட ஆட்சியர் அலுவலகம்",

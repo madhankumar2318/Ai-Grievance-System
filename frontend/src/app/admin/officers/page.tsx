@@ -679,34 +679,95 @@ export default function DistrictOfficersPage() {
                         <p style={{ color: "var(--text-muted)", maxWidth: "540px", margin: "0 auto 1.5rem", fontSize: "0.95rem" }}>
                             The District Field Officers Duty Roster is confidential and exclusively accessible to the <strong>District Collector &amp; District Magistrate</strong> and State Chief Officers.
                         </p>
-                        <Link href="/admin" className="btn btn-primary" style={{ textDecoration: "none", display: "inline-block" }}>
-                            ← Return to Authority Portal
+                        <Link
+                            href="/admin"
+                            className="btn btn-primary"
+                            style={{
+                                textDecoration: "none",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.5rem",
+                                padding: "0.6rem 1.25rem",
+                                borderRadius: "0.65rem",
+                                fontWeight: "600",
+                                fontSize: "0.88rem",
+                                whiteSpace: "nowrap"
+                            }}
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                            <span>{t("officers_return_portal")}</span>
                         </Link>
                     </div>
                 ) : (
                     <>
-                        {/* ── Top Breadcrumb & Executive Header ── */}
+                        {/* ── Top Navigation Bar & Breadcrumb ── */}
                         <div style={{ marginBottom: "1.75rem" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
+                            <div style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                flexWrap: "wrap",
+                                gap: "0.75rem",
+                                marginBottom: "1rem"
+                            }}>
                                 <Link
                                     href="/admin"
                                     style={{
-                                        fontSize: "0.82rem",
-                                        fontWeight: "700",
-                                        color: "var(--primary)",
+                                        fontSize: "0.84rem",
+                                        fontWeight: "600",
+                                        color: "#f1f5f9",
                                         textDecoration: "none",
                                         display: "inline-flex",
                                         alignItems: "center",
-                                        gap: "0.35rem",
+                                        gap: "0.55rem",
+                                        padding: "0.5rem 0.95rem",
+                                        borderRadius: "0.65rem",
+                                        background: "rgba(255, 255, 255, 0.04)",
+                                        border: "1px solid rgba(255, 255, 255, 0.12)",
+                                        backdropFilter: "blur(8px)",
+                                        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.25)",
+                                        transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+                                        whiteSpace: "nowrap",
+                                        minHeight: "38px",
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.background = "rgba(99, 102, 241, 0.14)";
+                                        e.currentTarget.style.borderColor = "rgba(99, 102, 241, 0.4)";
+                                        e.currentTarget.style.color = "#ffffff";
+                                        e.currentTarget.style.transform = "translateX(-2px)";
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.background = "rgba(255, 255, 255, 0.04)";
+                                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)";
+                                        e.currentTarget.style.color = "#f1f5f9";
+                                        e.currentTarget.style.transform = "translateX(0)";
                                     }}
                                 >
-                                    <span>←</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#818cf8", flexShrink: 0 }}>
+                                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                                        <polyline points="12 19 5 12 12 5"></polyline>
+                                    </svg>
                                     <span>{t("officers_return_portal")}</span>
                                 </Link>
-                                <span style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>/</span>
-                                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: "600" }}>
-                                    {t("officers_roster_title")}
-                                </span>
+
+                                <div style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "0.45rem",
+                                    fontSize: "0.78rem",
+                                    color: "var(--text-muted)",
+                                    background: "rgba(255, 255, 255, 0.03)",
+                                    padding: "0.38rem 0.75rem",
+                                    borderRadius: "0.55rem",
+                                    border: "1px solid rgba(255, 255, 255, 0.06)",
+                                    whiteSpace: "nowrap",
+                                }}>
+                                    <span style={{ fontSize: "0.85rem" }}>🏛️</span>
+                                    <span style={{ fontWeight: "600" }}>{t("officers_roster_title")}</span>
+                                </div>
                             </div>
 
                             <div style={{
