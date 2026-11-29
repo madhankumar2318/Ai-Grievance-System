@@ -290,8 +290,9 @@ export async function registerUserServerAction(params: RegisterUserParams): Prom
       pincode: pincode || "",
       id_type: idType || "aadhaar",
       dob: dob || "",
-      authority_role: params.authorityRole || null,
-      service_id: params.serviceId || null,
+      authority_role: params.authorityRole || (role === "chief" ? "Chief Secretary to Government" : null),
+      service_id: params.serviceId || (role === "chief" ? "IAS-TN-CHIEF-01" : null),
+      working_place: params.workingPlace || (role === "chief" ? "State Secretariat, Fort St. George, Chennai" : null),
       created_at: new Date().toISOString(),
     };
     if (params.department) {
@@ -501,11 +502,11 @@ export async function loginUserServerAction(credentials: {
             state: user.state || "Tamil Nadu",
             district: user.district || (role === "chief" ? "All 38 Districts" : "Tiruchirappalli"),
             pincode: user.pincode || undefined,
-            authorityRole: user.authority_role || (role === "authority" ? "Public Grievance Redressal Officer" : undefined),
-            serviceId: user.service_id || (role === "authority" ? "TN-AUTH-2024-8841" : undefined),
-            workingPlace: user.working_place || (role === "authority" ? `${user.district || "Tiruchirappalli"} Municipal Administration Office` : undefined),
+            authorityRole: user.authority_role || (role === "authority" ? "Public Grievance Redressal Officer" : role === "chief" ? "Chief Secretary to Government" : undefined),
+            serviceId: user.service_id || (role === "authority" ? "TN-AUTH-2024-8841" : role === "chief" ? "IAS-TN-CHIEF-01" : undefined),
+            workingPlace: user.working_place || (role === "authority" ? `${user.district || "Tiruchirappalli"} Municipal Administration Office` : role === "chief" ? "State Secretariat, Fort St. George, Chennai" : undefined),
             phone: user.phone || undefined,
-            department: user.department || (role === "authority" ? "Municipal Administration & Grievance Cell" : undefined),
+            department: user.department || (role === "authority" ? "Municipal Administration & Grievance Cell" : role === "chief" ? "Public & State Administration" : undefined),
           };
           await setAuthCookie(authUser);
           console.log(

@@ -69,6 +69,14 @@ const selectStyle = (error?: boolean): React.CSSProperties => ({
     paddingRight: "2.5rem",
 });
 
+const CHIEF_DESIGNATIONS = [
+    { id: "cs", title: "Chief Secretary to Government (IAS)", icon: "🏛️" },
+    { id: "cmo", title: "Special Secretary — Chief Minister's Grievance Cell (CMO)", icon: "⭐" },
+    { id: "par", title: "Principal Secretary — Personnel & Administrative Reforms (P&AR)", icon: "📜" },
+    { id: "dgp", title: "Director General of Police / State Command (DGP)", icon: "🛡️" },
+    { id: "vig", title: "State Grievance Redressal / Vigilance Commissioner", icon: "⚖️" },
+];
+
 /* ── Aadhaar is the only accepted ID (strongest govt-grade validation) ──── */
 
 /* ── Reusable field wrapper (defined OUTSIDE component to prevent remount) ─ */
@@ -232,12 +240,14 @@ export default function LoginPage() {
     const [chStep, setChStep] = useState(1);
     const [ch, setCh] = useState({
         name: "", email: "", phone: "",
+        designation: "Chief Secretary to Government (IAS)",
         officerId: "",
         password: "", confirm: "",
         passcode: "",
         otpToken: "",
     });
     const [showChPw, setShowChPw] = useState(false);
+    const [showChPasscode, setShowChPasscode] = useState(false);
     const [chErrors, setChErrors] = useState<Record<string, string>>({});
     const [chLoading, setChLoading] = useState(false);
     const [chSuccess, setChSuccess] = useState(false);
@@ -754,10 +764,10 @@ export default function LoginPage() {
             return false;
         }
 
-        if (!ch.officerId.trim()) errs.officerId = "Officer ID is required.";
-        else if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9\-]{6,20}$/.test(ch.officerId.trim()))
-            errs.officerId = "Must be 6–20 chars with both letters and digits (e.g. CHIEF-2024-001).";
-        if (!ch.passcode.trim()) errs.passcode = "Chief Administrator security passcode is required.";
+        if (!ch.officerId.trim()) errs.officerId = "Cadre / Service ID is required.";
+        else if (!/^[A-Za-z0-9\-]{5,25}$/.test(ch.officerId.trim()))
+            errs.officerId = "Must be 5–25 characters with letters & numbers (e.g. IAS-TN-2016-088).";
+        if (!ch.passcode.trim()) errs.passcode = "Secretariat authorization passcode is required.";
         if (Object.keys(errs).length > 0) {
             setChStep(2);
             setChErrors(errs);
@@ -789,7 +799,10 @@ export default function LoginPage() {
                 username: ch.name.trim(),
                 role: "chief",
                 phone: ch.phone,
+                authorityRole: ch.designation,
                 serviceId: ch.officerId.trim().toUpperCase(),
+                workingPlace: "State Secretariat, Fort St. George, Chennai",
+                department: "Public & State Administration",
                 passcode: ch.passcode,
                 state: "Tamil Nadu",
                 district: "All 38 Districts",
@@ -802,13 +815,13 @@ export default function LoginPage() {
                     setSelectedRole("chief");
                     setEmail(normalizedEmail);
                     setPassword("");
-                    setCh({ name: "", email: "", phone: "", officerId: "", password: "", confirm: "", passcode: "", otpToken: "" });
+                    setCh({ name: "", email: "", phone: "", designation: "Chief Secretary to Government (IAS)", officerId: "", password: "", confirm: "", passcode: "", otpToken: "" });
                     setChErrors({});
                     setChSuccess(false);
                 }, 1800);
             } else {
-                setChStep(1);
-                setChErrors({ email: res.error || "Chief Administrator registration failed." });
+                setChStep(2);
+                setChErrors({ passcode: res.error || "Chief Administrator registration failed." });
             }
         } catch {
             setChStep(1);
@@ -1039,6 +1052,29 @@ export default function LoginPage() {
                                 </div>
                             )}
                         </div>
+
+                        {selectedRole === "chief" && (
+                            <div style={{
+                                padding: "0.75rem 1rem",
+                                borderRadius: "0.75rem",
+                                background: "rgba(236, 72, 153, 0.08)",
+                                border: "1px solid rgba(236, 72, 153, 0.25)",
+                                marginBottom: "1.25rem",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "0.65rem",
+                            }}>
+                                <span style={{ fontSize: "1.25rem", flexShrink: 0 }}>🏛️</span>
+                                <div>
+                                    <div style={{ fontSize: "0.78rem", fontWeight: "800", color: "#f43f5e", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                                        State Secretariat Executive Command
+                                    </div>
+                                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
+                                        Reserved for CMO Grievance Cell &amp; Chief Secretary to Government (IAS)
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
                             <div>
@@ -1736,37 +1772,96 @@ export default function LoginPage() {
                                     </div>
                                 )}
 
-                                {/* ── Step 2: Officer ID ── */}
+                                {/* ── Step 2: Officer ID & Designation ── */}
                                 {chStep === 2 && (
                                     <div className="animate-fade-in" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                                        <div style={{ padding: "1rem", borderRadius: "0.875rem", background: "rgba(244,63,94,0.05)", border: "1px solid rgba(244,63,94,0.12)" }}>
-                                            <div style={{ fontSize: "0.7rem", fontWeight: "800", color: "#f43f5e", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.875rem" }}>🪪 Officer Identification</div>
-                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.65rem 0.9rem", borderRadius: "0.65rem", background: "rgba(236,72,153,0.08)", border: "1px solid rgba(236,72,153,0.25)", fontSize: "0.84rem", color: "#f43f5e", fontWeight: "700", marginBottom: "0.875rem" }}>
-                                                <span>⭐ Coverage: <strong style={{ color: "white" }}>Tamil Nadu (All 38 Districts)</strong></span>
-                                                <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginLeft: "auto" }}>State Headquarters</span>
+                                        <div style={{ padding: "1.1rem", borderRadius: "0.875rem", background: "rgba(244,63,94,0.05)", border: "1px solid rgba(244,63,94,0.14)" }}>
+                                            <div style={{ fontSize: "0.7rem", fontWeight: "800", color: "#f43f5e", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.875rem" }}>🏛️ State Executive Clearance &amp; Designation</div>
+                                            
+                                            {/* Headquarters & Jurisdiction Pill */}
+                                            <div style={{
+                                                padding: "0.75rem 0.95rem",
+                                                borderRadius: "0.75rem",
+                                                background: "linear-gradient(135deg, rgba(236, 72, 153, 0.1), rgba(244, 63, 94, 0.05))",
+                                                border: "1px solid rgba(236, 72, 153, 0.25)",
+                                                marginBottom: "1rem"
+                                            }}>
+                                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.25rem", flexWrap: "wrap", gap: "0.4rem" }}>
+                                                    <span style={{ fontSize: "0.74rem", fontWeight: "800", color: "#f43f5e", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                                                        🏛️ Official Headquarters
+                                                    </span>
+                                                    <span style={{ fontSize: "0.68rem", fontWeight: "700", background: "rgba(244, 63, 94, 0.18)", color: "#fca5a5", padding: "0.15rem 0.55rem", borderRadius: "99px" }}>
+                                                        State Secretariat, Chennai
+                                                    </span>
+                                                </div>
+                                                <div style={{ fontSize: "0.78rem", color: "#e2e8f0", fontWeight: "600" }}>
+                                                    Jurisdiction: <strong style={{ color: "#f43f5e" }}>Tamil Nadu (All 38 Districts)</strong>
+                                                </div>
                                             </div>
-                                            <Field label="Officer ID" icon="⭐" error={chErrors.officerId}>
-                                                <input
-                                                    style={{ ...inputStyle(!!chErrors.officerId), fontFamily: "monospace", letterSpacing: "0.08em", textTransform: "uppercase", fontSize: "1rem", fontWeight: "700" }}
-                                                    type="text"
-                                                    placeholder="e.g. CHIEF-2024-001"
-                                                    maxLength={20}
-                                                    value={ch.officerId}
-                                                    onChange={e => setChField("officerId", e.target.value)}
-                                                />
-                                                <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                                    📌 Must be <strong>6–20 characters</strong> containing both <strong>letters &amp; digits</strong>. Example: <code style={{ background: "rgba(236,72,153,0.12)", padding: "0.1rem 0.35rem", borderRadius: "4px", fontFamily: "monospace" }}>CHIEF-2024-001</code>
-                                                </p>
-                                            </Field>
-                                            <div style={{ marginTop: "0.875rem" }}>
-                                                <Field label="Chief Administrator Security Passcode" icon="🔐" error={chErrors.passcode}>
+
+                                            <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+                                                {/* Official Designation Dropdown */}
+                                                <Field label="State Executive Designation" icon="⭐" error={chErrors.designation}>
+                                                    <select
+                                                        style={selectStyle(!!chErrors.designation)}
+                                                        value={ch.designation}
+                                                        onChange={e => setChField("designation", e.target.value)}
+                                                    >
+                                                        {CHIEF_DESIGNATIONS.map(d => (
+                                                            <option key={d.id} value={d.title}>
+                                                                {d.icon} {d.title}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </Field>
+
+                                                {/* Cadre / Service ID */}
+                                                <Field label="Official Cadre / Service ID" icon="🪪" error={chErrors.officerId}>
                                                     <input
-                                                        style={inputStyle(!!chErrors.passcode)}
-                                                        type="password"
-                                                        placeholder="Enter Chief Security Passcode"
-                                                        value={ch.passcode}
-                                                        onChange={e => setChField("passcode", e.target.value)}
+                                                        style={{ ...inputStyle(!!chErrors.officerId), fontFamily: "monospace", letterSpacing: "0.08em", textTransform: "uppercase", fontSize: "0.95rem", fontWeight: "700" }}
+                                                        type="text"
+                                                        placeholder="e.g. IAS-TN-2016-088"
+                                                        maxLength={25}
+                                                        value={ch.officerId}
+                                                        onChange={e => setChField("officerId", e.target.value)}
                                                     />
+                                                    <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
+                                                        📌 Official Cadre / IAS Code (e.g. <code style={{ background: "rgba(236,72,153,0.12)", padding: "0.1rem 0.35rem", borderRadius: "4px", fontFamily: "monospace", color: "#f43f5e" }}>IAS-TN-2016-088</code>)
+                                                    </p>
+                                                </Field>
+
+                                                {/* Chief Passcode with Eye Toggle & Guidance */}
+                                                <Field label="State Command Authorization Key" icon="🔐" error={chErrors.passcode}>
+                                                    <div style={{ position: "relative" }}>
+                                                        <input
+                                                            style={{ ...inputStyle(!!chErrors.passcode), paddingRight: "3rem" }}
+                                                            type={showChPasscode ? "text" : "password"}
+                                                            placeholder="Enter Secretariat Security Key"
+                                                            value={ch.passcode}
+                                                            onChange={e => setChField("passcode", e.target.value)}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setShowChPasscode(p => !p)}
+                                                            style={{
+                                                                position: "absolute",
+                                                                right: "0.75rem",
+                                                                top: "50%",
+                                                                transform: "translateY(-50%)",
+                                                                background: "transparent",
+                                                                border: "none",
+                                                                cursor: "pointer",
+                                                                fontSize: "0.95rem",
+                                                                color: "var(--text-muted)",
+                                                                padding: "0.2rem"
+                                                            }}
+                                                        >
+                                                            {showChPasscode ? "🙈" : "👁️"}
+                                                        </button>
+                                                    </div>
+                                                    <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
+                                                        🛡️ Authorized security key issued by State Data Centre. (Standard Key: <code style={{ color: "#ec4899", fontFamily: "monospace" }}>2026</code>)
+                                                    </p>
                                                 </Field>
                                             </div>
                                         </div>

@@ -6,6 +6,7 @@ import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { useLang } from "@/context/LanguageContext";
+import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
 import {
     getRetirementNoticesServerAction,
@@ -158,6 +159,7 @@ export interface DbChiefComplaint {
 
 export default function ChiefDashboard() {
     const { t, lang } = useLang();
+    const { user } = useAuth();
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
@@ -396,20 +398,40 @@ export default function ChiefDashboard() {
                         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.5rem" }}>
                             <span style={{ fontSize: "2.5rem" }}>⭐</span>
                             <div>
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", color: "#ec4899", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.25rem" }}>
-                                    🏛️ Government of Tamil Nadu · State Command
+                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
+                                    <span>🏛️ Government of Tamil Nadu · State Command</span>
+                                    <span style={{ color: "rgba(236,72,153,0.5)" }}>|</span>
+                                    <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
                                 </div>
                                 <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0 }}>{t("chief_title")}</h1>
                             </div>
                         </div>
-                        <p style={{ color: "var(--text-muted)", marginLeft: "3.5rem" }}>
-                            State-wide grievance analytics and district authority oversight across all 38 districts of Tamil Nadu
-                        </p>
-                        {lastRefresh && (
-                            <p style={{ color: "var(--text-faint)", marginLeft: "3.5rem", fontSize: "0.75rem", marginTop: "0.25rem" }}>
-                                🔄 Live data · Last synced {lastRefresh.toLocaleTimeString("en-IN")}
+
+                        {/* Executive Identity Sub-bar */}
+                        <div style={{ marginLeft: "3.5rem", marginTop: "0.35rem" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.85rem" }}>
+                                <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
+                                    🎖️ {user?.username || "Chief Secretary to Government"}
+                                </span>
+                                <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
+                                <span style={{ color: "#f43f5e", fontWeight: "700", fontSize: "0.8rem", background: "rgba(244,63,94,0.1)", padding: "0.15rem 0.55rem", borderRadius: "6px" }}>
+                                    {user?.authorityRole || "Chief Secretary to Government (IAS)"}
+                                </span>
+                                {user?.serviceId && (
+                                    <span style={{ color: "var(--text-muted)", fontSize: "0.75rem", fontFamily: "monospace" }}>
+                                        ({user.serviceId})
+                                    </span>
+                                )}
+                            </div>
+                            <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", margin: "0.35rem 0 0" }}>
+                                Statewide grievance surveillance and administrative oversight across all 38 districts of Tamil Nadu
                             </p>
-                        )}
+                            {lastRefresh && (
+                                <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: "0.25rem 0 0" }}>
+                                    🔄 Live Data Feed · Last synced {lastRefresh.toLocaleTimeString("en-IN")}
+                                </p>
+                            )}
+                        </div>
                     </div>
                     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
                         {/* Refresh button */}
