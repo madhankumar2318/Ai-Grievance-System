@@ -1019,7 +1019,7 @@ export default function AdminDashboard() {
                                         }}
                                     >
                                         {/* 1. Department Identity Column */}
-                                        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flex: "1 1 180px", minWidth: "0", maxWidth: "100%" }}>
+                                        <div className="dept-scorecard-col-id" style={{ display: "flex", alignItems: "center", gap: "0.65rem", width: "230px", minWidth: "210px", flexShrink: 0 }}>
                                             <div style={{
                                                 width: "34px",
                                                 height: "34px",
@@ -1053,7 +1053,7 @@ export default function AdminDashboard() {
                                         </div>
 
                                         {/* 2. Animated Percentage Loading Bar Strip */}
-                                        <div style={{ flex: "1 1 150px", minWidth: "0", display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                                        <div className="dept-scorecard-col-bar" style={{ flex: 1, minWidth: "180px", display: "flex", alignItems: "center", gap: "0.85rem" }}>
                                             <div style={{
                                                 flex: 1,
                                                 height: "9px",
@@ -1100,7 +1100,7 @@ export default function AdminDashboard() {
                                         </div>
 
                                         {/* 3. Workload & Status Badges */}
-                                        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 0 }}>
+                                        <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 0 }}>
                                             <div style={{ fontSize: "0.8rem", textAlign: "right" }}>
                                                 <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399" }}>
                                                     {sc.pending} pending
@@ -1401,23 +1401,23 @@ export default function AdminDashboard() {
                                                 onMouseLeave={e => { if (!isExpanded) (e.currentTarget as HTMLTableRowElement).style.background = "transparent"; }}
                                             >
                                                 {/* ID */}
-                                                <td style={{ padding: "1.1rem 1.25rem", fontWeight: "700", fontFamily: "monospace", fontSize: "0.82rem", color: "var(--primary)" }}>{c.id}</td>
+                                                <td style={{ padding: "1.1rem 1.25rem", fontWeight: "700", fontFamily: "monospace", fontSize: "0.82rem", color: "var(--primary)", whiteSpace: "nowrap" }}>{c.id}</td>
                                                 {/* Subject */}
-                                                <td style={{ padding: "1.1rem 1.25rem" }}>
-                                                    <div style={{ fontWeight: "600", marginBottom: "0.2rem" }}>{c.subject}</div>
+                                                <td style={{ padding: "1.1rem 1.25rem", minWidth: "260px" }}>
+                                                    <div style={{ fontWeight: "600", marginBottom: "0.2rem", lineHeight: 1.4 }}>{c.subject}</div>
                                                     <span style={{ fontSize: "0.7rem", padding: "0.15rem 0.55rem", borderRadius: "99px", background: "var(--border-subtle)", color: "var(--primary)", fontWeight: "700" }}>{c.category}</span>
                                                 </td>
                                                 {/* User */}
-                                                <td style={{ padding: "1.1rem 1.25rem", fontSize: "0.875rem", color: "var(--text-muted)" }}>
+                                                <td style={{ padding: "1.1rem 1.25rem", fontSize: "0.875rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                         <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.65rem", fontWeight: "800", color: "var(--text-muted)", flexShrink: 0 }}>
                                                             {c.user.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2)}
                                                         </div>
-                                                        {c.user}
+                                                        <span>{c.user}</span>
                                                     </div>
                                                 </td>
                                                 {/* Priority */}
-                                                <td style={{ padding: "1.1rem 1.25rem" }}>
+                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
                                                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.3rem 0.75rem", borderRadius: "99px", fontSize: "0.75rem", fontWeight: "700", background: `${pCfg.color}18`, color: pCfg.color, border: `1px solid ${pCfg.color}35` }}>
                                                         {c.priority === "Critical" && (
                                                             <span style={{ width: 6, height: 6, borderRadius: "50%", background: pCfg.color, display: "inline-block", position: "relative" }}>
@@ -1470,7 +1470,7 @@ export default function AdminDashboard() {
                                                     })()}
                                                 </td>
                                                 {/* Status */}
-                                                <td style={{ padding: "1.1rem 1.25rem" }}>
+                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                         <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: sCfg.dot, flexShrink: 0 }} />
                                                         <span style={{ fontSize: "0.875rem", fontWeight: "600" }}>{c.status}</span>
@@ -1493,7 +1493,7 @@ export default function AdminDashboard() {
                                                     })()}
                                                 </td>
                                                 {/* Attachments */}
-                                                <td style={{ padding: "1.1rem 1.25rem" }}>
+                                                <td style={{ padding: "1.1rem 1.25rem", whiteSpace: "nowrap" }}>
                                                     {c.attachments > 0 ? (
                                                         <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "#6366f1", background: "#6366f115", padding: "0.25rem 0.6rem", borderRadius: "99px", border: "1px solid #6366f130" }}>📎 {c.attachments}</span>
                                                     ) : (

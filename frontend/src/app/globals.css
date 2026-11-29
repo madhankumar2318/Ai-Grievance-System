@@ -701,6 +701,47 @@ tbody tr:hover {
   color: var(--text-muted);
 }
 
+/* ── Admin Filter Bar (Desktop Default) ── */
+.admin-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+}
+
+.admin-filter-status-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.admin-filter-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin-filter-selectors-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 220px;
+}
+
 @media (max-width: 1024px) {
   .admin-stats-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -827,6 +868,21 @@ tbody tr:hover {
   .admin-search-input {
     width: 100% !important;
     box-sizing: border-box !important;
+  }
+
+  /* Department scorecard mobile adjustments */
+  .dept-scorecard-col-id {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .dept-scorecard-col-bar {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .dept-scorecard-col-status {
+    width: 100% !important;
+    margin-left: 0 !important;
+    justify-content: space-between !important;
   }
 }
 
