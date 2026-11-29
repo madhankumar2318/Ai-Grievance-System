@@ -1046,9 +1046,10 @@ export default function DistrictOfficersPage() {
                         {loading ? (
                             <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
                                 gap: "1.25rem",
                                 width: "100%",
+                                maxWidth: "100%",
                                 boxSizing: "border-box",
                             }}>
                                 {[1, 2, 3, 4, 5].map(i => (
@@ -1084,9 +1085,10 @@ export default function DistrictOfficersPage() {
                         ) : (
                             <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
                                 gap: "1.25rem",
                                 width: "100%",
+                                maxWidth: "100%",
                                 boxSizing: "border-box",
                             }}>
                                 {filteredOfficers.map(officer => {
@@ -1096,7 +1098,7 @@ export default function DistrictOfficersPage() {
                                             className="glass card-hover officers-card"
                                             style={{
                                                 borderRadius: "1.15rem",
-                                                padding: "1.4rem",
+                                                padding: "1.25rem",
                                                 border: `1px solid rgba(255, 255, 255, 0.08)`,
                                                 borderTop: `3px solid ${officer.accentColor}`,
                                                 display: "flex",
@@ -1107,29 +1109,31 @@ export default function DistrictOfficersPage() {
                                                 width: "100%",
                                                 maxWidth: "100%",
                                                 boxSizing: "border-box",
+                                                minWidth: 0,
+                                                overflow: "hidden",
                                             }}
                                         >
                                             {/* Top Card Section: Officer Info & Status */}
-                                            <div>
-                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.75rem", marginBottom: "0.9rem" }}>
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                                            <div style={{ width: "100%", maxWidth: "100%", minWidth: 0 }}>
+                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.9rem", flexWrap: "wrap", width: "100%", maxWidth: "100%", minWidth: 0 }}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flex: "1 1 180px", minWidth: 0, maxWidth: "100%" }}>
                                                         <div style={{
-                                                            width: "48px",
-                                                            height: "48px",
-                                                            borderRadius: "14px",
+                                                            width: "44px",
+                                                            height: "44px",
+                                                            borderRadius: "12px",
                                                             background: officer.avatarGrad,
                                                             display: "flex",
                                                             alignItems: "center",
                                                             justifyContent: "center",
-                                                            fontSize: "1.5rem",
+                                                            fontSize: "1.35rem",
                                                             boxShadow: `0 4px 14px ${officer.accentColor}33`,
                                                             flexShrink: 0,
                                                         }}>
                                                             {officer.icon}
                                                         </div>
-                                                        <div>
-                                                            <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
-                                                                <h3 style={{ fontSize: "1.05rem", fontWeight: "800", color: "#f8fafc", margin: 0 }}>
+                                                        <div style={{ flex: 1, minWidth: 0 }}>
+                                                            <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap", minWidth: 0 }}>
+                                                                <h3 style={{ fontSize: "1rem", fontWeight: "800", color: "#f8fafc", margin: 0, wordBreak: "break-word" }}>
                                                                     {officer.name}
                                                                 </h3>
                                                                 {officer.isRealRegistered && (
@@ -1137,10 +1141,10 @@ export default function DistrictOfficersPage() {
                                                                         display: "inline-flex",
                                                                         alignItems: "center",
                                                                         gap: "0.25rem",
-                                                                        fontSize: "0.68rem",
+                                                                        fontSize: "0.65rem",
                                                                         fontWeight: "800",
                                                                         lineHeight: 1,
-                                                                        padding: "0.22rem 0.55rem",
+                                                                        padding: "0.2rem 0.5rem",
                                                                         borderRadius: "99px",
                                                                         background: "rgba(16, 185, 129, 0.15)",
                                                                         color: "#10b981",
@@ -1153,10 +1157,10 @@ export default function DistrictOfficersPage() {
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <div style={{ fontSize: "0.76rem", color: officer.accentColor, fontWeight: "700", marginTop: "0.15rem" }}>
+                                                            <div style={{ fontSize: "0.74rem", color: officer.accentColor, fontWeight: "700", marginTop: "0.15rem", wordBreak: "break-word" }}>
                                                                 {translateRole(officer.designation, lang)}
                                                             </div>
-                                                            <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: "0.15rem", fontFamily: "monospace" }}>
+                                                            <div style={{ fontSize: "0.66rem", color: "var(--text-muted)", marginTop: "0.15rem", fontFamily: "monospace" }}>
                                                                 ID: {officer.serviceId}
                                                             </div>
                                                         </div>
@@ -1164,9 +1168,9 @@ export default function DistrictOfficersPage() {
 
                                                     {/* Status Badge */}
                                                     <span style={{
-                                                        padding: "0.25rem 0.65rem",
+                                                        padding: "0.22rem 0.55rem",
                                                         borderRadius: "99px",
-                                                        fontSize: "0.7rem",
+                                                        fontSize: "0.68rem",
                                                         fontWeight: "800",
                                                         background: officer.statusBg,
                                                         color: officer.statusColor,
@@ -1174,6 +1178,7 @@ export default function DistrictOfficersPage() {
                                                         letterSpacing: "0.03em",
                                                         textTransform: "uppercase",
                                                         whiteSpace: "nowrap",
+                                                        flexShrink: 0,
                                                     }}>
                                                         {officer.dutyStatus === "Available" ? `🟢 ${t("officers_badge_free")}` :
                                                             officer.dutyStatus === "Active" ? `🟡 ${t("officers_badge_in_action")}` :
@@ -1183,32 +1188,36 @@ export default function DistrictOfficersPage() {
 
                                                 {/* Contact & Office Location */}
                                                 <div style={{
-                                                    padding: "0.75rem 0.85rem",
+                                                    padding: "0.65rem 0.75rem",
                                                     borderRadius: "0.75rem",
                                                     background: "rgba(255, 255, 255, 0.02)",
                                                     border: "1px solid rgba(255, 255, 255, 0.05)",
-                                                    fontSize: "0.76rem",
+                                                    fontSize: "0.75rem",
                                                     display: "flex",
                                                     flexDirection: "column",
                                                     gap: "0.35rem",
-                                                    marginBottom: "0.9rem",
+                                                    marginBottom: "0.85rem",
+                                                    width: "100%",
+                                                    maxWidth: "100%",
+                                                    boxSizing: "border-box",
+                                                    minWidth: 0,
                                                 }}>
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)" }}>
-                                                        <span>📍</span>
-                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
+                                                        <span style={{ flexShrink: 0 }}>📍</span>
+                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
                                                             {officer.officeLocation}
                                                         </span>
                                                     </div>
-                                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.35rem", width: "100%", minWidth: 0 }}>
+                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", minWidth: 0, flexShrink: 0 }}>
                                                             <span>📞</span>
-                                                            <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "600" }}>
+                                                            <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "600", fontSize: "0.75rem" }}>
                                                                 {officer.phone}
                                                             </a>
                                                         </div>
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", fontSize: "0.72rem" }}>
-                                                            <span>✉️</span>
-                                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", maxWidth: "160px" }}>{officer.email}</span>
+                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", color: "var(--text-muted)", fontSize: "0.72rem", minWidth: 0, flex: "1 1 auto", justifyContent: "flex-end" }}>
+                                                            <span style={{ flexShrink: 0 }}>✉️</span>
+                                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, maxWidth: "140px" }}>{officer.email}</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1266,8 +1275,12 @@ export default function DistrictOfficersPage() {
                                                                         display: "flex",
                                                                         justifyContent: "space-between",
                                                                         alignItems: "center",
-                                                                        gap: "0.5rem",
+                                                                        gap: "0.45rem",
                                                                         padding: "0.2rem 0",
+                                                                        width: "100%",
+                                                                        maxWidth: "100%",
+                                                                        minWidth: 0,
+                                                                        boxSizing: "border-box",
                                                                     }}>
                                                                         <span style={{
                                                                             color: "#93c5fd",
@@ -1284,6 +1297,7 @@ export default function DistrictOfficersPage() {
                                                                             whiteSpace: "nowrap",
                                                                             color: "var(--text-muted)",
                                                                             flex: 1,
+                                                                            minWidth: 0,
                                                                         }}>
                                                                             {g.subject}
                                                                         </span>
@@ -1352,59 +1366,71 @@ export default function DistrictOfficersPage() {
                                                     <div
                                                         style={{
                                                             display: "grid",
-                                                            gridTemplateColumns: "1fr 1fr",
+                                                            gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
                                                             gap: "0.5rem",
                                                             width: "100%",
+                                                            maxWidth: "100%",
+                                                            boxSizing: "border-box",
+                                                            minWidth: 0,
                                                         }}
                                                     >
                                                         <a
                                                             href={`tel:${officer.phone}`}
                                                             style={{
-                                                                padding: "0.55rem 0.65rem",
+                                                                padding: "0.55rem 0.5rem",
                                                                 borderRadius: "0.65rem",
                                                                 background: "rgba(255, 255, 255, 0.05)",
                                                                 border: "1px solid rgba(255, 255, 255, 0.12)",
                                                                 color: "#f8fafc",
                                                                 textDecoration: "none",
-                                                                fontSize: "0.78rem",
+                                                                fontSize: "0.76rem",
                                                                 fontWeight: "700",
                                                                 display: "flex",
                                                                 alignItems: "center",
                                                                 justifyContent: "center",
-                                                                gap: "0.35rem",
+                                                                gap: "0.3rem",
                                                                 boxSizing: "border-box",
+                                                                minWidth: 0,
+                                                                width: "100%",
+                                                                whiteSpace: "nowrap",
+                                                                overflow: "hidden",
+                                                                textOverflow: "ellipsis",
                                                                 transition: "all 0.2s ease",
                                                             }}
                                                             title={`Call ${officer.name}`}
                                                         >
-                                                            <span>📞</span>
-                                                            <span>{t("officers_btn_call")}</span>
+                                                            <span style={{ flexShrink: 0 }}>📞</span>
+                                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t("officers_btn_call")}</span>
                                                         </a>
 
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenTransferModal(officer)}
                                                             style={{
-                                                                padding: "0.55rem 0.65rem",
+                                                                padding: "0.55rem 0.5rem",
                                                                 borderRadius: "0.65rem",
                                                                 background: "linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.24))",
                                                                 border: "1px solid rgba(245, 158, 11, 0.45)",
                                                                 color: "#fbbf24",
-                                                                fontSize: "0.78rem",
+                                                                fontSize: "0.76rem",
                                                                 fontWeight: "700",
                                                                 cursor: "pointer",
                                                                 display: "inline-flex",
                                                                 alignItems: "center",
                                                                 justifyContent: "center",
-                                                                gap: "0.35rem",
+                                                                gap: "0.3rem",
                                                                 whiteSpace: "nowrap",
                                                                 boxSizing: "border-box",
+                                                                minWidth: 0,
+                                                                width: "100%",
+                                                                overflow: "hidden",
+                                                                textOverflow: "ellipsis",
                                                                 transition: "all 0.2s ease",
                                                             }}
                                                             title={`Sanction official inter-district or departmental transfer for ${officer.name}`}
                                                         >
-                                                            <span>🔄</span>
-                                                            <span>{t("officers_btn_transfer")}</span>
+                                                            <span style={{ flexShrink: 0 }}>🔄</span>
+                                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t("officers_btn_transfer")}</span>
                                                         </button>
                                                     </div>
                                                 ) : (
