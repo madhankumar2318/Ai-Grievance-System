@@ -1146,7 +1146,6 @@ export default function AdminDashboard() {
                                     color: filter === f ? "white" : "var(--text-muted)",
                                     cursor: "pointer", transition: "var(--transition)",
                                     boxShadow: filter === f ? "0 2px 8px var(--primary-glow)" : "none",
-                                    flexShrink: 0,
                                 }}
                             >
                                 {f === "All" ? (lang === "ta" ? "அனைத்தும்" : "All") :

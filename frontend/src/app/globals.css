@@ -832,7 +832,7 @@ tbody tr:hover {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .admin-stats-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.65rem;
@@ -895,6 +895,14 @@ tbody tr:hover {
   }
 
   /* Header adjustments for mobile */
+  .admin-header-container {
+    margin-top: 0.5rem !important;
+    margin-bottom: 1.25rem !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
   .admin-header-title {
     font-size: 1.65rem !important;
     word-break: break-word !important;
@@ -921,10 +929,10 @@ tbody tr:hover {
     min-width: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
-    padding: 0.75rem 0.85rem !important;
+    padding: 0.85rem !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 0.65rem !important;
+    gap: 0.75rem !important;
   }
   .admin-filter-status-group {
     width: 100% !important;
@@ -942,6 +950,7 @@ tbody tr:hover {
     font-size: 0.74rem !important;
     padding: 0.32rem 0.68rem !important;
     white-space: nowrap !important;
+    box-sizing: border-box !important;
   }
   .admin-filter-controls-group {
     width: 100% !important;
@@ -950,24 +959,25 @@ tbody tr:hover {
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 0.5rem !important;
+    gap: 0.55rem !important;
   }
   .admin-filter-selectors-row {
     display: flex !important;
-    gap: 0.4rem !important;
+    flex-direction: column !important;
+    gap: 0.45rem !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
-    flex-wrap: wrap !important;
   }
   .admin-filter-selectors-row > div,
   .admin-filter-selectors-row > select {
-    flex: 1 1 auto !important;
-    min-width: 110px !important;
+    width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
+    justify-content: flex-start !important;
   }
   .admin-search-wrapper {
     width: 100% !important;
@@ -991,6 +1001,7 @@ tbody tr:hover {
   .admin-search-wrapper button {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
+    box-sizing: border-box !important;
   }
 
   /* Department scorecard mobile adjustments */
