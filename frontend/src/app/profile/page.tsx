@@ -876,7 +876,6 @@ function ProfileContent() {
                                             <option value="Official Retirement (Full Service Completed)">Official Retirement (Age Limit / Full Service)</option>
                                             <option value="Voluntary Retirement Scheme (VRS)">Voluntary Retirement Scheme (VRS)</option>
                                             <option value="Medical Relief / Health Grounds">Medical Relief / Health Grounds</option>
-                                            <option value="Administrative Transfer / Resignation">Administrative Transfer / Handover</option>
                                         </select>
                                     </div>
 
