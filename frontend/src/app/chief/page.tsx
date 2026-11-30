@@ -392,27 +392,42 @@ export default function ChiefDashboard() {
                 {/* ── Header ── */}
                 <div className="no-print" style={{ marginBottom: "2.5rem", display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
 
-                    <div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.5rem" }}>
-                            <span style={{ fontSize: "2.5rem" }}>⭐</span>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: "1.15rem" }}>
+                        <div style={{
+                            width: "54px",
+                            height: "54px",
+                            borderRadius: "14px",
+                            background: "linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(99, 102, 241, 0.18))",
+                            border: "1px solid rgba(236, 72, 153, 0.35)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontSize: "2rem",
+                            boxShadow: "0 8px 24px rgba(236, 72, 153, 0.2)",
+                            flexShrink: 0,
+                            marginTop: "0.2rem",
+                        }}>
+                            ⭐
+                        </div>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                             <div>
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
+                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.74rem", fontWeight: "800" }}>
                                     <span>🏛️ Government of Tamil Nadu · State Command</span>
                                     <span style={{ color: "rgba(236,72,153,0.5)" }}>|</span>
                                     <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
                                 </div>
-                                <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0 }}>{t("chief_title")}</h1>
                             </div>
-                        </div>
+                            <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0, lineHeight: 1.15, fontWeight: "900" }}>
+                                {t("chief_title")}
+                            </h1>
 
-                        {/* Executive Identity Sub-bar */}
-                        <div style={{ marginLeft: "3.5rem", marginTop: "0.35rem" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.85rem" }}>
+                            {/* Executive Identity Sub-bar */}
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.85rem", marginTop: "0.15rem" }}>
                                 <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
                                     🎖️ {user?.username || "Chief Secretary to Government"}
                                 </span>
                                 <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
-                                <span style={{ color: "#f43f5e", fontWeight: "700", fontSize: "0.8rem", background: "rgba(244,63,94,0.1)", padding: "0.15rem 0.55rem", borderRadius: "6px" }}>
+                                <span style={{ color: "#f43f5e", fontWeight: "700", fontSize: "0.8rem", background: "rgba(244,63,94,0.12)", border: "1px solid rgba(244,63,94,0.25)", padding: "0.15rem 0.55rem", borderRadius: "6px" }}>
                                     {user?.authorityRole || "Chief Secretary to Government (IAS)"}
                                 </span>
                                 {user?.serviceId && (
@@ -421,12 +436,13 @@ export default function ChiefDashboard() {
                                     </span>
                                 )}
                             </div>
-                            <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", margin: "0.35rem 0 0" }}>
+                            <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", margin: 0, lineHeight: 1.5 }}>
                                 Statewide grievance surveillance and administrative oversight across all 38 districts of Tamil Nadu
                             </p>
                             {lastRefresh && (
-                                <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: "0.25rem 0 0" }}>
-                                    🔄 Live Data Feed · Last synced {lastRefresh.toLocaleTimeString("en-IN")}
+                                <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: 0, display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                                    <span>🔄</span>
+                                    <span>Live Data Feed · Last synced {lastRefresh.toLocaleTimeString("en-IN")}</span>
                                 </p>
                             )}
                         </div>
