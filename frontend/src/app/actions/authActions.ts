@@ -1036,9 +1036,24 @@ export async function getRetirementNoticesServerAction(): Promise<{
       return { success: false, notices: [] };
     }
 
-    // Chief sees all; authority only sees their own notice
+    // Chief sees all permitted; authority only sees their own notice
     if (session.user.role === "chief") {
-      return { success: true, notices: [...activeRetirementNotices] };
+      const chiefRole = (session.user.authorityRole || "").toLowerCase();
+      const isIasChief = chiefRole.includes("chief secretary") ||
+                         chiefRole.includes("ias") ||
+                         chiefRole.includes("personnel") ||
+                         chiefRole.includes("p&ar") ||
+                         chiefRole.includes("cmo") ||
+                         chiefRole.includes("chief minister");
+
+      // Non-IAS chief roles (e.g., DGP Police or Vigilance Commissioner) cannot access IAS District Collector retirement dossiers
+      const filtered = activeRetirementNotices.filter(n => {
+        const isCollector = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
+        if (isCollector && !isIasChief) return false;
+        return true;
+      });
+
+      return { success: true, notices: filtered };
     }
 
     const officerEmail = session.user.email.toLowerCase();
@@ -1076,10 +1091,21 @@ export async function processRetirementNoticeServerAction(data: {
       return { success: false, error: "Retirement notice record not found." };
     }
 
-    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government
+    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government (IAS Cadre Authority)
     const isNoticeFromCollector = (notice.authorityRole || "").toLowerCase().includes("collector") || (notice.authorityRole || "").toLowerCase().includes("magistrate");
-    if (isNoticeFromCollector && session.user.role !== "chief") {
-      return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (Fort St. George) can sanction the retirement of a District Collector & District Magistrate." };
+    if (isNoticeFromCollector) {
+      const chiefRole = (session.user.authorityRole || "").toLowerCase();
+      const isIasChief = session.user.role === "chief" && (
+        chiefRole.includes("chief secretary") ||
+        chiefRole.includes("ias") ||
+        chiefRole.includes("personnel") ||
+        chiefRole.includes("p&ar") ||
+        chiefRole.includes("cmo") ||
+        chiefRole.includes("chief minister")
+      );
+      if (!isIasChief) {
+        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS Cadre Controlling Authority) holds the statutory power to accept or sanction the retirement of an IAS District Collector & District Magistrate." };
+      }
     }
 
     notice.status = data.decision;

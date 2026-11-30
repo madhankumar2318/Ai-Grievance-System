@@ -279,15 +279,30 @@ export default function ChiefDashboard() {
                 });
             }
 
+            const roleStr = (user?.authorityRole || "").toLowerCase();
+            const isIasCadreHead = roleStr.includes("chief secretary") ||
+                                   roleStr.includes("ias") ||
+                                   roleStr.includes("personnel") ||
+                                   roleStr.includes("p&ar") ||
+                                   roleStr.includes("cmo") ||
+                                   roleStr.includes("chief minister");
+
+            const filterAllowed = (list: RetirementNotice[]) => list.filter(n => {
+                if (n.status !== "pending") return false;
+                const isCollector = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
+                if (isCollector && !isIasCadreHead) return false;
+                return true;
+            });
+
             const res = await getRetirementNoticesServerAction();
             if (res.success && res.notices) {
                 const combined = [...res.notices];
                 localNotices.forEach(ln => {
                     if (!combined.some(c => c.id === ln.id)) combined.push(ln);
                 });
-                setRetirementNotices(combined.filter(n => n.status === "pending"));
+                setRetirementNotices(filterAllowed(combined));
             } else if (localNotices.length > 0) {
-                setRetirementNotices(localNotices);
+                setRetirementNotices(filterAllowed(localNotices));
             }
         } catch (err) {
             console.error("Retirement notices fetch error:", err);
@@ -310,6 +325,9 @@ export default function ChiefDashboard() {
                     ? `Executive Sanction Granted: Officer ${targetNotice?.officerName || "Field Officer"} has been honorably relieved. Active caseload transferred.`
                     : `Retirement notice for Officer ${targetNotice?.officerName || "Field Officer"} was declined.`);
                 setTimeout(() => setSanctionSuccessMsg(null), 5000);
+            } else {
+                setSanctionSuccessMsg(`⚠️ ${res.error || "Action restricted: Insufficient constitutional clearance."}`);
+                setTimeout(() => setSanctionSuccessMsg(null), 6000);
             }
         } catch (err) {
             console.error("Retirement sanction error:", err);
