@@ -419,27 +419,32 @@ export default function ChiefCollectorsRosterPage() {
                             style={{
                                 display: "inline-flex",
                                 alignItems: "center",
-                                gap: "0.5rem",
-                                padding: "0.6rem 1.15rem",
-                                borderRadius: "0.75rem",
-                                background: "rgba(255, 255, 255, 0.05)",
-                                border: "1px solid rgba(255, 255, 255, 0.12)",
-                                color: "#cbd5e1",
-                                fontSize: "0.85rem",
-                                fontWeight: "700",
+                                gap: "0.6rem",
+                                padding: "0.7rem 1.35rem",
+                                borderRadius: "0.85rem",
+                                background: "linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04))",
+                                border: "1px solid rgba(255, 255, 255, 0.22)",
+                                color: "#f8fafc",
+                                fontSize: "0.86rem",
+                                fontWeight: "800",
                                 textDecoration: "none",
-                                transition: "all 0.2s ease",
+                                transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+                                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2)",
                             }}
                             onMouseEnter={e => {
-                                (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.15)";
-                                (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.2))";
+                                (e.currentTarget as HTMLElement).style.borderColor = "rgba(165, 180, 252, 0.5)";
+                                (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
+                                (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)";
                             }}
                             onMouseLeave={e => {
-                                (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)";
-                                (e.currentTarget as HTMLElement).style.color = "#cbd5e1";
+                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04))";
+                                (e.currentTarget as HTMLElement).style.borderColor = "rgba(255, 255, 255, 0.22)";
+                                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+                                (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2)";
                             }}
                         >
-                            <span>←</span>
+                            <span style={{ fontSize: "1rem" }}>←</span>
                             <span>Return to State Command Center</span>
                         </Link>
 
