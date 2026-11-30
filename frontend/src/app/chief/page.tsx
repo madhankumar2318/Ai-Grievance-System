@@ -14,6 +14,12 @@ import {
     RetirementNotice,
 } from "@/app/actions/authActions";
 import {
+    stripEmbeddedTags,
+    parseEmbeddedTag,
+    EmbeddedClaim,
+    EmbeddedDirective,
+} from "@/lib/grievanceUtils";
+import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
@@ -874,6 +880,9 @@ export default function ChiefDashboard() {
 
                                                     {/* ── Executive Audit & Case File Drawer ── */}
                                                     {isExpanded && (() => {
+                                                        const cleanDesc = stripEmbeddedTags(c.description || "");
+                                                        const claimData = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");
+                                                        const directiveData = parseEmbeddedTag<EmbeddedDirective>(c.description || "", "COLLECTOR_DIRECTIVE");
                                                         const atrMatch = (c.description || "").match(/\[ACTION_TAKEN_REPORT:([\s\S]*?)\]/);
                                                         let atrData: ActionTakenReportData | null = null;
                                                         if (atrMatch) {
@@ -881,10 +890,6 @@ export default function ChiefDashboard() {
                                                         }
                                                         const photoMatch = (c.description || "").match(/\[EVIDENCE_PHOTO:([^\]]+)\]/);
                                                         const evidencePhoto = photoMatch ? photoMatch[1] : null;
-                                                        const cleanDesc = (c.description || "")
-                                                            .replace(/\[EVIDENCE_PHOTO:[^\]]+\]/g, "")
-                                                            .replace(/\[ACTION_TAKEN_REPORT:[\s\S]*?\]/g, "")
-                                                            .trim();
 
                                                         return (
                                                             <tr style={{ borderBottom: "1px solid var(--border)" }}>
@@ -1034,19 +1039,106 @@ export default function ChiefDashboard() {
                                                                                     {c.aiNote || "Automated triage completed. Priority and category verified by system."}
                                                                                 </div>
                                                                                 
-                                                                                <div style={{ padding: "0.85rem 1rem", borderRadius: "0.75rem", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)" }}>
-                                                                                    <div style={{ fontSize: "0.7rem", fontWeight: "800", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.4rem" }}>
-                                                                                        🏛️ Assigned District
+                                                                                {claimData ? (
+                                                                                    <div style={{
+                                                                                        padding: "0.85rem 1rem",
+                                                                                        borderRadius: "0.75rem",
+                                                                                        background: "rgba(16, 185, 129, 0.08)",
+                                                                                        border: "1px solid rgba(16, 185, 129, 0.3)",
+                                                                                        display: "flex",
+                                                                                        flexDirection: "column",
+                                                                                        gap: "0.35rem"
+                                                                                    }}>
+                                                                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                                                                            <span style={{ fontSize: "0.7rem", fontWeight: "800", color: "#34d399", textTransform: "uppercase", letterSpacing: "0.06em", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                                                                                                <span>👮</span>
+                                                                                                <span>Officer In-Charge</span>
+                                                                                            </span>
+                                                                                            <span style={{ fontSize: "0.65rem", fontWeight: "800", padding: "0.15rem 0.5rem", borderRadius: "99px", background: "rgba(16, 185, 129, 0.2)", color: "#6ee7b7", border: "1px solid rgba(16, 185, 129, 0.3)" }}>
+                                                                                                ASSIGNED
+                                                                                            </span>
+                                                                                        </div>
+                                                                                        <div style={{ fontSize: "0.92rem", fontWeight: "800", color: "#f8fafc" }}>
+                                                                                            {claimData.officerName}
+                                                                                        </div>
+                                                                                        <div style={{ fontSize: "0.76rem", color: "#a7f3d0", fontWeight: "600" }}>
+                                                                                            {claimData.officerRole || "Field Officer"}
+                                                                                        </div>
+                                                                                        <div style={{ fontSize: "0.74rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "0.35rem", wordBreak: "break-all" }}>
+                                                                                            <span>✉️</span>
+                                                                                            <span>{claimData.officerEmail}</span>
+                                                                                        </div>
+                                                                                        {claimData.claimedAt && (
+                                                                                            <div style={{ fontSize: "0.7rem", color: "var(--text-faint)", marginTop: "0.15rem" }}>
+                                                                                                Dispatched: {new Date(claimData.claimedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                                                                                            </div>
+                                                                                        )}
                                                                                     </div>
-                                                                                    <div style={{ fontSize: "0.82rem", color: "var(--text-main)", fontWeight: "600" }}>
-                                                                                        Municipal Corporation / District Collectorate
+                                                                                ) : (
+                                                                                    <div style={{ padding: "0.85rem 1rem", borderRadius: "0.75rem", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)" }}>
+                                                                                        <div style={{ fontSize: "0.7rem", fontWeight: "800", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.4rem" }}>
+                                                                                            🏛️ Assigned District
+                                                                                        </div>
+                                                                                        <div style={{ fontSize: "0.82rem", color: "var(--text-main)", fontWeight: "600" }}>
+                                                                                            Municipal Corporation / District Collectorate
+                                                                                        </div>
+                                                                                        <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                                                                                            Field execution awaiting local ward authority officer.
+                                                                                        </div>
                                                                                     </div>
-                                                                                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
-                                                                                        Field execution managed by local ward authority officers.
-                                                                                    </div>
-                                                                                </div>
+                                                                                )}
                                                                             </div>
                                                                         </div>
+
+                                                                        {/* ── Official District Collector Directive ── */}
+                                                                        {directiveData && (
+                                                                            <div style={{
+                                                                                marginTop: "1.25rem",
+                                                                                padding: "1rem 1.25rem",
+                                                                                borderRadius: "0.85rem",
+                                                                                background: "linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(217, 119, 6, 0.04))",
+                                                                                border: "1px solid rgba(245, 158, 11, 0.35)",
+                                                                                display: "flex",
+                                                                                flexDirection: "column",
+                                                                                gap: "0.45rem",
+                                                                            }}>
+                                                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
+                                                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                                                                        <span style={{ fontSize: "1.1rem" }}>🏛️</span>
+                                                                                        <span style={{ fontSize: "0.82rem", fontWeight: "900", color: "#fbbf24", letterSpacing: "0.03em" }}>
+                                                                                            DISTRICT COLLECTOR EXECUTIVE DIRECTIVE
+                                                                                        </span>
+                                                                                    </div>
+                                                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                                                                                        {directiveData.orderId && (
+                                                                                            <span style={{ fontFamily: "monospace", fontSize: "0.75rem", color: "#fef08a", background: "rgba(245, 158, 11, 0.2)", padding: "0.2rem 0.6rem", borderRadius: "99px", fontWeight: "800" }}>
+                                                                                                #{directiveData.orderId}
+                                                                                            </span>
+                                                                                        )}
+                                                                                        {directiveData.priorityTarget && (
+                                                                                            <span style={{ fontSize: "0.74rem", color: "#fef3c7", background: "rgba(239, 68, 68, 0.2)", border: "1px solid rgba(239, 68, 68, 0.3)", padding: "0.2rem 0.6rem", borderRadius: "99px", fontWeight: "800" }}>
+                                                                                                {directiveData.priorityTarget}
+                                                                                            </span>
+                                                                                        )}
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <div style={{ fontSize: "0.88rem", color: "#fef3c7", fontWeight: "600", fontStyle: "italic", background: "rgba(0,0,0,0.25)", padding: "0.6rem 0.85rem", borderRadius: "0.5rem", borderLeft: "3px solid #f59e0b" }}>
+                                                                                    &ldquo;{directiveData.directiveNote}&rdquo;
+                                                                                </div>
+
+                                                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", color: "#fde68a", flexWrap: "wrap", gap: "0.5rem", marginTop: "0.15rem" }}>
+                                                                                    <span>
+                                                                                        Authority: <strong>{directiveData.officerTitle || "District Collector"} ({directiveData.officerName || directiveData.issuedBy || "Headquarters"})</strong>
+                                                                                    </span>
+                                                                                    {directiveData.issuedAt && (
+                                                                                        <span>
+                                                                                            Issued: {new Date(directiveData.issuedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                                                                                        </span>
+                                                                                    )}
+                                                                                </div>
+                                                                            </div>
+                                                                        )}
 
                                                                         {/* ── Official Action Taken Report (ATR) Card when Resolved ── */}
                                                                         {atrData && (
@@ -1192,6 +1284,9 @@ export default function ChiefDashboard() {
                                 {complaints.map((c) => {
                                     const statusDotColor = STATUS_DOT[c.status] || "#f59e0b";
                                     const isExpanded = expandedId === c.id;
+                                    const cleanDesc = stripEmbeddedTags(c.description || "");
+                                    const claimData = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");
+                                    const directiveData = parseEmbeddedTag<EmbeddedDirective>(c.description || "", "COLLECTOR_DIRECTIVE");
                                     const atrMatch = (c.description || "").match(/\[ACTION_TAKEN_REPORT:([\s\S]*?)\]/);
                                     let atrData: ActionTakenReportData | null = null;
                                     if (atrMatch) {
@@ -1199,10 +1294,6 @@ export default function ChiefDashboard() {
                                     }
                                     const photoMatch = (c.description || "").match(/\[EVIDENCE_PHOTO:([^\]]+)\]/);
                                     const evidencePhoto = photoMatch ? photoMatch[1] : null;
-                                    const cleanDesc = (c.description || "")
-                                        .replace(/\[EVIDENCE_PHOTO:[^\]]+\]/g, "")
-                                        .replace(/\[ACTION_TAKEN_REPORT:[\s\S]*?\]/g, "")
-                                        .trim();
 
                                     return (
                                         <div
@@ -1266,6 +1357,51 @@ export default function ChiefDashboard() {
                                                                 style={{ borderRadius: "0.5rem", overflow: "hidden", maxHeight: "130px", cursor: "pointer", border: "1px solid rgba(99,102,241,0.3)" }}
                                                             >
                                                                 <img src={evidencePhoto} alt="Evidence" style={{ width: "100%", maxHeight: "130px", objectFit: "cover" }} />
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {/* Assigned Officer (Mobile) */}
+                                                    {claimData && (
+                                                        <div style={{
+                                                            marginBottom: "0.75rem",
+                                                            padding: "0.6rem 0.75rem",
+                                                            borderRadius: "0.5rem",
+                                                            background: "rgba(16, 185, 129, 0.08)",
+                                                            border: "1px solid rgba(16, 185, 129, 0.3)",
+                                                        }}>
+                                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.2rem" }}>
+                                                                <span style={{ fontSize: "0.68rem", fontWeight: "800", color: "#34d399", textTransform: "uppercase" }}>👮 Officer In-Charge</span>
+                                                                <span style={{ fontSize: "0.62rem", fontWeight: "800", padding: "0.1rem 0.4rem", borderRadius: "99px", background: "rgba(16, 185, 129, 0.2)", color: "#6ee7b7" }}>ASSIGNED</span>
+                                                            </div>
+                                                            <div style={{ fontSize: "0.82rem", fontWeight: "800", color: "#f8fafc" }}>{claimData.officerName}</div>
+                                                            <div style={{ fontSize: "0.72rem", color: "#a7f3d0" }}>{claimData.officerRole || "Field Officer"}</div>
+                                                            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: "0.1rem" }}>✉️ {claimData.officerEmail}</div>
+                                                        </div>
+                                                    )}
+
+                                                    {/* Collector Directive (Mobile) */}
+                                                    {directiveData && (
+                                                        <div style={{
+                                                            marginBottom: "0.75rem",
+                                                            padding: "0.65rem 0.8rem",
+                                                            borderRadius: "0.5rem",
+                                                            background: "rgba(245, 158, 11, 0.08)",
+                                                            border: "1px solid rgba(245, 158, 11, 0.35)",
+                                                        }}>
+                                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem", flexWrap: "wrap", gap: "0.3rem" }}>
+                                                                <span style={{ fontSize: "0.68rem", fontWeight: "800", color: "#fbbf24", textTransform: "uppercase" }}>🏛️ Collector Directive</span>
+                                                                {directiveData.orderId && (
+                                                                    <span style={{ fontFamily: "monospace", fontSize: "0.65rem", color: "#fef08a", background: "rgba(245, 158, 11, 0.2)", padding: "0.1rem 0.4rem", borderRadius: "99px" }}>
+                                                                        #{directiveData.orderId}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <div style={{ fontSize: "0.78rem", color: "#fef3c7", fontStyle: "italic", marginBottom: "0.25rem" }}>
+                                                                &ldquo;{directiveData.directiveNote}&rdquo;
+                                                            </div>
+                                                            <div style={{ fontSize: "0.68rem", color: "#fde68a" }}>
+                                                                Authority: {directiveData.officerTitle || "District Collector"} ({directiveData.officerName || directiveData.issuedBy || "Headquarters"})
                                                             </div>
                                                         </div>
                                                     )}
