@@ -440,28 +440,70 @@ export default function ChiefDashboard() {
                                 Statewide grievance surveillance and administrative oversight across all 38 districts of Tamil Nadu
                             </p>
                             {lastRefresh && (
-                                <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: 0, display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                                    <span>🔄</span>
+                                <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: 0, display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", display: "inline-block", boxShadow: "0 0 8px rgba(16,185,129,0.7)" }} />
                                     <span>Live Data Feed · Last synced {lastRefresh.toLocaleTimeString("en-IN")}</span>
                                 </p>
                             )}
                         </div>
                     </div>
-                    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                    <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
                         {/* Refresh button */}
                         <button
                             onClick={fetchComplaints}
                             disabled={loading}
                             style={{
-                                display: "flex", alignItems: "center", gap: "0.5rem",
-                                padding: "0.75rem 1.25rem", borderRadius: "0.75rem",
-                                background: "var(--bg-card)", color: "var(--text-main)",
-                                border: "1px solid var(--border)", cursor: loading ? "not-allowed" : "pointer",
-                                fontWeight: "700", fontSize: "0.85rem", transition: "var(--transition)",
-                                opacity: loading ? 0.6 : 1,
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.55rem",
+                                padding: "0.75rem 1.35rem",
+                                borderRadius: "0.75rem",
+                                background: "linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02))",
+                                color: "#f8fafc",
+                                border: "1px solid rgba(255, 255, 255, 0.14)",
+                                cursor: loading ? "not-allowed" : "pointer",
+                                fontWeight: "700",
+                                fontSize: "0.85rem",
+                                transition: "all 0.2s ease",
+                                opacity: loading ? 0.7 : 1,
+                                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                            }}
+                            onMouseEnter={e => {
+                                if (!loading) {
+                                    (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.12))";
+                                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(99, 102, 241, 0.45)";
+                                    (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)";
+                                }
+                            }}
+                            onMouseLeave={e => {
+                                if (!loading) {
+                                    (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02))";
+                                    (e.currentTarget as HTMLElement).style.borderColor = "rgba(255, 255, 255, 0.14)";
+                                    (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+                                }
                             }}
                         >
-                            {loading ? "⏳" : "🔄"} Refresh
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.4"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                style={{
+                                    animation: loading ? "spin 1s linear infinite" : "none",
+                                    color: "#a5b4fc",
+                                    flexShrink: 0,
+                                }}
+                            >
+                                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                <path d="M3 3v5h5" />
+                                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                                <path d="M16 21h5v-5" />
+                            </svg>
+                            <span>{loading ? "Syncing..." : "Refresh"}</span>
                         </button>
                         {/* Export PDF */}
                         <button
