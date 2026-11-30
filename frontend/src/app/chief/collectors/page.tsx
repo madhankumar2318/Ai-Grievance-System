@@ -1,0 +1,1524 @@
+"use client";
+
+import React, { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
+import ProtectedRoute from "@/components/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
+import { useLang } from "@/context/LanguageContext";
+import { getComplaintsServerAction, DbComplaintRecord } from "@/app/actions/complaintActions";
+import {
+    getAllCollectorsServerAction,
+    getRetirementNoticesServerAction,
+    processRetirementNoticeServerAction,
+    RetirementNotice,
+    CollectorProfile,
+} from "@/app/actions/authActions";
+import { TAMIL_NADU_DISTRICTS } from "@/lib/indiaGeoData";
+
+/* ── Regional Zones of Tamil Nadu (38 Districts) ─────────────────────────── */
+const DISTRICT_REGIONS: Record<string, "Northern" | "Western" | "Central" | "Southern"> = {
+    // Northern Region
+    "Chennai": "Northern",
+    "Chengalpattu": "Northern",
+    "Kancheepuram": "Northern",
+    "Tiruvallur": "Northern",
+    "Vellore": "Northern",
+    "Ranipet": "Northern",
+    "Tirupathur": "Northern",
+    "Tiruvannamalai": "Northern",
+    "Viluppuram": "Northern",
+    "Kallakurichi": "Northern",
+    "Cuddalore": "Northern",
+
+    // Western (Kongu) Region
+    "Coimbatore": "Western",
+    "Tiruppur": "Western",
+    "Erode": "Western",
+    "Salem": "Western",
+    "Namakkal": "Western",
+    "Dharmapuri": "Western",
+    "Krishnagiri": "Western",
+    "Nilgiris": "Western",
+    "Karur": "Western",
+
+    // Central (Cauvery Delta) Region
+    "Tiruchirappalli": "Central",
+    "Thanjavur": "Central",
+    "Tiruvarur": "Central",
+    "Nagapattinam": "Central",
+    "Mayiladuthurai": "Central",
+    "Pudukkottai": "Central",
+    "Ariyalur": "Central",
+    "Perambalur": "Central",
+
+    // Southern (Pandya & Coastal) Region
+    "Madurai": "Southern",
+    "Dindigul": "Southern",
+    "Theni": "Southern",
+    "Virudhunagar": "Southern",
+    "Sivaganga": "Southern",
+    "Ramanathapuram": "Southern",
+    "Thoothukudi": "Southern",
+    "Tirunelveli": "Southern",
+    "Tenkasi": "Southern",
+    "Kanniyakumari": "Southern",
+};
+
+/* ── Official District Collectorate HQ & Phone Directory ─────────────────── */
+const COLLECTORATE_DIRECTORY: Record<string, { office: string; phone: string; email: string; batch: string; standardOfficer: string }> = {
+    "Ariyalur": { office: "District Collectorate, Jayankondam Road, Ariyalur - 621704", phone: "+91 4329 228200", email: "collrarl@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Chengalpattu": { office: "District Collectorate Complex, GST Road, Chengalpattu - 603001", phone: "+91 44 2742 7444", email: "collrcpt@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Chennai": { office: "District Collectorate, Rajaji Salai, Singaravelar Maaligai, Chennai - 600001", phone: "+91 44 2526 8338", email: "collrchn@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector & District Magistrate" },
+    "Coimbatore": { office: "District Collectorate, State Bank Road, Coimbatore - 641018", phone: "+91 422 2301 114", email: "collrcbe@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Cuddalore": { office: "District Collectorate, Beach Road, Cuddalore - 607001", phone: "+91 4142 220000", email: "collrcud@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Dharmapuri": { office: "District Collectorate Complex, Dharmapuri - 636705", phone: "+91 4342 230500", email: "collrdpi@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Dindigul": { office: "District Collectorate, Velu Nachiyar Valagam, Dindigul - 624004", phone: "+91 451 2461 199", email: "collrdgl@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Erode": { office: "District Collectorate, Brough Road, Erode - 638011", phone: "+91 424 2260 001", email: "collrerd@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Kallakurichi": { office: "District Collectorate Complex, Veeracholapuram, Kallakurichi - 606202", phone: "+91 4151 222000", email: "collrklk@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
+    "Kancheepuram": { office: "District Collectorate, Vandavasi Road, Kancheepuram - 631501", phone: "+91 44 2723 7433", email: "collrkpm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Kanniyakumari": { office: "District Collectorate, Nagercoil, Kanniyakumari - 629001", phone: "+91 4652 279555", email: "collrkkm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Karur": { office: "District Collectorate Complex, Thanthonimalai, Karur - 639007", phone: "+91 4324 257500", email: "collrkar@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Krishnagiri": { office: "District Collectorate, Bangalore Road, Krishnagiri - 635115", phone: "+91 4343 239500", email: "collrkgi@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Madurai": { office: "District Collectorate, Gandhi Nagar, Madurai - 625020", phone: "+91 452 2531 110", email: "collrmdu@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector & District Magistrate" },
+    "Mayiladuthurai": { office: "District Collectorate, Mannampandal, Mayiladuthurai - 609305", phone: "+91 4364 222100", email: "collrmyd@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
+    "Nagapattinam": { office: "District Collectorate, Public Office Road, Nagapattinam - 611001", phone: "+91 4365 252500", email: "collrngp@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Namakkal": { office: "District Collectorate Complex, Tiruchengode Road, Namakkal - 637003", phone: "+91 4286 281101", email: "collrnkl@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Nilgiris": { office: "District Collectorate, Additional District Court Road, Udhagamandalam - 643001", phone: "+91 423 2442 344", email: "collrnlg@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Perambalur": { office: "District Collectorate Complex, Perambalur - 621212", phone: "+91 4328 225500", email: "collrpbr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Pudukkottai": { office: "District Collectorate, Kalyana Ramapuram, Pudukkottai - 622005", phone: "+91 4322 222222", email: "collrpdk@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Ramanathapuram": { office: "District Collectorate Complex, Master Plan Complex, Ramanathapuram - 623503", phone: "+91 4567 230001", email: "collrrmd@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Ranipet": { office: "District Collectorate, BHEL Road, Ranipet - 632406", phone: "+91 4172 273100", email: "collrrpt@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
+    "Salem": { office: "District Collectorate, Bretts Road, Salem - 636001", phone: "+91 427 2450 001", email: "collrslm@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Sivaganga": { office: "District Collectorate Complex, Maruthupandiar Salai, Sivaganga - 630561", phone: "+91 4575 241455", email: "collrsvg@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Tenkasi": { office: "District Collectorate Complex, Ayikudi Road, Tenkasi - 627811", phone: "+91 4633 280000", email: "collrtks@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
+    "Thanjavur": { office: "District Collectorate, Court Road, Thanjavur - 613001", phone: "+91 4362 230101", email: "collrtnj@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Theni": { office: "District Collectorate Complex, Theni - 625531", phone: "+91 4546 252000", email: "collrthi@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Thoothukudi": { office: "District Collectorate, Korampallam, Thoothukudi - 628101", phone: "+91 461 2340 600", email: "collrtti@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Tiruchirappalli": { office: "District Collectorate Complex, Cantonment, Tiruchirappalli - 620001", phone: "+91 431 2415 358", email: "collector.trichy@tn.gov.in", batch: "IAS (TN: 2018)", standardOfficer: "MADHAN KUMAR S, IAS" },
+    "Tirunelveli": { office: "District Collectorate, Kokkirakulam, Tirunelveli - 627009", phone: "+91 462 2500 828", email: "collrtnv@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Tirupathur": { office: "District Collectorate Complex, Tirupathur - 635601", phone: "+91 4179 220001", email: "collrtpr@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
+    "Tiruppur": { office: "District Collectorate, Cotton Market Complex, Palladam Road, Tiruppur - 641604", phone: "+91 421 2971 100", email: "collrtup@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Tiruvallur": { office: "District Collectorate, Master Plan Complex, Tiruvallur - 602001", phone: "+91 44 2766 1600", email: "collrtlr@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Tiruvannamalai": { office: "District Collectorate, Vengikkal, Tiruvannamalai - 606604", phone: "+91 4175 233333", email: "collrtvm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Tiruvarur": { office: "District Collectorate Complex, Vilamal, Tiruvarur - 610004", phone: "+91 4366 226000", email: "collrtvr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
+    "Vellore": { office: "District Collectorate, Sathuvachari, Vellore - 632009", phone: "+91 416 2252 501", email: "collrvlr@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
+    "Viluppuram": { office: "District Collectorate Complex, Master Plan Complex, Viluppuram - 605602", phone: "+91 4146 222450", email: "collrvpm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
+    "Virudhunagar": { office: "District Collectorate Complex, Kooraikundu, Virudhunagar - 626002", phone: "+91 4562 252500", email: "collrvdr@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+};
+
+/* ── Avatar Gradient Palette ─────────────────────────────────────────────── */
+const AVATAR_GRADIENTS = [
+    "linear-gradient(135deg, #6366f1, #4338ca)",
+    "linear-gradient(135deg, #ec4899, #be185d)",
+    "linear-gradient(135deg, #10b981, #047857)",
+    "linear-gradient(135deg, #f59e0b, #b45309)",
+    "linear-gradient(135deg, #06b6d4, #0e7490)",
+    "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+    "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+    "linear-gradient(135deg, #14b8a6, #0f766e)",
+];
+
+export default function ChiefCollectorsRosterPage() {
+    const { user } = useAuth();
+    const { t } = useLang();
+
+    const [loading, setLoading] = useState(true);
+    const [complaints, setComplaints] = useState<DbComplaintRecord[]>([]);
+    const [registeredCollectors, setRegisteredCollectors] = useState<CollectorProfile[]>([]);
+    const [retirementNotices, setRetirementNotices] = useState<RetirementNotice[]>([]);
+    const [lastSync, setLastSync] = useState<Date | null>(null);
+
+    // Filters & Search
+    const [searchQuery, setSearchQuery] = useState("");
+    const [regionFilter, setRegionFilter] = useState<"All" | "Northern" | "Western" | "Central" | "Southern">("All");
+    const [performanceFilter, setPerformanceFilter] = useState<"All" | "Optimal" | "Moderate" | "Action" | "Retirement">("All");
+
+    // Modals
+    const [selectedDistrictModal, setSelectedDistrictModal] = useState<string | null>(null);
+    const [directiveDistrict, setDirectiveDistrict] = useState<string | null>(null);
+    const [directiveSubject, setDirectiveSubject] = useState("");
+    const [directiveMessage, setDirectiveMessage] = useState("");
+    const [directivePriority, setDirectivePriority] = useState<"Urgent" | "High" | "Immediate">("Immediate");
+    const [directiveSentMsg, setDirectiveSentMsg] = useState<string | null>(null);
+
+    // Retirement Sanction State
+    const [sanctioningNoticeId, setSanctioningNoticeId] = useState<string | null>(null);
+    const [sanctionSuccessMsg, setSanctionSuccessMsg] = useState<string | null>(null);
+
+    /* ── Fetch Data ───────────────────────────────────────────────────────── */
+    const loadData = async () => {
+        setLoading(true);
+        try {
+            // 1. Fetch complaints
+            const compRes = await getComplaintsServerAction();
+            if (compRes.success && compRes.complaints) {
+                setComplaints(compRes.complaints);
+            }
+
+            // 2. Fetch registered collectors
+            const collRes = await getAllCollectorsServerAction();
+            if (collRes.success && collRes.collectors) {
+                setRegisteredCollectors(collRes.collectors);
+            }
+
+            // 3. Fetch retirement notices
+            const retRes = await getRetirementNoticesServerAction();
+            const localNotices: RetirementNotice[] = [];
+            if (typeof window !== "undefined") {
+                const keys = Object.keys(localStorage).filter(k => k.startsWith("gs_retirement_notice_"));
+                keys.forEach(k => {
+                    try {
+                        const parsed = JSON.parse(localStorage.getItem(k) || "");
+                        if (parsed && parsed.status === "pending") localNotices.push(parsed);
+                    } catch {}
+                });
+            }
+
+            const combinedNotices = [...(retRes.notices || [])];
+            localNotices.forEach(ln => {
+                if (!combinedNotices.some(c => c.id === ln.id)) combinedNotices.push(ln);
+            });
+            setRetirementNotices(combinedNotices);
+            setLastSync(new Date());
+        } catch (err) {
+            console.error("Failed to load Collector roster data:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    /* ── Group Complaints by District ─────────────────────────────────────── */
+    const districtStatsMap = useMemo(() => {
+        const stats: Record<string, { total: number; resolved: number; inProgress: number; pending: number; critical: number; items: DbComplaintRecord[] }> = {};
+
+        TAMIL_NADU_DISTRICTS.forEach(d => {
+            stats[d] = { total: 0, resolved: 0, inProgress: 0, pending: 0, critical: 0, items: [] };
+        });
+
+        complaints.forEach(c => {
+            const loc = (c.location || "").trim();
+            // Match with standard district
+            let matchedDistrict = TAMIL_NADU_DISTRICTS.find(d => loc.toLowerCase().includes(d.toLowerCase()));
+            if (!matchedDistrict) {
+                // Default fallback if unassigned
+                matchedDistrict = "Tiruchirappalli";
+            }
+            if (stats[matchedDistrict]) {
+                stats[matchedDistrict].total++;
+                if (c.status === "Resolved") stats[matchedDistrict].resolved++;
+                else if (c.status === "In Progress") stats[matchedDistrict].inProgress++;
+                else stats[matchedDistrict].pending++;
+
+                if (c.priority === "Critical" || c.priority === "High") {
+                    stats[matchedDistrict].critical++;
+                }
+                stats[matchedDistrict].items.push(c);
+            }
+        });
+
+        return stats;
+    }, [complaints]);
+
+    /* ── Aggregate Telemetry KPIs ─────────────────────────────────────────── */
+    const telemetry = useMemo(() => {
+        const totalDistricts = TAMIL_NADU_DISTRICTS.length; // 38
+        const totalComplaints = complaints.length;
+        const totalResolved = complaints.filter(c => c.status === "Resolved").length;
+        const resolutionRate = totalComplaints > 0 ? Math.round((totalResolved / totalComplaints) * 100) : 100;
+        const pendingRetirements = retirementNotices.filter(n => {
+            const role = (n.authorityRole || "").toLowerCase();
+            return n.status === "pending" && (role.includes("collector") || role.includes("magistrate"));
+        }).length;
+
+        return {
+            totalDistricts,
+            totalComplaints,
+            resolutionRate,
+            pendingRetirements,
+        };
+    }, [complaints, retirementNotices]);
+
+    /* ── Build 38 District Collector Dossiers ─────────────────────────────── */
+    const collectorCards = useMemo(() => {
+        return TAMIL_NADU_DISTRICTS.map((district, idx) => {
+            const dir = COLLECTORATE_DIRECTORY[district] || {
+                office: `District Collectorate Complex, ${district}`,
+                phone: "+91 44 2526 0000",
+                email: `collr.${district.toLowerCase()}@tn.gov.in`,
+                batch: `IAS (TN: ${2015 + (idx % 5)})`,
+                standardOfficer: "District Collector & District Magistrate",
+            };
+
+            // Check if there is a real registered collector in DB
+            const registered = registeredCollectors.find(r => (r.district || "").toLowerCase() === district.toLowerCase());
+
+            // Check pending retirement notice for this collector/district
+            const pendingNotice = retirementNotices.find(n => {
+                const matchDist = (n.district || "").toLowerCase() === district.toLowerCase();
+                const isColl = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
+                return matchDist && isColl && n.status === "pending";
+            });
+
+            // Local duty cache check
+            let dutyStatus: "active" | "pending" | "retired" = "active";
+            if (pendingNotice) {
+                dutyStatus = "pending";
+            } else if (registered) {
+                dutyStatus = registered.dutyStatus;
+            }
+
+            if (typeof window !== "undefined") {
+                const emailKey = registered?.email || dir.email;
+                const cachedDuty = localStorage.getItem(`gs_officer_duty_${emailKey}`);
+                if (cachedDuty === "retired") dutyStatus = "retired";
+                else if (cachedDuty === "pending") dutyStatus = "pending";
+            }
+
+            const stats = districtStatsMap[district] || { total: 0, resolved: 0, inProgress: 0, pending: 0, critical: 0, items: [] };
+            const rate = stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 100;
+
+            const region = DISTRICT_REGIONS[district] || "Central";
+            const avatarGrad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length];
+
+            // Collector Name
+            let collectorName = dir.standardOfficer;
+            let isRealCollector = false;
+            if (registered?.name) {
+                collectorName = `${registered.name.toUpperCase()}, IAS`;
+                isRealCollector = true;
+            } else if (district === "Tiruchirappalli") {
+                collectorName = "MADHAN KUMAR S, IAS";
+                isRealCollector = true;
+            }
+
+            return {
+                district,
+                region,
+                collectorName,
+                isRealCollector,
+                batch: registered?.cadreBatch || dir.batch,
+                serviceId: registered?.serviceId || `TN-IAS-${2015 + (idx % 6)}-${String(100 + idx).padStart(3, "0")}`,
+                office: registered?.officeLocation || dir.office,
+                phone: registered?.phone || dir.phone,
+                email: registered?.email || dir.email,
+                avatarGrad,
+                dutyStatus,
+                pendingNotice,
+                stats,
+                resolutionRate: rate,
+            };
+        });
+    }, [registeredCollectors, retirementNotices, districtStatsMap]);
+
+    /* ── Filter Cards ─────────────────────────────────────────────────────── */
+    const filteredCards = useMemo(() => {
+        return collectorCards.filter(c => {
+            // 1. Search Query
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase();
+                const matchDistrict = c.district.toLowerCase().includes(q);
+                const matchName = c.collectorName.toLowerCase().includes(q);
+                const matchBatch = c.batch.toLowerCase().includes(q);
+                const matchService = c.serviceId.toLowerCase().includes(q);
+                if (!matchDistrict && !matchName && !matchBatch && !matchService) return false;
+            }
+
+            // 2. Region Filter
+            if (regionFilter !== "All" && c.region !== regionFilter) {
+                return false;
+            }
+
+            // 3. Performance / Dossier Filter
+            if (performanceFilter === "Optimal" && c.resolutionRate < 80) return false;
+            if (performanceFilter === "Moderate" && (c.resolutionRate < 50 || c.resolutionRate >= 80)) return false;
+            if (performanceFilter === "Action" && c.resolutionRate >= 50) return false;
+            if (performanceFilter === "Retirement" && c.dutyStatus !== "pending" && !c.pendingNotice) return false;
+
+            return true;
+        });
+    }, [collectorCards, searchQuery, regionFilter, performanceFilter]);
+
+    /* ── Handle Sanctioning Collector Retirement ──────────────────────────── */
+    const handleSanctionRetirement = async (noticeId: string, decision: "approved" | "rejected") => {
+        setSanctioningNoticeId(noticeId);
+        try {
+            const targetNotice = retirementNotices.find(n => n.id === noticeId);
+            const res = await processRetirementNoticeServerAction({ noticeId, decision });
+            if (res.success) {
+                if (typeof window !== "undefined" && targetNotice) {
+                    localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail}`, decision === "approved" ? "retired" : "active");
+                    const updatedNotice = { ...targetNotice, status: decision };
+                    localStorage.setItem(`gs_retirement_notice_${targetNotice.officerEmail}`, JSON.stringify(updatedNotice));
+                }
+
+                setSanctionSuccessMsg(
+                    decision === "approved"
+                        ? `Official Gazette Order: Superannuation Dossier sanctioned for District Collector ${targetNotice?.officerName || ""}. Relieved from active cadre.`
+                        : `Executive Order: Superannuation Dossier rejected. Collector ${targetNotice?.officerName || ""} retained in cadre.`
+                );
+
+                // Update state
+                setRetirementNotices(prev => prev.filter(n => n.id !== noticeId));
+                setTimeout(() => setSanctionSuccessMsg(null), 7000);
+            }
+        } catch (err) {
+            console.error("Retirement sanction error:", err);
+        } finally {
+            setSanctioningNoticeId(null);
+        }
+    };
+
+    /* ── Handle Dispatching Chief Directive ──────────────────────────────── */
+    const handleSendDirective = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!directiveDistrict || !directiveMessage.trim()) return;
+
+        const directiveData = {
+            id: `DIR-${Date.now()}`,
+            district: directiveDistrict,
+            subject: directiveSubject || "State Administrative Order",
+            message: directiveMessage,
+            priority: directivePriority,
+            issuedBy: user?.username || "Chief Secretary to Government (IAS)",
+            issuedAt: new Date().toISOString(),
+        };
+
+        if (typeof window !== "undefined") {
+            const existing = JSON.parse(localStorage.getItem("gs_chief_directives") || "[]");
+            existing.unshift(directiveData);
+            localStorage.setItem("gs_chief_directives", JSON.stringify(existing));
+        }
+
+        setDirectiveSentMsg(`Executive Directive successfully dispatched to the District Collectorate of ${directiveDistrict}.`);
+        setDirectiveSubject("");
+        setDirectiveMessage("");
+        setTimeout(() => {
+            setDirectiveSentMsg(null);
+            setDirectiveDistrict(null);
+        }, 3000);
+    };
+
+    const activeDistrictData = useMemo(() => {
+        if (!selectedDistrictModal) return null;
+        return collectorCards.find(c => c.district === selectedDistrictModal);
+    }, [selectedDistrictModal, collectorCards]);
+
+    return (
+        <ProtectedRoute allowedRoles={["chief"]}>
+            <main className="container section">
+                <div style={{ maxWidth: "1480px", margin: "0 auto", paddingBottom: "4rem" }}>
+
+                    {/* ── Top Navigation Breadcrumb ── */}
+                    <div style={{ marginBottom: "1.75rem", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
+                        <Link
+                            href="/chief"
+                            style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.5rem",
+                                padding: "0.6rem 1.15rem",
+                                borderRadius: "0.75rem",
+                                background: "rgba(255, 255, 255, 0.05)",
+                                border: "1px solid rgba(255, 255, 255, 0.12)",
+                                color: "#cbd5e1",
+                                fontSize: "0.85rem",
+                                fontWeight: "700",
+                                textDecoration: "none",
+                                transition: "all 0.2s ease",
+                            }}
+                            onMouseEnter={e => {
+                                (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.15)";
+                                (e.currentTarget as HTMLElement).style.color = "#ffffff";
+                            }}
+                            onMouseLeave={e => {
+                                (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)";
+                                (e.currentTarget as HTMLElement).style.color = "#cbd5e1";
+                            }}
+                        >
+                            <span>←</span>
+                            <span>Return to State Command Center</span>
+                        </Link>
+
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                            <button
+                                onClick={loadData}
+                                disabled={loading}
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "0.55rem",
+                                    padding: "0.6rem 1.25rem",
+                                    borderRadius: "0.75rem",
+                                    background: "rgba(255, 255, 255, 0.06)",
+                                    color: "#f8fafc",
+                                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                                    cursor: loading ? "not-allowed" : "pointer",
+                                    fontWeight: "700",
+                                    fontSize: "0.84rem",
+                                    transition: "all 0.2s ease",
+                                }}
+                            >
+                                <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.4"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    style={{
+                                        animation: loading ? "spin 1s linear infinite" : "none",
+                                        color: "#a5b4fc",
+                                    }}
+                                >
+                                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                    <path d="M3 3v5h5" />
+                                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                                    <path d="M16 21h5v-5" />
+                                </svg>
+                                <span>{loading ? "Refreshing Roster..." : "Sync Roster"}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* ── Main Executive Header ── */}
+                    <div style={{
+                        display: "flex",
+                        alignItems: "flex-start",
+                        justifyContent: "space-between",
+                        flexWrap: "wrap",
+                        gap: "1.5rem",
+                        padding: "1.75rem 2rem",
+                        borderRadius: "1.25rem",
+                        background: "linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.8))",
+                        border: "1px solid rgba(255, 255, 255, 0.1)",
+                        boxShadow: "0 12px 36px rgba(0, 0, 0, 0.35)",
+                        marginBottom: "2rem",
+                    }}>
+                        <div style={{ display: "flex", alignItems: "flex-start", gap: "1.25rem" }}>
+                            <div style={{
+                                width: "62px",
+                                height: "62px",
+                                borderRadius: "16px",
+                                background: "linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.2))",
+                                border: "1px solid rgba(236, 72, 153, 0.4)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "2.2rem",
+                                boxShadow: "0 8px 24px rgba(236, 72, 153, 0.25)",
+                                flexShrink: 0,
+                            }}>
+                                🏛️
+                            </div>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.85rem", borderRadius: "99px", background: "rgba(236, 72, 153, 0.12)", border: "1px solid rgba(236, 72, 153, 0.3)", color: "#f472b6", fontSize: "0.75rem", fontWeight: "800", width: "fit-content" }}>
+                                    <span>🏛️ Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)</span>
+                                    <span style={{ color: "rgba(236, 72, 153, 0.4)" }}>|</span>
+                                    <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
+                                </div>
+                                <h1 style={{ fontSize: "2.1rem", fontWeight: "900", margin: 0, color: "#ffffff", lineHeight: 1.2 }}>
+                                    Tamil Nadu District Collectors & Magistrates Directory
+                                </h1>
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.86rem", marginTop: "0.15rem" }}>
+                                    <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
+                                        🎖️ {user?.username || "Chief Secretary to Government"}
+                                    </span>
+                                    <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
+                                    <span style={{ color: "#ec4899", fontWeight: "700", fontSize: "0.8rem", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.25)", padding: "0.15rem 0.6rem", borderRadius: "6px" }}>
+                                        IAS Cadre Controlling Authority
+                                    </span>
+                                    <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
+                                    <span style={{ color: "var(--text-muted)" }}>
+                                        Direct Executive Governance across all 38 District Collectorates
+                                    </span>
+                                </div>
+                                {lastSync && (
+                                    <div style={{ color: "var(--text-faint)", fontSize: "0.75rem", display: "flex", alignItems: "center", gap: "0.45rem", marginTop: "0.2rem" }}>
+                                        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", display: "inline-block", boxShadow: "0 0 8px rgba(16,185,129,0.7)" }} />
+                                        <span>Official IAS Roster Synchronized · {lastSync.toLocaleTimeString("en-IN")}</span>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ── Success Alert ── */}
+                    {sanctionSuccessMsg && (
+                        <div style={{
+                            padding: "1rem 1.4rem",
+                            borderRadius: "1rem",
+                            background: "rgba(16, 185, 129, 0.15)",
+                            border: "1px solid rgba(16, 185, 129, 0.4)",
+                            color: "#34d399",
+                            fontWeight: "800",
+                            fontSize: "0.92rem",
+                            marginBottom: "1.75rem",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "0.75rem",
+                            boxShadow: "0 4px 16px rgba(16, 185, 129, 0.2)",
+                        }}>
+                            <span style={{ fontSize: "1.2rem" }}>📜</span>
+                            <span>{sanctionSuccessMsg}</span>
+                        </div>
+                    )}
+
+                    {/* ── Executive Telemetry Ribbon (4 KPIs) ── */}
+                    <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                        gap: "1.25rem",
+                        marginBottom: "2rem",
+                    }}>
+                        {/* KPI 1: Total Collectorates */}
+                        <div style={{
+                            padding: "1.35rem 1.5rem",
+                            borderRadius: "1.15rem",
+                            background: "linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(99, 102, 241, 0.04))",
+                            border: "1px solid rgba(99, 102, 241, 0.3)",
+                            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+                        }}>
+                            <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
+                                Monitored Collectorates
+                            </div>
+                            <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#818cf8", display: "flex", alignItems: "baseline", gap: "0.4rem" }}>
+                                <span>{telemetry.totalDistricts}</span>
+                                <span style={{ fontSize: "0.9rem", color: "var(--text-muted)", fontWeight: "600" }}>/ 38 Districts</span>
+                            </div>
+                            <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
+                                100% Administrative Coverage · Tamil Nadu
+                            </div>
+                        </div>
+
+                        {/* KPI 2: Statewide Caseload */}
+                        <div style={{
+                            padding: "1.35rem 1.5rem",
+                            borderRadius: "1.15rem",
+                            background: "linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.04))",
+                            border: "1px solid rgba(245, 158, 11, 0.3)",
+                            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+                        }}>
+                            <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
+                                Statewide Live Caseload
+                            </div>
+                            <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#fbbf24" }}>
+                                {telemetry.totalComplaints}
+                            </div>
+                            <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
+                                Active Citizen Grievances Tracked
+                            </div>
+                        </div>
+
+                        {/* KPI 3: Resolution Velocity */}
+                        <div style={{
+                            padding: "1.35rem 1.5rem",
+                            borderRadius: "1.15rem",
+                            background: "linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.04))",
+                            border: "1px solid rgba(16, 185, 129, 0.3)",
+                            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+                        }}>
+                            <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
+                                Statewide Resolution Velocity
+                            </div>
+                            <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#34d399", display: "flex", alignItems: "baseline", gap: "0.35rem" }}>
+                                <span>{telemetry.resolutionRate}%</span>
+                                <span style={{ fontSize: "0.82rem", color: "#10b981", fontWeight: "700" }}>Verified</span>
+                            </div>
+                            <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
+                                Cumulative Citizen Grievance Clearance
+                            </div>
+                        </div>
+
+                        {/* KPI 4: Superannuation Dossiers */}
+                        <div style={{
+                            padding: "1.35rem 1.5rem",
+                            borderRadius: "1.15rem",
+                            background: telemetry.pendingRetirements > 0
+                                ? "linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(239, 68, 68, 0.1))"
+                                : "linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02))",
+                            border: telemetry.pendingRetirements > 0 ? "1px solid rgba(236, 72, 153, 0.5)" : "1px solid rgba(255, 255, 255, 0.1)",
+                            boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
+                        }}>
+                            <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
+                                Superannuation Dossiers
+                            </div>
+                            <div style={{ fontSize: "2.1rem", fontWeight: "900", color: telemetry.pendingRetirements > 0 ? "#f472b6" : "#cbd5e1", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                <span>{telemetry.pendingRetirements}</span>
+                                {telemetry.pendingRetirements > 0 && (
+                                    <span style={{ fontSize: "0.74rem", background: "rgba(236, 72, 153, 0.25)", color: "#f472b6", border: "1px solid rgba(236, 72, 153, 0.4)", padding: "0.2rem 0.55rem", borderRadius: "99px", fontWeight: "800" }}>
+                                        ACTION REQUIRED
+                                    </span>
+                                )}
+                            </div>
+                            <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
+                                {telemetry.pendingRetirements > 0 ? "Awaiting Chief Secretary Clearance" : "All IAS Collectors Active on Cadre"}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ── Search & Filter Toolset ── */}
+                    <div style={{
+                        padding: "1.25rem 1.5rem",
+                        borderRadius: "1.15rem",
+                        background: "rgba(15, 23, 42, 0.6)",
+                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        boxShadow: "0 4px 16px rgba(0, 0, 0, 0.15)",
+                        marginBottom: "2rem",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "1rem",
+                    }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
+                            {/* Search bar */}
+                            <div style={{ flex: "1 1 320px", position: "relative" }}>
+                                <input
+                                    type="text"
+                                    placeholder="Search district, Collector name, cadre batch or service ID..."
+                                    value={searchQuery}
+                                    onChange={e => setSearchQuery(e.target.value)}
+                                    style={{
+                                        width: "100%",
+                                        padding: "0.75rem 1rem 0.75rem 2.6rem",
+                                        borderRadius: "0.75rem",
+                                        background: "rgba(30, 41, 59, 0.7)",
+                                        border: "1px solid rgba(255, 255, 255, 0.15)",
+                                        color: "#f8fafc",
+                                        fontSize: "0.88rem",
+                                        outline: "none",
+                                        boxSizing: "border-box",
+                                    }}
+                                />
+                                <span style={{ position: "absolute", left: "0.95rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-faint)", fontSize: "0.95rem" }}>
+                                    🔍
+                                </span>
+                            </div>
+
+                            {/* Performance filter tabs */}
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                                {(["All", "Optimal", "Moderate", "Action", "Retirement"] as const).map(tab => (
+                                    <button
+                                        key={tab}
+                                        onClick={() => setPerformanceFilter(tab)}
+                                        style={{
+                                            padding: "0.55rem 0.95rem",
+                                            borderRadius: "0.65rem",
+                                            background: performanceFilter === tab ? "rgba(99, 102, 241, 0.25)" : "rgba(255, 255, 255, 0.04)",
+                                            border: performanceFilter === tab ? "1px solid rgba(99, 102, 241, 0.5)" : "1px solid rgba(255, 255, 255, 0.08)",
+                                            color: performanceFilter === tab ? "#ffffff" : "var(--text-muted)",
+                                            fontWeight: "700",
+                                            fontSize: "0.78rem",
+                                            cursor: "pointer",
+                                            transition: "all 0.15s ease",
+                                        }}
+                                    >
+                                        {tab === "All" && `All Districts (${collectorCards.length})`}
+                                        {tab === "Optimal" && "Optimal (≥80%)"}
+                                        {tab === "Moderate" && "Moderate (50-79%)"}
+                                        {tab === "Action" && "Action Required (<50%)"}
+                                        {tab === "Retirement" && `Retirement Dossiers (${telemetry.pendingRetirements})`}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Regional Zone Pills */}
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", paddingTop: "0.4rem", borderTop: "1px solid rgba(255, 255, 255, 0.06)" }}>
+                            <span style={{ color: "var(--text-faint)", fontSize: "0.76rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: "0.4rem" }}>
+                                Administrative Region:
+                            </span>
+                            {(["All", "Northern", "Western", "Central", "Southern"] as const).map(reg => (
+                                <button
+                                    key={reg}
+                                    onClick={() => setRegionFilter(reg)}
+                                    style={{
+                                        padding: "0.35rem 0.75rem",
+                                        borderRadius: "99px",
+                                        background: regionFilter === reg ? "rgba(236, 72, 153, 0.22)" : "rgba(255, 255, 255, 0.03)",
+                                        border: regionFilter === reg ? "1px solid rgba(236, 72, 153, 0.45)" : "1px solid rgba(255, 255, 255, 0.08)",
+                                        color: regionFilter === reg ? "#f472b6" : "var(--text-muted)",
+                                        fontWeight: "700",
+                                        fontSize: "0.74rem",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    {reg} {reg !== "All" && "Region"}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* ── Grid of 38 District Collectors ── */}
+                    <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
+                        gap: "1.5rem",
+                    }}>
+                        {filteredCards.map((card) => {
+                            const isPendingRetirement = card.dutyStatus === "pending" || !!card.pendingNotice;
+                            const isRetired = card.dutyStatus === "retired";
+
+                            return (
+                                <div
+                                    key={card.district}
+                                    style={{
+                                        borderRadius: "1.25rem",
+                                        background: isPendingRetirement
+                                            ? "linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(15, 23, 42, 0.85))"
+                                            : "linear-gradient(135deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.75))",
+                                        border: isPendingRetirement
+                                            ? "1px solid rgba(236, 72, 153, 0.45)"
+                                            : card.isRealCollector
+                                            ? "1px solid rgba(99, 102, 241, 0.4)"
+                                            : "1px solid rgba(255, 255, 255, 0.09)",
+                                        boxShadow: isPendingRetirement
+                                            ? "0 8px 30px rgba(236, 72, 153, 0.2)"
+                                            : "0 8px 24px rgba(0, 0, 0, 0.2)",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        justifyContent: "space-between",
+                                        overflow: "hidden",
+                                        transition: "transform 0.2s ease, box-shadow 0.2s ease",
+                                    }}
+                                >
+                                    {/* Card Header & Profile */}
+                                    <div style={{ padding: "1.5rem" }}>
+                                        {/* District & Region Bar */}
+                                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                <span style={{ fontSize: "1.2rem" }}>🏛️</span>
+                                                <h3 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "900", color: "#ffffff" }}>
+                                                    {card.district}
+                                                </h3>
+                                            </div>
+                                            <div style={{ display: "flex", gap: "0.35rem" }}>
+                                                <span style={{
+                                                    fontSize: "0.7rem",
+                                                    fontWeight: "800",
+                                                    padding: "0.2rem 0.55rem",
+                                                    borderRadius: "6px",
+                                                    background: "rgba(255, 255, 255, 0.06)",
+                                                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                                                    color: "#94a3b8",
+                                                }}>
+                                                    {card.region}
+                                                </span>
+                                                {card.isRealCollector && (
+                                                    <span style={{
+                                                        fontSize: "0.7rem",
+                                                        fontWeight: "800",
+                                                        padding: "0.2rem 0.55rem",
+                                                        borderRadius: "6px",
+                                                        background: "rgba(99, 102, 241, 0.18)",
+                                                        border: "1px solid rgba(99, 102, 241, 0.4)",
+                                                        color: "#a5b4fc",
+                                                    }}>
+                                                        OFFICIAL
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Collector Identity Card */}
+                                        <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", marginBottom: "1.25rem" }}>
+                                            <div style={{
+                                                width: "50px",
+                                                height: "50px",
+                                                borderRadius: "14px",
+                                                background: card.avatarGrad,
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                fontSize: "1.5rem",
+                                                color: "#ffffff",
+                                                fontWeight: "900",
+                                                flexShrink: 0,
+                                                boxShadow: "0 4px 14px rgba(0, 0, 0, 0.3)",
+                                            }}>
+                                                {card.collectorName.charAt(0)}
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ fontSize: "1.02rem", fontWeight: "800", color: "#f8fafc", lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                                    {card.collectorName}
+                                                </div>
+                                                <div style={{ color: "#a5b4fc", fontSize: "0.78rem", fontWeight: "700", marginTop: "0.2rem" }}>
+                                                    {card.batch} · <span style={{ fontFamily: "monospace", color: "var(--text-muted)" }}>{card.serviceId}</span>
+                                                </div>
+                                                <div style={{ color: "var(--text-muted)", fontSize: "0.76rem", marginTop: "0.2rem", lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                                    📍 {card.office}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Duty Status Badge */}
+                                        <div style={{ marginBottom: "1.25rem" }}>
+                                            {isPendingRetirement ? (
+                                                <div style={{
+                                                    padding: "0.45rem 0.85rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(245, 158, 11, 0.15)",
+                                                    border: "1px solid rgba(245, 158, 11, 0.4)",
+                                                    color: "#fbbf24",
+                                                    fontSize: "0.78rem",
+                                                    fontWeight: "800",
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "0.45rem",
+                                                }}>
+                                                    <span>⏳</span>
+                                                    <span>SUPERANNUATION DOSSIER UNDER REVIEW</span>
+                                                </div>
+                                            ) : isRetired ? (
+                                                <div style={{
+                                                    padding: "0.45rem 0.85rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(148, 163, 184, 0.15)",
+                                                    border: "1px solid rgba(148, 163, 184, 0.3)",
+                                                    color: "#94a3b8",
+                                                    fontSize: "0.78rem",
+                                                    fontWeight: "800",
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "0.45rem",
+                                                }}>
+                                                    <span>🎖️</span>
+                                                    <span>SUPERANNUATION SANCTIONED (RETIRED)</span>
+                                                </div>
+                                            ) : (
+                                                <div style={{
+                                                    padding: "0.45rem 0.85rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(16, 185, 129, 0.12)",
+                                                    border: "1px solid rgba(16, 185, 129, 0.3)",
+                                                    color: "#34d399",
+                                                    fontSize: "0.78rem",
+                                                    fontWeight: "800",
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: "0.45rem",
+                                                }}>
+                                                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
+                                                    <span>ACTIVE DUTY · ON CADRE</span>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* Contact quick strip */}
+                                        <div style={{
+                                            padding: "0.65rem 0.85rem",
+                                            borderRadius: "0.75rem",
+                                            background: "rgba(0, 0, 0, 0.2)",
+                                            border: "1px solid rgba(255, 255, 255, 0.05)",
+                                            fontSize: "0.76rem",
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            gap: "0.3rem",
+                                            marginBottom: "1.25rem",
+                                        }}>
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                                <span style={{ color: "var(--text-faint)" }}>Official Desk:</span>
+                                                <span style={{ color: "#cbd5e1", fontWeight: "600" }}>{card.phone}</span>
+                                            </div>
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                                                <span style={{ color: "var(--text-faint)" }}>Secretariat Email:</span>
+                                                <span style={{ color: "#a5b4fc", fontWeight: "600", fontFamily: "monospace" }}>{card.email}</span>
+                                            </div>
+                                        </div>
+
+                                        {/* District Live Telemetry Caseload Metrics */}
+                                        <div>
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                                                <span style={{ color: "var(--text-faint)", fontSize: "0.75rem", fontWeight: "700", textTransform: "uppercase" }}>
+                                                    Caseload Clearance Rate
+                                                </span>
+                                                <span style={{
+                                                    fontSize: "0.82rem",
+                                                    fontWeight: "800",
+                                                    color: card.resolutionRate >= 80 ? "#34d399" : card.resolutionRate >= 50 ? "#fbbf24" : "#f87171",
+                                                }}>
+                                                    {card.resolutionRate}% ({card.stats.resolved}/{card.stats.total || 0})
+                                                </span>
+                                            </div>
+                                            {/* Progress Bar */}
+                                            <div style={{ height: "6px", width: "100%", background: "rgba(255, 255, 255, 0.08)", borderRadius: "99px", overflow: "hidden", marginBottom: "0.85rem" }}>
+                                                <div style={{
+                                                    height: "100%",
+                                                    width: `${Math.min(100, card.resolutionRate)}%`,
+                                                    background: card.resolutionRate >= 80
+                                                        ? "linear-gradient(90deg, #10b981, #34d399)"
+                                                        : card.resolutionRate >= 50
+                                                        ? "linear-gradient(90deg, #f59e0b, #fbbf24)"
+                                                        : "linear-gradient(90deg, #ef4444, #f87171)",
+                                                    borderRadius: "99px",
+                                                    transition: "width 0.4s ease",
+                                                }} />
+                                            </div>
+
+                                            {/* 3 mini stats */}
+                                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem", textAlign: "center" }}>
+                                                <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Total</div>
+                                                    <div style={{ color: "#ffffff", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.total}</div>
+                                                </div>
+                                                <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(245, 158, 11, 0.06)", border: "1px solid rgba(245, 158, 11, 0.15)" }}>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Pending</div>
+                                                    <div style={{ color: "#fbbf24", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.pending}</div>
+                                                </div>
+                                                <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(239, 68, 68, 0.06)", border: "1px solid rgba(239, 68, 68, 0.15)" }}>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Critical</div>
+                                                    <div style={{ color: "#f87171", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.critical}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Action Footers */}
+                                    <div style={{
+                                        padding: "1rem 1.5rem",
+                                        background: "rgba(15, 23, 42, 0.6)",
+                                        borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        gap: "0.6rem",
+                                    }}>
+                                        {/* Pending Retirement Dossier Action Card */}
+                                        {isPendingRetirement && card.pendingNotice && (
+                                            <div style={{
+                                                padding: "0.75rem",
+                                                borderRadius: "0.75rem",
+                                                background: "rgba(236, 72, 153, 0.15)",
+                                                border: "1px solid rgba(236, 72, 153, 0.4)",
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                gap: "0.5rem",
+                                            }}>
+                                                <div style={{ fontSize: "0.76rem", color: "#f472b6", fontWeight: "800" }}>
+                                                    🎖️ IAS Cadre Clearance Authority Required:
+                                                </div>
+                                                <div style={{ fontSize: "0.74rem", color: "#cbd5e1" }}>
+                                                    Reason: "{card.pendingNotice.reason || "Superannuation"}"
+                                                </div>
+                                                <div style={{ display: "flex", gap: "0.5rem" }}>
+                                                    <button
+                                                        onClick={() => handleSanctionRetirement(card.pendingNotice!.id, "approved")}
+                                                        disabled={sanctioningNoticeId === card.pendingNotice.id}
+                                                        style={{
+                                                            flex: 1,
+                                                            padding: "0.5rem",
+                                                            borderRadius: "0.5rem",
+                                                            background: "linear-gradient(135deg, #10b981, #059669)",
+                                                            color: "white",
+                                                            border: "none",
+                                                            fontWeight: "800",
+                                                            fontSize: "0.74rem",
+                                                            cursor: "pointer",
+                                                        }}
+                                                    >
+                                                        {sanctioningNoticeId === card.pendingNotice.id ? "Sanctioning..." : "Sanction Superannuation"}
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleSanctionRetirement(card.pendingNotice!.id, "rejected")}
+                                                        disabled={sanctioningNoticeId === card.pendingNotice.id}
+                                                        style={{
+                                                            padding: "0.5rem 0.8rem",
+                                                            borderRadius: "0.5rem",
+                                                            background: "rgba(239, 68, 68, 0.2)",
+                                                            color: "#f87171",
+                                                            border: "1px solid rgba(239, 68, 68, 0.4)",
+                                                            fontWeight: "700",
+                                                            fontSize: "0.74rem",
+                                                            cursor: "pointer",
+                                                        }}
+                                                    >
+                                                        Decline
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+
+                                        {/* Standard Actions */}
+                                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                                            <button
+                                                onClick={() => setSelectedDistrictModal(card.district)}
+                                                style={{
+                                                    flex: 1,
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    gap: "0.45rem",
+                                                    padding: "0.6rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(255, 255, 255, 0.05)",
+                                                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                                                    color: "#ffffff",
+                                                    fontSize: "0.78rem",
+                                                    fontWeight: "700",
+                                                    cursor: "pointer",
+                                                    transition: "all 0.15s ease",
+                                                }}
+                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
+                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
+                                            >
+                                                <span>📊</span>
+                                                <span>View Grievances ({card.stats.total})</span>
+                                            </button>
+
+                                            <button
+                                                onClick={() => setDirectiveDistrict(card.district)}
+                                                style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    gap: "0.45rem",
+                                                    padding: "0.6rem 0.95rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(236, 72, 153, 0.15)",
+                                                    border: "1px solid rgba(236, 72, 153, 0.35)",
+                                                    color: "#f472b6",
+                                                    fontSize: "0.78rem",
+                                                    fontWeight: "700",
+                                                    cursor: "pointer",
+                                                    transition: "all 0.15s ease",
+                                                }}
+                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.25)"; }}
+                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.15)"; }}
+                                            >
+                                                <span>📜</span>
+                                                <span>Issue Directive</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {filteredCards.length === 0 && (
+                        <div style={{
+                            padding: "3.5rem 2rem",
+                            textAlign: "center",
+                            background: "rgba(15, 23, 42, 0.5)",
+                            borderRadius: "1.25rem",
+                            border: "1px solid rgba(255, 255, 255, 0.08)",
+                        }}>
+                            <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>🔍</div>
+                            <h3 style={{ fontSize: "1.2rem", color: "#ffffff", margin: "0 0 0.5rem" }}>No District Collectorates Matched</h3>
+                            <p style={{ color: "var(--text-muted)", fontSize: "0.86rem", margin: 0 }}>
+                                Try broadening your search or resetting the administrative region / performance filters.
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                {/* ── Modal 1: District Grievances Inspector Modal ── */}
+                {selectedDistrictModal && activeDistrictData && (
+                    <div
+                        style={{
+                            position: "fixed",
+                            inset: 0,
+                            zIndex: 9999,
+                            background: "rgba(0, 0, 0, 0.75)",
+                            backdropFilter: "blur(8px)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "1.5rem",
+                        }}
+                        onClick={() => setSelectedDistrictModal(null)}
+                    >
+                        <div
+                            style={{
+                                width: "100%",
+                                maxWidth: "880px",
+                                maxHeight: "88vh",
+                                background: "linear-gradient(135deg, #0f172a, #1e293b)",
+                                borderRadius: "1.25rem",
+                                border: "1px solid rgba(255, 255, 255, 0.15)",
+                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.6)",
+                                display: "flex",
+                                flexDirection: "column",
+                                overflow: "hidden",
+                            }}
+                            onClick={e => e.stopPropagation()}
+                        >
+                            {/* Modal Header */}
+                            <div style={{
+                                padding: "1.5rem 1.75rem",
+                                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                            }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                                    <div style={{
+                                        width: "44px",
+                                        height: "44px",
+                                        borderRadius: "12px",
+                                        background: activeDistrictData.avatarGrad,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        fontSize: "1.4rem",
+                                    }}>
+                                        🏛️
+                                    </div>
+                                    <div>
+                                        <h2 style={{ fontSize: "1.35rem", fontWeight: "900", color: "#ffffff", margin: 0 }}>
+                                            {activeDistrictData.district} District Collectorate Caseload
+                                        </h2>
+                                        <div style={{ color: "#a5b4fc", fontSize: "0.82rem", fontWeight: "700" }}>
+                                            {activeDistrictData.collectorName} · {activeDistrictData.batch}
+                                        </div>
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={() => setSelectedDistrictModal(null)}
+                                    style={{
+                                        background: "rgba(255, 255, 255, 0.08)",
+                                        border: "none",
+                                        color: "#cbd5e1",
+                                        padding: "0.45rem 0.75rem",
+                                        borderRadius: "0.5rem",
+                                        cursor: "pointer",
+                                        fontWeight: "800",
+                                    }}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            {/* Modal Body / Complaints list */}
+                            <div style={{ padding: "1.5rem 1.75rem", overflowY: "auto", flex: 1 }}>
+                                {activeDistrictData.stats.items.length === 0 ? (
+                                    <div style={{ padding: "3rem 1rem", textAlign: "center", color: "var(--text-muted)" }}>
+                                        <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✅</div>
+                                        <div style={{ fontSize: "1.05rem", fontWeight: "700", color: "#ffffff" }}>Zero Active Grievances</div>
+                                        <div style={{ fontSize: "0.84rem", marginTop: "0.25rem" }}>
+                                            No complaints currently registered under {activeDistrictData.district} district.
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                                        {activeDistrictData.stats.items.map(item => (
+                                            <div
+                                                key={item.id}
+                                                style={{
+                                                    padding: "1rem 1.25rem",
+                                                    borderRadius: "0.85rem",
+                                                    background: "rgba(255, 255, 255, 0.03)",
+                                                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                                                    display: "flex",
+                                                    flexDirection: "column",
+                                                    gap: "0.5rem",
+                                                }}
+                                            >
+                                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                        <span style={{
+                                                            fontSize: "0.72rem",
+                                                            fontWeight: "800",
+                                                            padding: "0.2rem 0.55rem",
+                                                            borderRadius: "4px",
+                                                            background: item.priority === "Critical" ? "rgba(239, 68, 68, 0.2)" : "rgba(245, 158, 11, 0.2)",
+                                                            color: item.priority === "Critical" ? "#f87171" : "#fbbf24",
+                                                            border: item.priority === "Critical" ? "1px solid rgba(239, 68, 68, 0.4)" : "1px solid rgba(245, 158, 11, 0.4)",
+                                                        }}>
+                                                            {item.priority}
+                                                        </span>
+                                                        <span style={{
+                                                            fontSize: "0.72rem",
+                                                            fontWeight: "800",
+                                                            padding: "0.2rem 0.55rem",
+                                                            borderRadius: "4px",
+                                                            background: item.status === "Resolved" ? "rgba(16, 185, 129, 0.2)" : "rgba(99, 102, 241, 0.2)",
+                                                            color: item.status === "Resolved" ? "#34d399" : "#a5b4fc",
+                                                            border: item.status === "Resolved" ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid rgba(99, 102, 241, 0.4)",
+                                                        }}>
+                                                            {item.status}
+                                                        </span>
+                                                        <span style={{ color: "var(--text-faint)", fontSize: "0.75rem" }}>
+                                                            {item.category}
+                                                        </span>
+                                                    </div>
+                                                    <span style={{ color: "var(--text-faint)", fontSize: "0.75rem", fontFamily: "monospace" }}>
+                                                        {item.created_at ? new Date(item.created_at).toLocaleDateString("en-IN") : "Recent"}
+                                                    </span>
+                                                </div>
+
+                                                <div style={{ fontWeight: "800", color: "#f8fafc", fontSize: "0.95rem" }}>
+                                                    {item.subject}
+                                                </div>
+                                                {item.description && (
+                                                    <div style={{ color: "var(--text-muted)", fontSize: "0.82rem", lineHeight: 1.45 }}>
+                                                        {item.description.slice(0, 220)}...
+                                                    </div>
+                                                )}
+                                                <div style={{ color: "var(--text-faint)", fontSize: "0.75rem" }}>
+                                                    📍 Location: {item.location || activeDistrictData.district}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Modal Footer */}
+                            <div style={{
+                                padding: "1.25rem 1.75rem",
+                                borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "flex-end",
+                                gap: "0.75rem",
+                            }}>
+                                <button
+                                    onClick={() => setSelectedDistrictModal(null)}
+                                    style={{
+                                        padding: "0.6rem 1.25rem",
+                                        borderRadius: "0.65rem",
+                                        background: "rgba(255, 255, 255, 0.08)",
+                                        color: "#cbd5e1",
+                                        border: "1px solid rgba(255, 255, 255, 0.12)",
+                                        fontWeight: "700",
+                                        fontSize: "0.84rem",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    Close Inspector
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* ── Modal 2: Chief Secretary Executive Directive Modal ── */}
+                {directiveDistrict && (
+                    <div
+                        style={{
+                            position: "fixed",
+                            inset: 0,
+                            zIndex: 9999,
+                            background: "rgba(0, 0, 0, 0.75)",
+                            backdropFilter: "blur(8px)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "1.5rem",
+                        }}
+                        onClick={() => setDirectiveDistrict(null)}
+                    >
+                        <div
+                            style={{
+                                width: "100%",
+                                maxWidth: "620px",
+                                background: "linear-gradient(135deg, #0f172a, #1e293b)",
+                                borderRadius: "1.25rem",
+                                border: "1px solid rgba(236, 72, 153, 0.35)",
+                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.6)",
+                                display: "flex",
+                                flexDirection: "column",
+                                overflow: "hidden",
+                            }}
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <form onSubmit={handleSendDirective}>
+                                <div style={{
+                                    padding: "1.5rem 1.75rem",
+                                    borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                }}>
+                                    <div>
+                                        <div style={{ color: "#ec4899", fontSize: "0.75rem", fontWeight: "800", textTransform: "uppercase" }}>
+                                            Secretariat Executive Dispatch
+                                        </div>
+                                        <h2 style={{ fontSize: "1.3rem", fontWeight: "900", color: "#ffffff", margin: "0.2rem 0 0" }}>
+                                            Issue Chief Secretary Directive
+                                        </h2>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setDirectiveDistrict(null)}
+                                        style={{
+                                            background: "rgba(255, 255, 255, 0.08)",
+                                            border: "none",
+                                            color: "#cbd5e1",
+                                            padding: "0.45rem 0.75rem",
+                                            borderRadius: "0.5rem",
+                                            cursor: "pointer",
+                                            fontWeight: "800",
+                                        }}
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+
+                                <div style={{ padding: "1.5rem 1.75rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
+                                    {directiveSentMsg && (
+                                        <div style={{
+                                            padding: "0.85rem 1rem",
+                                            borderRadius: "0.75rem",
+                                            background: "rgba(16, 185, 129, 0.15)",
+                                            border: "1px solid rgba(16, 185, 129, 0.4)",
+                                            color: "#34d399",
+                                            fontSize: "0.86rem",
+                                            fontWeight: "800",
+                                        }}>
+                                            ✅ {directiveSentMsg}
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
+                                            Target District Collectorate
+                                        </label>
+                                        <input
+                                            type="text"
+                                            disabled
+                                            value={`District Collector & District Magistrate, ${directiveDistrict}`}
+                                            style={{
+                                                width: "100%",
+                                                padding: "0.75rem 1rem",
+                                                borderRadius: "0.75rem",
+                                                background: "rgba(255, 255, 255, 0.05)",
+                                                border: "1px solid rgba(255, 255, 255, 0.1)",
+                                                color: "#cbd5e1",
+                                                fontWeight: "700",
+                                                boxSizing: "border-box",
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
+                                            Directive Urgency Level
+                                        </label>
+                                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                                            {(["Immediate", "High", "Urgent"] as const).map(p => (
+                                                <button
+                                                    key={p}
+                                                    type="button"
+                                                    onClick={() => setDirectivePriority(p)}
+                                                    style={{
+                                                        flex: 1,
+                                                        padding: "0.55rem",
+                                                        borderRadius: "0.5rem",
+                                                        background: directivePriority === p ? "rgba(236, 72, 153, 0.25)" : "rgba(255, 255, 255, 0.05)",
+                                                        border: directivePriority === p ? "1px solid #ec4899" : "1px solid rgba(255, 255, 255, 0.1)",
+                                                        color: directivePriority === p ? "#ffffff" : "var(--text-muted)",
+                                                        fontWeight: "800",
+                                                        fontSize: "0.78rem",
+                                                        cursor: "pointer",
+                                                    }}
+                                                >
+                                                    {p} Directive
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
+                                            Directive Subject / Mandate
+                                        </label>
+                                        <input
+                                            type="text"
+                                            required
+                                            placeholder="e.g. Expedite Flood Preparedness in Low-Lying Taluks"
+                                            value={directiveSubject}
+                                            onChange={e => setDirectiveSubject(e.target.value)}
+                                            style={{
+                                                width: "100%",
+                                                padding: "0.75rem 1rem",
+                                                borderRadius: "0.75rem",
+                                                background: "rgba(30, 41, 59, 0.7)",
+                                                border: "1px solid rgba(255, 255, 255, 0.15)",
+                                                color: "#ffffff",
+                                                fontSize: "0.88rem",
+                                                outline: "none",
+                                                boxSizing: "border-box",
+                                            }}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
+                                            Executive Instructions & Timeframe
+                                        </label>
+                                        <textarea
+                                            required
+                                            rows={4}
+                                            placeholder="Specify actionable requirements, assigned departmental tasks, and expected compliance deadline..."
+                                            value={directiveMessage}
+                                            onChange={e => setDirectiveMessage(e.target.value)}
+                                            style={{
+                                                width: "100%",
+                                                padding: "0.75rem 1rem",
+                                                borderRadius: "0.75rem",
+                                                background: "rgba(30, 41, 59, 0.7)",
+                                                border: "1px solid rgba(255, 255, 255, 0.15)",
+                                                color: "#ffffff",
+                                                fontSize: "0.88rem",
+                                                outline: "none",
+                                                resize: "vertical",
+                                                boxSizing: "border-box",
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{
+                                    padding: "1.25rem 1.75rem",
+                                    borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "flex-end",
+                                    gap: "0.75rem",
+                                }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setDirectiveDistrict(null)}
+                                        style={{
+                                            padding: "0.65rem 1.25rem",
+                                            borderRadius: "0.65rem",
+                                            background: "rgba(255, 255, 255, 0.08)",
+                                            color: "#cbd5e1",
+                                            border: "1px solid rgba(255, 255, 255, 0.12)",
+                                            fontWeight: "700",
+                                            fontSize: "0.84rem",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        style={{
+                                            padding: "0.65rem 1.45rem",
+                                            borderRadius: "0.65rem",
+                                            background: "linear-gradient(135deg, #ec4899, #be185d)",
+                                            color: "#ffffff",
+                                            border: "none",
+                                            fontWeight: "800",
+                                            fontSize: "0.84rem",
+                                            cursor: "pointer",
+                                            boxShadow: "0 4px 14px rgba(236, 72, 153, 0.4)",
+                                        }}
+                                    >
+                                        Dispatch Official Directive
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+            </main>
+        </ProtectedRoute>
+    );
+}

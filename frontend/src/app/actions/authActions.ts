@@ -945,6 +945,86 @@ export async function getDistrictOfficersServerAction(targetDistrict?: string): 
   }
 }
 
+export interface CollectorProfile {
+  district: string;
+  name: string;
+  email: string;
+  phone: string;
+  cadreBatch: string;
+  serviceId: string;
+  officeLocation: string;
+  isRegisteredUser: boolean;
+  dutyStatus: "active" | "pending" | "retired";
+  authorityRole?: string;
+}
+
+/**
+ * Chief Command: Fetches all registered District Collectors / Magistrates across Tamil Nadu.
+ */
+export async function getAllCollectorsServerAction(): Promise<{
+  success: boolean;
+  collectors?: CollectorProfile[];
+  error?: string;
+}> {
+  const session = await getVerifiedSessionServerAction();
+  if (!session.authenticated || !session.user) {
+    return { success: false, error: "Not authenticated" };
+  }
+
+  const roleStr = `${session.user.authorityRole || ""} ${session.user.role || ""}`.toLowerCase();
+  const isAuthorized =
+    roleStr.includes("chief") ||
+    roleStr.includes("collector") ||
+    roleStr.includes("magistrate") ||
+    roleStr.includes("commissioner") ||
+    roleStr.includes("admin");
+
+  if (!isAuthorized) {
+    return { success: false, error: "Unauthorized: Access restricted to Chief Command & District Collectors." };
+  }
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/users?or=(role.eq.admin,authority_role.ilike.*collector*,authority_role.ilike.*magistrate*)&select=email,username,role,state,district,authority_role,service_id,phone,created_at`,
+      {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    const collectors: CollectorProfile[] = [];
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        data.forEach((u: any) => {
+          const district = u.district || "Tiruchirappalli";
+          const email = (u.email || "").toLowerCase();
+          const dutyStatus = officerDutyStatusMap.get(email) || "active";
+          collectors.push({
+            district,
+            name: u.username || "District Collector, IAS",
+            email: u.email,
+            phone: u.phone || "+91 431 2415358",
+            cadreBatch: u.service_id || "IAS (TN: 2018)",
+            serviceId: u.service_id || "TN-IAS-2018-042",
+            officeLocation: `District Collectorate Complex, ${district}`,
+            isRegisteredUser: true,
+            dutyStatus,
+            authorityRole: u.authority_role || "District Collector & District Magistrate",
+          });
+        });
+      }
+    }
+    return { success: true, collectors };
+  } catch (err) {
+    console.error("Failed to fetch collectors from Supabase:", err);
+    return { success: false, error: "Database error while fetching collectors." };
+  }
+}
+
 // ── Official Officer Retirement System ────────────────────────
 export interface RetirementNotice {
   id: string;

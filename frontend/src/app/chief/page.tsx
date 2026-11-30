@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
@@ -466,6 +467,40 @@ export default function ChiefDashboard() {
                         </div>
                     </div>
                     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
+                        {/* 38 District Collectors Directory */}
+                        <Link
+                            href="/chief/collectors"
+                            className="no-print"
+                            style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.55rem",
+                                padding: "0.75rem 1.35rem",
+                                borderRadius: "0.75rem",
+                                background: "linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(99, 102, 241, 0.18))",
+                                color: "#f8fafc",
+                                border: "1px solid rgba(236, 72, 153, 0.4)",
+                                fontWeight: "700",
+                                fontSize: "0.85rem",
+                                textDecoration: "none",
+                                transition: "all 0.2s ease",
+                                boxShadow: "0 2px 12px rgba(236, 72, 153, 0.2)",
+                            }}
+                            onMouseEnter={e => {
+                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(236, 72, 153, 0.3), rgba(99, 102, 241, 0.3))";
+                                (e.currentTarget as HTMLElement).style.transform = "translateY(-1px)";
+                                (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 20px rgba(236, 72, 153, 0.35)";
+                            }}
+                            onMouseLeave={e => {
+                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(99, 102, 241, 0.18))";
+                                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
+                                (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 12px rgba(236, 72, 153, 0.2)";
+                            }}
+                        >
+                            <span style={{ fontSize: "1.05rem" }}>🏛️</span>
+                            <span>38 District Collectors</span>
+                        </Link>
+
                         {/* Refresh button */}
                         <button
                             onClick={fetchComplaints}
