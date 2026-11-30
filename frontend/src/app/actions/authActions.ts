@@ -1068,7 +1068,7 @@ export async function processRetirementNoticeServerAction(data: {
     const isChief = roleStr.includes("collector") || roleStr.includes("commissioner") || session.user.role === "chief";
 
     if (!isChief) {
-      return { success: false, error: "Forbidden: Only the District Collector can sanction official retirement." };
+      return { success: false, error: "Forbidden: Only the District Collector or Chief Secretary can sanction official retirement." };
     }
 
     const notice = activeRetirementNotices.find(n => n.id === data.noticeId);
@@ -1076,9 +1076,17 @@ export async function processRetirementNoticeServerAction(data: {
       return { success: false, error: "Retirement notice record not found." };
     }
 
+    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government
+    const isNoticeFromCollector = (notice.authorityRole || "").toLowerCase().includes("collector") || (notice.authorityRole || "").toLowerCase().includes("magistrate");
+    if (isNoticeFromCollector && session.user.role !== "chief") {
+      return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (Fort St. George) can sanction the retirement of a District Collector & District Magistrate." };
+    }
+
     notice.status = data.decision;
     notice.decisionDate = new Date().toISOString();
-    notice.decisionBy = `${session.user.username} (District Collector)`;
+    notice.decisionBy = session.user.role === "chief"
+      ? `${session.user.username} (Chief Secretary to Government)`
+      : `${session.user.username} (District Collector & District Magistrate)`;
 
     const officerEmail = notice.officerEmail.toLowerCase();
     if (data.decision === "approved") {

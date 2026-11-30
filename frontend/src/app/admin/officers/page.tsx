@@ -472,9 +472,10 @@ export default function DistrictOfficersPage() {
                         localNotices.forEach(ln => {
                             if (!combined.some(c => c.id === ln.id)) combined.push(ln);
                         });
-                        setRetirementNotices(combined.filter(n => n.status === "pending"));
+                        // Subordinate officers only — A Collector's own retirement dossier is forwarded to the Chief Secretary
+                        setRetirementNotices(combined.filter(n => n.status === "pending" && n.officerEmail?.toLowerCase() !== (user?.email || "").toLowerCase()));
                     } else if (localNotices.length > 0 && mounted) {
-                        setRetirementNotices(localNotices);
+                        setRetirementNotices(localNotices.filter(n => n.officerEmail?.toLowerCase() !== (user?.email || "").toLowerCase()));
                     }
                 } catch {}
             } catch (err) {

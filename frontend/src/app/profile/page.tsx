@@ -316,6 +316,7 @@ function ProfileContent() {
 
     if (!user) return null;
     const cfg = ROLE_CONFIG[user.role] || ROLE_CONFIG.user;
+    const isCollector = (user.authorityRole || profileData.authorityRole || "").toLowerCase().includes("collector") || (user.authorityRole || profileData.authorityRole || "").toLowerCase().includes("magistrate");
 
     const handleOpenEdit = () => {
         setEditForm({ ...profileData });
@@ -685,12 +686,18 @@ function ProfileContent() {
                                         }}>
                                             <div>
                                                 <div style={{ fontSize: "0.88rem", fontWeight: "700", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                                                    📜 {lang === "ta" ? "அதிகாரி பணி ஓய்வு அறிவிப்பு" : "Official Retirement Notice"}
+                                                    📜 {isCollector
+                                                        ? (lang === "ta" ? "மாவட்ட ஆட்சியர் பணி ஓய்வு மனு (IAS)" : "IAS Collector Superannuation Notice")
+                                                        : (lang === "ta" ? "அதிகாரி பணி ஓய்வு அறிவிப்பு" : "Official Retirement Notice")}
                                                 </div>
                                                 <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
-                                                    {lang === "ta"
-                                                        ? "பணி ஓய்வு பெற திட்டமிடுகிறீர்களா? மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ அறிவிப்பைச் சமர்ப்பிக்கவும்."
-                                                        : "Planning retirement or voluntary retirement? Submit an official notice for District Collector sanction."}
+                                                    {isCollector
+                                                        ? (lang === "ta"
+                                                            ? "பணி ஓய்வு பெற திட்டமிடுகிறீர்களா? தலைமைச் செயலர் (Chief Secretary) ஒப்புதலுக்காக புனித ஜார்ஜ் கோட்டைக்கு சமர்ப்பிக்கவும்."
+                                                            : "Planning voluntary retirement or superannuation? Submit an official IAS dossier directly to the Chief Secretary to Government (Fort St. George, Chennai).")
+                                                        : (lang === "ta"
+                                                            ? "பணி ஓய்வு பெற திட்டமிடுகிறீர்களா? மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ அறிவிப்பைச் சமர்ப்பிக்கவும்."
+                                                            : "Planning retirement or voluntary retirement? Submit an official notice for District Collector sanction.")}
                                                 </div>
                                             </div>
                                             <button
@@ -712,7 +719,7 @@ function ProfileContent() {
                                                     gap: "0.4rem"
                                                 }}
                                             >
-                                                🏛️ {lang === "ta" ? "பணி ஓய்வு அறிவிக்கவும்" : "Announce Retirement / Relieve Duty"}
+                                                🏛️ {lang === "ta" ? "பணி ஓய்வு அறிவிக்கவும்" : isCollector ? "Submit IAS Retirement Dossier" : "Announce Retirement / Relieve Duty"}
                                             </button>
                                         </div>
                                     )}
@@ -730,12 +737,22 @@ function ProfileContent() {
                                             <div style={{ fontSize: "1.6rem", flexShrink: 0 }}>⏳</div>
                                             <div style={{ flex: 1 }}>
                                                 <div style={{ fontSize: "0.9rem", fontWeight: "700", color: "#f59e0b" }}>
-                                                    {lang === "ta" ? "பணி ஓய்வு அறிவிப்பு சமர்ப்பிக்கப்பட்டது · ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது" : "Retirement Notice Under Review · Pending Collector Sanction"}
+                                                    {isCollector
+                                                        ? (lang === "ta"
+                                                            ? "IAS பணி ஓய்வு மனு பரிசீலனையில் உள்ளது · தலைமைச் செயலர் ஒப்புதலுக்கு காத்திருக்கிறது"
+                                                            : "IAS Superannuation Dossier Under Review · Pending Chief Secretary Sanction")
+                                                        : (lang === "ta"
+                                                            ? "பணி ஓய்வு அறிவிப்பு சமர்ப்பிக்கப்பட்டது · ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது"
+                                                            : "Retirement Notice Under Review · Pending Collector Sanction")}
                                                 </div>
                                                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.25rem", lineHeight: "1.4" }}>
-                                                    {lang === "ta"
-                                                        ? `அறிவிப்பு சமர்ப்பிக்கப்பட்டது: ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString() : "இன்று"}. காரணம்: ${retirementNotice?.reason || "பணி ஓய்வு"}. மாவட்ட ஆட்சியரின் ஒப்புதலுக்குப் பிறகு வழக்குகள் மாற்றப்பட்டு கணக்கு விடுவிக்கப்படும்.`
-                                                        : `Official notice submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Active complaints will be reassigned upon executive sanction.`}
+                                                    {isCollector
+                                                        ? (lang === "ta"
+                                                            ? `அறிவிப்பு சமர்ப்பிக்கப்பட்டது: ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString() : "இன்று"}. தலைமைச் செயலர் (Chief Secretary) ஆய்வு மற்றும் ஊழல் தடுப்பு அனுமதிக்குப் பின் விடுவிக்கப்படும்.`
+                                                            : `Official IAS dossier submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Forwarded to the Chief Secretary to Government at Fort St. George, Chennai for vigilance clearance and constitutional approval.`)
+                                                        : (lang === "ta"
+                                                            ? `அறிவிப்பு சமர்ப்பிக்கப்பட்டது: ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString() : "இன்று"}. காரணம்: ${retirementNotice?.reason || "பணி ஓய்வு"}. மாவட்ட ஆட்சியரின் ஒப்புதலுக்குப் பிறகு வழக்குகள் மாற்றப்பட்டு கணக்கு விடுவிக்கப்படும்.`
+                                                            : `Official notice submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Active complaints will be reassigned upon executive sanction.`)}
                                                 </div>
                                             </div>
                                         </div>
@@ -754,12 +771,18 @@ function ProfileContent() {
                                             <div style={{ fontSize: "2.2rem", flexShrink: 0 }}>🎖️</div>
                                             <div style={{ flex: 1 }}>
                                                 <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "#10b981", letterSpacing: "0.02em" }}>
-                                                    {lang === "ta" ? "பணி ஓய்வு பதிவு காப்பகப்படுத்தப்பட்டது · கௌரவ ஓய்வு பெற்றார்" : "Public Service Record Archived · Honorably Retired"}
+                                                    {isCollector
+                                                        ? (lang === "ta" ? "மாவட்ட ஆட்சியர் கௌரவ பணி ஓய்வு · தலைமைச் செயலர் அனுமதி வழங்கப்பட்டது" : "IAS District Collectorate Record Archived · Honorably Retired")
+                                                        : (lang === "ta" ? "பணி ஓய்வு பதிவு காப்பகப்படுத்தப்பட்டது · கௌரவ ஓய்வு பெற்றார்" : "Public Service Record Archived · Honorably Retired")}
                                                 </div>
                                                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.25rem", lineHeight: "1.4" }}>
-                                                    {lang === "ta"
-                                                        ? `மாவட்ட ஆட்சியர் ஒப்புதலுடன் பணியிலிருந்து விடுவிக்கப்பட்டார். அரசு மற்றும் பொதுமக்களுக்கு ஆற்றிய சிறப்பான சேவைக்கு நன்றி.`
-                                                        : `Officially relieved of active field duties under District Collectorate executive sanction. Thank you for your distinguished public service to the citizens of Tamil Nadu.`}
+                                                    {isCollector
+                                                        ? (lang === "ta"
+                                                            ? `தலைமைச் செயலர் ஒப்புதலுடன் மாவட்ட ஆட்சியர் பணியிலிருந்து கௌரவமாக விடுவிக்கப்பட்டார். தமிழ்நாடு அரசு மற்றும் பொதுமக்களுக்கு ஆற்றிய வரலாற்று சிறப்புமிக்க தலைமைத்துவ சேவைக்கு நன்றி.`
+                                                            : `Officially relieved of District Collector & Executive Magistrate responsibilities under State Chief Secretary executive sanction. Thank you for your distinguished IAS leadership and public service to the state of Tamil Nadu.`)
+                                                        : (lang === "ta"
+                                                            ? `மாவட்ட ஆட்சியர் ஒப்புதலுடன் பணியிலிருந்து விடுவிக்கப்பட்டார். அரசு மற்றும் பொதுமக்களுக்கு ஆற்றிய சிறப்பான சேவைக்கு நன்றி.`
+                                                            : `Officially relieved of active field duties under District Collectorate executive sanction. Thank you for your distinguished public service to the citizens of Tamil Nadu.`)}
                                                 </div>
                                             </div>
                                         </div>
@@ -802,10 +825,14 @@ function ProfileContent() {
                                 </div>
                                 <div>
                                     <div style={{ fontWeight: "800", fontSize: "1.05rem", color: "var(--text-main)" }}>
-                                        {lang === "ta" ? "பணி ஓய்வு & கடமை விடுவிப்பு அறிவிப்பு" : "Officer Retirement Notice"}
+                                        {isCollector
+                                            ? (lang === "ta" ? "IAS மாவட்ட ஆட்சியர் பணி ஓய்வு மனு" : "IAS Collector Superannuation Notice")
+                                            : (lang === "ta" ? "பணி ஓய்வு & கடமை விடுவிப்பு அறிவிப்பு" : "Officer Retirement Notice")}
                                     </div>
                                     <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                                        {lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு" : "Official dossier submission to District Collectorate"}
+                                        {isCollector
+                                            ? (lang === "ta" ? "தலைமைச் செயலர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு · புனித ஜார்ஜ் கோட்டை, சென்னை" : "Official dossier submission to Chief Secretary to Government · Fort St. George, Chennai")
+                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு" : "Official dossier submission to District Collectorate")}
                                     </div>
                                 </div>
                             </div>
@@ -823,7 +850,9 @@ function ProfileContent() {
                                         {lang === "ta" ? "அறிவிப்பு வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!" : "Retirement Notice Forwarded!"}
                                     </div>
                                     <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
-                                        {lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது." : "Dossier dispatched to District Collector for executive sanction."}
+                                        {isCollector
+                                            ? (lang === "ta" ? "தலைமைச் செயலர் (Chief Secretary) ஒப்புதலுக்காக அனுப்பப்பட்டது." : "IAS dossier dispatched to Chief Secretary to Government for State Executive Sanction.")
+                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது." : "Dossier dispatched to District Collector for executive sanction.")}
                                     </div>
                                 </div>
                             ) : (
@@ -900,7 +929,11 @@ function ProfileContent() {
 
                                     {/* Official Warning Note */}
                                     <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: "1.4", background: "rgba(245, 158, 11, 0.05)", padding: "0.65rem 0.85rem", borderRadius: "0.6rem", border: "1px solid rgba(245, 158, 11, 0.2)" }}>
-                                        ⚠️ <strong>Official Protocol:</strong> Upon submission, notice is logged to the District Collector's executive dashboard. You will remain on duty until the Collector officially sanctions retirement and transfers active cases.
+                                        {isCollector ? (
+                                            <span>🏛️ <strong>Constitutional IAS Protocol:</strong> Notice is logged directly to the <strong>Chief Secretary to Government</strong> at Fort St. George, Chennai. You will remain on duty as District Magistrate until the Chief Secretary issues the official state gazette sanction.</span>
+                                        ) : (
+                                            <span>⚠️ <strong>Official Protocol:</strong> Upon submission, notice is logged to the District Collector&apos;s executive dashboard. You will remain on duty until the Collector officially sanctions retirement and transfers active cases.</span>
+                                        )}
                                     </div>
 
                                     <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>

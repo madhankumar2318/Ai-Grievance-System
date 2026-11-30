@@ -544,59 +544,75 @@ export default function ChiefDashboard() {
                     </div>
                 )}
 
-                {retirementNotices.map((notice) => (
-                    <div key={notice.id} style={{
-                        background: "linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(239, 68, 68, 0.08))",
-                        border: "1px solid rgba(245, 158, 11, 0.4)",
-                        borderRadius: "1rem",
-                        padding: "1.25rem 1.5rem",
-                        marginBottom: "1.75rem",
-                        boxShadow: "0 8px 24px rgba(245, 158, 11, 0.12)",
-                    }}>
-                        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
-                            <div>
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: "rgba(245, 158, 11, 0.2)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
-                                    🔔 EXECUTIVE SANCTION REQUIRED · OFFICER RETIREMENT NOTICE
+                {retirementNotices.map((notice) => {
+                    const isCollectorNotice = (notice.authorityRole || "").toLowerCase().includes("collector") || (notice.authorityRole || "").toLowerCase().includes("magistrate");
+                    return (
+                        <div key={notice.id} style={{
+                            background: isCollectorNotice
+                                ? "linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(236, 72, 153, 0.08))"
+                                : "linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(239, 68, 68, 0.08))",
+                            border: isCollectorNotice
+                                ? "1.5px solid rgba(245, 158, 11, 0.6)"
+                                : "1px solid rgba(245, 158, 11, 0.4)",
+                            borderRadius: "1rem",
+                            padding: "1.25rem 1.5rem",
+                            marginBottom: "1.75rem",
+                            boxShadow: isCollectorNotice
+                                ? "0 8px 30px rgba(245, 158, 11, 0.22)"
+                                : "0 8px 24px rgba(245, 158, 11, 0.12)",
+                        }}>
+                            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
+                                <div>
+                                    <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: isCollectorNotice ? "rgba(245, 158, 11, 0.25)" : "rgba(245, 158, 11, 0.2)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
+                                        {isCollectorNotice
+                                            ? "🏛️ IAS DISTRICT COLLECTOR SUPERANNUATION · STATE EXECUTIVE SANCTION REQUIRED"
+                                            : "🔔 EXECUTIVE SANCTION REQUIRED · OFFICER RETIREMENT NOTICE"}
+                                    </div>
+                                    <div style={{ fontSize: "1.15rem", fontWeight: "800", color: "var(--text-main)" }}>
+                                        {notice.officerName} <span style={{ fontSize: "0.85rem", color: "#f97316", fontWeight: "700" }}>({notice.authorityRole} · {notice.serviceId})</span>
+                                    </div>
+                                    <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.35rem", lineHeight: "1.5" }}>
+                                        Department: <strong style={{ color: "var(--text-main)" }}>{notice.department}</strong> · 
+                                        Collectorate Jurisdiction: <strong style={{ color: "var(--text-main)" }}>{notice.district} District</strong> · 
+                                        Requested Relieve Date: <strong style={{ color: "var(--text-main)" }}>{notice.effectiveDate}</strong>
+                                        <br />
+                                        Grounds / Submission Note: <em style={{ color: "#f59e0b" }}>&ldquo;{notice.reason}&rdquo;</em>
+                                    </div>
                                 </div>
-                                <div style={{ fontSize: "1.15rem", fontWeight: "800", color: "var(--text-main)" }}>
-                                    {notice.officerName} <span style={{ fontSize: "0.85rem", color: "#f97316", fontWeight: "600" }}>({notice.authorityRole} · {notice.serviceId})</span>
+                                <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+                                    <button
+                                        onClick={() => handleProcessRetirement(notice.id, "approved")}
+                                        disabled={processingNoticeId === notice.id}
+                                        className="btn btn-primary"
+                                        style={{
+                                            background: isCollectorNotice ? "linear-gradient(135deg, #f59e0b, #d97706)" : "linear-gradient(135deg, #10b981, #059669)",
+                                            border: "none",
+                                            padding: "0.65rem 1.25rem",
+                                            fontSize: "0.82rem",
+                                            fontWeight: "800",
+                                            color: "white",
+                                            boxShadow: isCollectorNotice ? "0 4px 16px rgba(245, 158, 11, 0.45)" : "0 4px 14px rgba(16, 185, 129, 0.35)",
+                                        }}
+                                    >
+                                        {processingNoticeId === notice.id
+                                            ? "Processing..."
+                                            : isCollectorNotice
+                                                ? "🎖️ Sanction IAS Relieve & Relieve Collectorate"
+                                                : "✅ Sanction Retirement & Relieve Cases"}
+                                    </button>
+                                    <button
+                                        onClick={() => handleProcessRetirement(notice.id, "rejected")}
+                                        disabled={processingNoticeId === notice.id}
+                                        className="btn btn-secondary"
+                                        style={{ padding: "0.6rem 1rem", fontSize: "0.82rem" }}
+                                    >
+                                        ❌ Decline
+                                    </button>
                                 </div>
-                                <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: "0.35rem", lineHeight: "1.5" }}>
-                                    Department: <strong style={{ color: "var(--text-main)" }}>{notice.department}</strong> · 
-                                    Jurisdiction: <strong style={{ color: "var(--text-main)" }}>{notice.district}</strong> · 
-                                    Requested Date: <strong style={{ color: "var(--text-main)" }}>{notice.effectiveDate}</strong>
-                                    <br />
-                                    Grounds: <em style={{ color: "#f59e0b" }}>&ldquo;{notice.reason}&rdquo;</em>
-                                </div>
-                            </div>
-                            <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
-                                <button
-                                    onClick={() => handleProcessRetirement(notice.id, "approved")}
-                                    disabled={processingNoticeId === notice.id}
-                                    className="btn btn-primary"
-                                    style={{
-                                        background: "linear-gradient(135deg, #10b981, #059669)",
-                                        border: "none",
-                                        padding: "0.6rem 1.15rem",
-                                        fontSize: "0.82rem",
-                                        fontWeight: "700",
-                                        boxShadow: "0 4px 14px rgba(16, 185, 129, 0.35)",
-                                    }}
-                                >
-                                    {processingNoticeId === notice.id ? "Processing..." : "✅ Sanction Retirement & Relieve Cases"}
-                                </button>
-                                <button
-                                    onClick={() => handleProcessRetirement(notice.id, "rejected")}
-                                    disabled={processingNoticeId === notice.id}
-                                    className="btn btn-secondary"
-                                    style={{ padding: "0.6rem 1rem", fontSize: "0.82rem" }}
-                                >
-                                    ❌ Decline
-                                </button>
                             </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
 
                 {/* ── Stat Cards ── */}
                 <div className="chief-stats-grid">
