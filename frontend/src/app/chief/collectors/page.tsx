@@ -391,7 +391,7 @@ export default function ChiefCollectorsRosterPage() {
                 setSanctionSuccessMsg(
                     decision === "approved"
                         ? `Official Order: Retirement approved for District Collector ${targetNotice?.officerName || ""}. Awaiting new Collector posting for ${targetNotice?.district || "district"}.`
-                        : `Executive Order: Retirement request declined. Collector ${targetNotice?.officerName || ""} retained in cadre.`
+                        : `Executive Order: Retirement request declined. Collector ${targetNotice?.officerName || ""} retained in active service.`
                 );
 
                 // Update state
@@ -569,7 +569,7 @@ export default function ChiefCollectorsRosterPage() {
                                     </span>
                                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
                                     <span style={{ color: "#ec4899", fontWeight: "700", fontSize: "0.8rem", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.25)", padding: "0.15rem 0.6rem", borderRadius: "6px" }}>
-                                        IAS Cadre Controlling Authority
+                                        Apex IAS Controlling Authority
                                     </span>
                                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
                                     <span style={{ color: "var(--text-muted)" }}>
@@ -695,7 +695,7 @@ export default function ChiefCollectorsRosterPage() {
                                 )}
                             </div>
                             <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                                {telemetry.pendingRetirements > 0 ? "Awaiting Chief Secretary Clearance" : "All IAS Collectors Active on Cadre"}
+                                {telemetry.pendingRetirements > 0 ? "Awaiting Chief Secretary Clearance" : "All District Collectors Currently Active"}
                             </div>
                         </div>
                     </div>
@@ -717,7 +717,7 @@ export default function ChiefCollectorsRosterPage() {
                             <div style={{ flex: "1 1 320px", position: "relative" }}>
                                 <input
                                     type="text"
-                                    placeholder="Search district, Collector name, cadre batch or service ID..."
+                                    placeholder="Search district, Collector name, IAS batch or service ID..."
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     style={{
@@ -943,7 +943,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 }}>
                                                     <span style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                                                         <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
-                                                        <span>ACTIVE DUTY · ON CADRE</span>
+                                                        <span>ACTIVE DUTY · IN SERVICE</span>
                                                     </span>
                                                     {card.retiredPredecessor && (
                                                         <span style={{ fontSize: "0.68rem", color: "#a5b4fc", fontWeight: "700" }}>
@@ -1044,7 +1044,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 gap: "0.5rem",
                                             }}>
                                                 <div style={{ fontSize: "0.76rem", color: "#f472b6", fontWeight: "800" }}>
-                                                    🎖️ IAS Cadre Clearance Authority Required:
+                                                    🎖️ Chief Secretary Approval Required:
                                                 </div>
                                                 <div style={{ fontSize: "0.74rem", color: "#cbd5e1" }}>
                                                     Reason: "{card.pendingNotice.reason || "Official Retirement"}"

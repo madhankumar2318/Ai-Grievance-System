@@ -61,7 +61,7 @@ function getChiefOfficeAndDept(roleStr: string): { office: string; department: s
     }
     return {
         office: "Fort St. George, Secretariat, Chennai",
-        department: "State Secretariat & IAS Cadre Oversight",
+        department: "State Secretariat & IAS Service Oversight",
     };
 }
 
