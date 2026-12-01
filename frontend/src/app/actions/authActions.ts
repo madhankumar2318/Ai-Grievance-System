@@ -972,15 +972,25 @@ export async function getAllCollectorsServerAction(): Promise<{
   }
 
   const roleStr = `${session.user.authorityRole || ""} ${session.user.role || ""}`.toLowerCase();
+  const chiefAuth = (session.user.authorityRole || "").toLowerCase();
+  const isPermittedChief =
+    session.user.role === "chief" && (
+      chiefAuth === "" ||
+      chiefAuth.includes("chief secretary") ||
+      (chiefAuth.includes("ias") && !chiefAuth.includes("p&ar") && !chiefAuth.includes("personnel")) ||
+      chiefAuth.includes("cmo") ||
+      chiefAuth.includes("chief minister") ||
+      chiefAuth.includes("special secretary")
+    );
   const isAuthorized =
-    roleStr.includes("chief") ||
+    isPermittedChief ||
     roleStr.includes("collector") ||
     roleStr.includes("magistrate") ||
     roleStr.includes("commissioner") ||
     roleStr.includes("admin");
 
   if (!isAuthorized) {
-    return { success: false, error: "Unauthorized: Access restricted to Chief Command & District Collectors." };
+    return { success: false, error: "Unauthorized: Access restricted to Chief Secretary (IAS), CMO, and District Collectors." };
   }
 
   try {
@@ -1124,14 +1134,12 @@ export async function getRetirementNoticesServerAction(): Promise<{
     // Chief sees all permitted; authority only sees their own notice
     if (session.user.role === "chief") {
       const chiefRole = (session.user.authorityRole || "").toLowerCase();
-      const isIasChief = chiefRole.includes("chief secretary") ||
-                         chiefRole.includes("ias") ||
-                         chiefRole.includes("personnel") ||
-                         chiefRole.includes("p&ar") ||
-                         chiefRole.includes("cmo") ||
-                         chiefRole.includes("chief minister");
+      const isIasChief =
+        chiefRole === "" ||
+        chiefRole.includes("chief secretary") ||
+        (chiefRole.includes("ias") && !chiefRole.includes("p&ar") && !chiefRole.includes("personnel"));
 
-      // Non-IAS chief roles (e.g., DGP Police or Vigilance Commissioner) cannot access IAS District Collector retirement dossiers
+      // Only Chief Secretary (IAS) can access IAS District Collector retirement requests
       const filtered = activeRetirementNotices.filter(n => {
         const isCollector = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
         if (isCollector && !isIasChief) return false;
@@ -1195,20 +1203,17 @@ export async function processRetirementNoticeServerAction(data: {
       return { success: false, error: "Retirement notice record not found." };
     }
 
-    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government (IAS Cadre Authority)
+    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government (IAS)
     const isNoticeFromCollector = (notice.authorityRole || "").toLowerCase().includes("collector") || (notice.authorityRole || "").toLowerCase().includes("magistrate");
     if (isNoticeFromCollector) {
       const chiefRole = (session.user.authorityRole || "").toLowerCase();
       const isIasChief = session.user.role === "chief" && (
+        chiefRole === "" ||
         chiefRole.includes("chief secretary") ||
-        chiefRole.includes("ias") ||
-        chiefRole.includes("personnel") ||
-        chiefRole.includes("p&ar") ||
-        chiefRole.includes("cmo") ||
-        chiefRole.includes("chief minister")
+        (chiefRole.includes("ias") && !chiefRole.includes("p&ar") && !chiefRole.includes("personnel"))
       );
       if (!isIasChief) {
-        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS Cadre Controlling Authority) holds the statutory power to accept or sanction the retirement of an IAS District Collector." };
+        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS) holds the statutory power to approve or decline a District Collector's retirement." };
       }
     }
 

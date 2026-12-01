@@ -280,12 +280,10 @@ export default function ChiefDashboard() {
             }
 
             const roleStr = (user?.authorityRole || "").toLowerCase();
-            const isIasCadreHead = roleStr.includes("chief secretary") ||
-                                   roleStr.includes("ias") ||
-                                   roleStr.includes("personnel") ||
-                                   roleStr.includes("p&ar") ||
-                                   roleStr.includes("cmo") ||
-                                   roleStr.includes("chief minister");
+            const isIasCadreHead =
+                roleStr === "" ||
+                roleStr.includes("chief secretary") ||
+                (roleStr.includes("ias") && !roleStr.includes("p&ar") && !roleStr.includes("personnel"));
 
             const filterAllowed = (list: RetirementNotice[]) => list.filter(n => {
                 if (n.status !== "pending") return false;

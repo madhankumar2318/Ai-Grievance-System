@@ -122,6 +122,21 @@ export default function ChiefCollectorsRosterPage() {
     const { user } = useAuth();
     const { t } = useLang();
 
+    const chiefAuth = (user?.authorityRole || "").toLowerCase();
+    const isIasChiefSecretary =
+        user?.role === "chief" && (
+            chiefAuth === "" ||
+            chiefAuth.includes("chief secretary") ||
+            (chiefAuth.includes("ias") && !chiefAuth.includes("p&ar") && !chiefAuth.includes("personnel"))
+        );
+    const isCmoChief =
+        user?.role === "chief" && (
+            chiefAuth.includes("cmo") ||
+            chiefAuth.includes("chief minister") ||
+            chiefAuth.includes("special secretary")
+        );
+    const canAccessRoster = isIasChiefSecretary || isCmoChief;
+
     const [loading, setLoading] = useState(true);
     const [complaints, setComplaints] = useState<DbComplaintRecord[]>([]);
     const [registeredCollectors, setRegisteredCollectors] = useState<CollectorProfile[]>([]);
@@ -440,6 +455,50 @@ export default function ChiefCollectorsRosterPage() {
         return collectorCards.find(c => c.district === selectedDistrictModal);
     }, [selectedDistrictModal, collectorCards]);
 
+    if (user && !canAccessRoster) {
+        return (
+            <ProtectedRoute allowedRoles={["chief"]}>
+                <main className="container section">
+                    <div style={{
+                        maxWidth: "620px",
+                        margin: "4rem auto",
+                        padding: "2.5rem",
+                        borderRadius: "1.25rem",
+                        background: "rgba(15, 23, 42, 0.85)",
+                        border: "1px solid rgba(239, 68, 68, 0.35)",
+                        textAlign: "center",
+                        boxShadow: "0 12px 36px rgba(0, 0, 0, 0.4)",
+                    }}>
+                        <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>🔒</div>
+                        <h2 style={{ fontSize: "1.4rem", fontWeight: "900", color: "#ffffff", margin: "0 0 0.6rem" }}>
+                            Access Restricted to Chief Secretary (IAS) &amp; CMO
+                        </h2>
+                        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem", lineHeight: 1.55, margin: "0 0 1.5rem" }}>
+                            The 38 District Collectors Directory is exclusively accessible to the <strong>Chief Secretary to Government (IAS)</strong> and the <strong>Chief Minister&apos;s Grievance Cell (CMO)</strong>.
+                        </p>
+                        <Link
+                            href="/chief"
+                            style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.5rem",
+                                padding: "0.7rem 1.4rem",
+                                borderRadius: "0.75rem",
+                                background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                                color: "#ffffff",
+                                fontWeight: "800",
+                                fontSize: "0.86rem",
+                                textDecoration: "none",
+                            }}
+                        >
+                            ← Return to Chief Command Center
+                        </Link>
+                    </div>
+                </main>
+            </ProtectedRoute>
+        );
+    }
+
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
             <main className="container section">
@@ -673,7 +732,8 @@ export default function ChiefCollectorsRosterPage() {
                             </div>
                         </div>
 
-                        {/* KPI 4: Retirement Requests */}
+                        {/* KPI 4: Retirement Requests (Only visible to Chief Secretary IAS) */}
+                        {isIasChiefSecretary && (
                         <div style={{
                             padding: "1.35rem 1.5rem",
                             borderRadius: "1.15rem",
@@ -698,6 +758,7 @@ export default function ChiefCollectorsRosterPage() {
                                 {telemetry.pendingRetirements > 0 ? "Awaiting Chief Secretary Clearance" : "All District Collectors Currently Active"}
                             </div>
                         </div>
+                        )}
                     </div>
 
                     {/* ── Search & Filter Toolset ── */}
@@ -739,7 +800,7 @@ export default function ChiefCollectorsRosterPage() {
 
                             {/* Performance filter tabs */}
                             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
-                                {(["All", "Optimal", "Moderate", "Action", "Retirement"] as const).map(tab => (
+                                {(["All", "Optimal", "Moderate", "Action", ...(isIasChiefSecretary ? (["Retirement"] as const) : [])] as const).map(tab => (
                                     <button
                                         key={tab}
                                         onClick={() => setPerformanceFilter(tab)}
@@ -1032,8 +1093,8 @@ export default function ChiefCollectorsRosterPage() {
                                         flexDirection: "column",
                                         gap: "0.6rem",
                                     }}>
-                                        {/* Pending Retirement Request Action Card */}
-                                        {isPendingRetirement && card.pendingNotice && (
+                                        {/* Pending Retirement Request Action Card (Only Chief Secretary IAS can approve/decline) */}
+                                        {isIasChiefSecretary && isPendingRetirement && card.pendingNotice && (
                                             <div style={{
                                                 padding: "0.75rem",
                                                 borderRadius: "0.75rem",

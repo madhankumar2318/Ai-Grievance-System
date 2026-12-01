@@ -226,6 +226,17 @@ function NavbarContent() {
         roleStr.includes("commissioner") ||
         user?.role === "chief";
 
+    const chiefAuth = (user?.authorityRole || "").toLowerCase();
+    const canViewCollectors =
+        user?.role === "chief" && (
+            chiefAuth === "" ||
+            chiefAuth.includes("chief secretary") ||
+            (chiefAuth.includes("ias") && !chiefAuth.includes("p&ar") && !chiefAuth.includes("personnel")) ||
+            chiefAuth.includes("cmo") ||
+            chiefAuth.includes("chief minister") ||
+            chiefAuth.includes("special secretary")
+        );
+
     return (
         <nav
             className="glass no-print nav-container"
@@ -276,7 +287,9 @@ function NavbarContent() {
                             {user?.role === "chief" && (
                                 <>
                                     <NavLink href="/chief" active={isActive("/chief")}>⭐ {t("nav_chief")}</NavLink>
-                                    <NavLink href="/chief/collectors" active={isActive("/chief/collectors")}>🏛️ 38 District Collectors</NavLink>
+                                    {canViewCollectors && (
+                                        <NavLink href="/chief/collectors" active={isActive("/chief/collectors")}>🏛️ 38 District Collectors</NavLink>
+                                    )}
                                 </>
                             )}
                         </div>
@@ -799,22 +812,24 @@ function NavbarContent() {
                                                         <span>{t("nav_chief")}</span>
                                                     </Link>
 
-                                                    <Link
-                                                        href="/chief/collectors"
-                                                        className="mobile-only-control"
-                                                        onClick={() => setShowUserMenu(false)}
-                                                        style={{
-                                                            alignItems: "center", gap: "0.6rem",
-                                                            padding: "0.6rem 1rem", textDecoration: "none",
-                                                            fontSize: "0.85rem", fontWeight: pathname === "/chief/collectors" ? "700" : "600",
-                                                            color: pathname === "/chief/collectors" ? "var(--primary)" : "var(--text-main)",
-                                                            background: pathname === "/chief/collectors" ? "rgba(99,102,241,0.12)" : "transparent",
-                                                            transition: "background 0.15s",
-                                                        }}
-                                                    >
-                                                        <span>🏛️</span>
-                                                        <span>38 District Collectors</span>
-                                                    </Link>
+                                                    {canViewCollectors && (
+                                                        <Link
+                                                            href="/chief/collectors"
+                                                            className="mobile-only-control"
+                                                            onClick={() => setShowUserMenu(false)}
+                                                            style={{
+                                                                alignItems: "center", gap: "0.6rem",
+                                                                padding: "0.6rem 1rem", textDecoration: "none",
+                                                                fontSize: "0.85rem", fontWeight: pathname === "/chief/collectors" ? "700" : "600",
+                                                                color: pathname === "/chief/collectors" ? "var(--primary)" : "var(--text-main)",
+                                                                background: pathname === "/chief/collectors" ? "rgba(99,102,241,0.12)" : "transparent",
+                                                                transition: "background 0.15s",
+                                                            }}
+                                                        >
+                                                            <span>🏛️</span>
+                                                            <span>38 District Collectors</span>
+                                                        </Link>
+                                                    )}
                                                 </>
                                             )}
                                         </div>
