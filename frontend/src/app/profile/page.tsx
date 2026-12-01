@@ -39,6 +39,32 @@ function getDepartmentForRole(roleStr: string): string {
     return "District Administration";
 }
 
+function getChiefOfficeAndDept(roleStr: string): { office: string; department: string } {
+    const r = (roleStr || "").toLowerCase();
+    if (r.includes("dgp") || r.includes("police")) {
+        return {
+            office: "DGP Headquarters, Mylapore, Chennai",
+            department: "State Police Command & Public Safety",
+        };
+    }
+    if (r.includes("vigilance")) {
+        return {
+            office: "State Vigilance Commission, Fort St. George, Chennai",
+            department: "State Vigilance & Redressal Oversight",
+        };
+    }
+    if (r.includes("cmo") || r.includes("chief minister") || r.includes("special secretary")) {
+        return {
+            office: "CMO Grievance Cell, Fort St. George, Chennai",
+            department: "Chief Minister's Grievance Cell (CMO)",
+        };
+    }
+    return {
+        office: "Fort St. George, Secretariat, Chennai",
+        department: "State Secretariat & IAS Cadre Oversight",
+    };
+}
+
 function computeUniqueCitizenId(email: string, district: string, existingId?: string): string {
     if (existingId && existingId !== "CTZ-TN-2026") return existingId;
     const distCode = (district || "TN").slice(0, 3).toUpperCase();
@@ -66,8 +92,9 @@ function ProfileContent() {
     }, [searchParams, router]);
 
     const [profileData, setProfileData] = useState(() => {
-        const initRole = user?.authorityRole || (user?.role === "authority" ? "Environment Protection Officer" : user?.role === "chief" ? "Chief Commissioner" : "Verified Citizen Resident");
-        const initDept = user?.department || (user?.role === "authority" ? getDepartmentForRole(initRole) : user?.role === "chief" ? "Public Grievance Oversight" : "Civic Grievances");
+        const initRole = user?.authorityRole || (user?.role === "authority" ? "Environment Protection Officer" : user?.role === "chief" ? "Chief Secretary to Government (IAS)" : "Verified Citizen Resident");
+        const chiefMeta = getChiefOfficeAndDept(initRole);
+        const initDept = user?.department || (user?.role === "authority" ? getDepartmentForRole(initRole) : user?.role === "chief" ? chiefMeta.department : "Civic Grievances");
         const initServiceId = user?.serviceId || (user?.role === "authority" ? "GOV-2026" : user?.role === "chief" ? "CHIEF-TN-01" : computeUniqueCitizenId(user?.email || "", user?.district || "Tiruchirappalli", user?.serviceId));
 
         return {
@@ -75,11 +102,11 @@ function ProfileContent() {
             email: user?.email || "",
             role: user?.role || "user",
             state: user?.state || "Tamil Nadu",
-            district: user?.district || "Tiruchirappalli",
+            district: user?.district || (user?.role === "chief" ? "All 38 Districts" : "Tiruchirappalli"),
             pincode: (user as any)?.pincode || (typeof window !== "undefined" ? localStorage.getItem("gs_user_pincode") || "620 001" : "620 001"),
             authorityRole: initRole,
             serviceId: initServiceId,
-            workingPlace: user?.workingPlace || (user?.role === "authority" ? "Tiruchirappalli District Collectorate & Divisional Office" : user?.role === "chief" ? "Fort St. George, Secretariat, Chennai" : "Tiruchirappalli City Corporation"),
+            workingPlace: user?.workingPlace || (user?.role === "authority" ? "Tiruchirappalli District Collectorate & Divisional Office" : user?.role === "chief" ? chiefMeta.office : "Tiruchirappalli City Corporation"),
             phone: user?.phone || "+91 94432 00000",
             department: initDept,
         };
@@ -224,8 +251,9 @@ function ProfileContent() {
     useEffect(() => {
         if (!user?.email) return;
 
-        const currentRole = user.authorityRole || (user.role === "authority" ? "Environment Protection Officer" : user.role === "chief" ? "Chief Commissioner" : "Verified Citizen Resident");
-        const currentDept = user.department || (user.role === "authority" ? getDepartmentForRole(currentRole) : user.role === "chief" ? "Public Grievance Oversight" : "Civic Grievances");
+        const currentRole = user.authorityRole || (user.role === "authority" ? "Environment Protection Officer" : user.role === "chief" ? "Chief Secretary to Government (IAS)" : "Verified Citizen Resident");
+        const chiefMeta = getChiefOfficeAndDept(currentRole);
+        const currentDept = user.department || (user.role === "authority" ? getDepartmentForRole(currentRole) : user.role === "chief" ? chiefMeta.department : "Civic Grievances");
         const defaultServiceId = user.serviceId || (user.role === "authority" ? "GOV-2026" : user.role === "chief" ? "CHIEF-TN-01" : computeUniqueCitizenId(user.email, user.district || "Tiruchirappalli", user.serviceId));
 
         setProfileData({
@@ -233,11 +261,11 @@ function ProfileContent() {
             email: user.email || "",
             role: user.role,
             state: user.state || "Tamil Nadu",
-            district: user.district || "Tiruchirappalli",
+            district: user.district || (user.role === "chief" ? "All 38 Districts" : "Tiruchirappalli"),
             pincode: (user as any).pincode || (typeof window !== "undefined" ? localStorage.getItem("gs_user_pincode") || "620 001" : "620 001"),
             authorityRole: currentRole,
             serviceId: defaultServiceId,
-            workingPlace: user.workingPlace || (user.role === "authority" ? `${user.district || "Tiruchirappalli"} District Collectorate & Divisional Office` : user.role === "chief" ? "State Secretariat, Chennai" : `${user.district || "Tiruchirappalli"} City Corporation`),
+            workingPlace: user.workingPlace || (user.role === "authority" ? `${user.district || "Tiruchirappalli"} District Collectorate & Divisional Office` : user.role === "chief" ? chiefMeta.office : `${user.district || "Tiruchirappalli"} City Corporation`),
             phone: user.phone || "+91 94432 00000",
             department: currentDept,
         });
@@ -246,7 +274,8 @@ function ProfileContent() {
         getFullUserProfileServerAction().then(res => {
             if (res.success && res.user) {
                 const fetchedRole = res.user.authorityRole || currentRole;
-                const fetchedDept = res.user.department || getDepartmentForRole(fetchedRole);
+                const fetchedChiefMeta = getChiefOfficeAndDept(fetchedRole);
+                const fetchedDept = res.user.department || (user.role === "chief" ? fetchedChiefMeta.department : getDepartmentForRole(fetchedRole));
                 const fetchedId = res.user.serviceId || (user.role === "user" ? computeUniqueCitizenId(res.user.email || user.email, res.user.district || user.district || "Tiruchirappalli", res.user.serviceId) : defaultServiceId);
 
                 setProfileData(prev => ({
@@ -258,7 +287,7 @@ function ProfileContent() {
                     pincode: (res.user as any).pincode || (typeof window !== "undefined" ? localStorage.getItem("gs_user_pincode") || "620 001" : prev.pincode),
                     authorityRole: fetchedRole,
                     serviceId: fetchedId,
-                    workingPlace: res.user.workingPlace || prev.workingPlace,
+                    workingPlace: res.user.workingPlace || (user.role === "chief" ? fetchedChiefMeta.office : prev.workingPlace),
                     department: fetchedDept,
                 }));
             }
@@ -457,7 +486,7 @@ function ProfileContent() {
                                     <span style={{ padding: "0.3rem 0.75rem", borderRadius: "99px", background: `${cfg.color}18`, color: cfg.color, fontSize: "0.72rem", fontWeight: "800", border: `1px solid ${cfg.color}35`, display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                                         {cfg.icon} {t(cfg.labelKey)}
                                     </span>
-                                    {user.role === "authority" && (
+                                    {(user.role === "authority" || user.role === "chief") && (
                                         <span style={{ padding: "0.3rem 0.75rem", borderRadius: "99px", background: "rgba(16,185,129,0.15)", color: "#10b981", fontSize: "0.72rem", fontWeight: "800", border: "1px solid rgba(16,185,129,0.3)" }}>
                                             {t("role_verified")}
                                         </span>
@@ -1018,7 +1047,7 @@ function ProfileContent() {
                                     />
                                 </div>
 
-                                {user.role === "authority" && (
+                                {(user.role === "authority" || user.role === "chief") && (
                                     <>
                                         <div>
                                             <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.3rem" }}>
@@ -1032,7 +1061,7 @@ function ProfileContent() {
                                                 style={{ width: "100%", padding: "0.7rem 0.85rem", borderRadius: "0.5rem", border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text-muted)", fontSize: "0.9rem", cursor: "not-allowed", opacity: 0.8 }}
                                             />
                                             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.35rem" }}>
-                                                {t("profile_department")}: <strong style={{ color: "#34d399" }}>{getDepartmentForRole(editForm.authorityRole)}</strong>
+                                                {t("profile_department")}: <strong style={{ color: "#34d399" }}>{user.role === "chief" ? getChiefOfficeAndDept(editForm.authorityRole).department : getDepartmentForRole(editForm.authorityRole)}</strong>
                                             </div>
                                         </div>
 
