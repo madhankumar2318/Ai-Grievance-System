@@ -79,7 +79,7 @@ function ProfileContent() {
             pincode: (user as any)?.pincode || (typeof window !== "undefined" ? localStorage.getItem("gs_user_pincode") || "620 001" : "620 001"),
             authorityRole: initRole,
             serviceId: initServiceId,
-            workingPlace: user?.workingPlace || (user?.role === "authority" ? "Tiruchirappalli District Collectorate & Divisional Office" : user?.role === "chief" ? "State Secretariat, Chennai" : "Tiruchirappalli City Corporation"),
+            workingPlace: user?.workingPlace || (user?.role === "authority" ? "Tiruchirappalli District Collectorate & Divisional Office" : user?.role === "chief" ? "Fort St. George, Secretariat, Chennai" : "Tiruchirappalli City Corporation"),
             phone: user?.phone || "+91 94432 00000",
             department: initDept,
         };
@@ -491,7 +491,7 @@ function ProfileContent() {
 
                             {/* Details Grid */}
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.85rem" }}>
-                                {user.role === "authority" ? (
+                                {(user.role === "authority" || user.role === "chief") ? (
                                     <>
                                         <div style={{ padding: "0.85rem 1rem", borderRadius: "0.75rem", background: "var(--bg-main)", border: "1px solid var(--border)" }}>
                                             <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.25rem" }}>
