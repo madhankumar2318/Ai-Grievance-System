@@ -390,8 +390,8 @@ export default function ChiefCollectorsRosterPage() {
 
                 setSanctionSuccessMsg(
                     decision === "approved"
-                        ? `Official Gazette Order: Superannuation sanctioned for District Collector ${targetNotice?.officerName || ""}. Awaiting new Collector posting for ${targetNotice?.district || "district"}.`
-                        : `Executive Order: Superannuation Dossier rejected. Collector ${targetNotice?.officerName || ""} retained in cadre.`
+                        ? `Official Order: Retirement approved for District Collector ${targetNotice?.officerName || ""}. Awaiting new Collector posting for ${targetNotice?.district || "district"}.`
+                        : `Executive Order: Retirement request declined. Collector ${targetNotice?.officerName || ""} retained in cadre.`
                 );
 
                 // Update state
@@ -673,7 +673,7 @@ export default function ChiefCollectorsRosterPage() {
                             </div>
                         </div>
 
-                        {/* KPI 4: Superannuation Dossiers */}
+                        {/* KPI 4: Retirement Requests */}
                         <div style={{
                             padding: "1.35rem 1.5rem",
                             borderRadius: "1.15rem",
@@ -684,7 +684,7 @@ export default function ChiefCollectorsRosterPage() {
                             boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
                         }}>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
-                                Superannuation Dossiers
+                                Retirement Requests
                             </div>
                             <div style={{ fontSize: "2.1rem", fontWeight: "900", color: telemetry.pendingRetirements > 0 ? "#f472b6" : "#cbd5e1", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <span>{telemetry.pendingRetirements}</span>
@@ -759,7 +759,7 @@ export default function ChiefCollectorsRosterPage() {
                                         {tab === "Optimal" && "Optimal (≥80%)"}
                                         {tab === "Moderate" && "Moderate (50-79%)"}
                                         {tab === "Action" && "Action Required (<50%)"}
-                                        {tab === "Retirement" && `Retirement Dossiers (${telemetry.pendingRetirements})`}
+                                        {tab === "Retirement" && `Retirement Requests (${telemetry.pendingRetirements})`}
                                     </button>
                                 ))}
                             </div>
@@ -909,7 +909,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     gap: "0.45rem",
                                                 }}>
                                                     <span>⏳</span>
-                                                    <span>SUPERANNUATION DOSSIER UNDER REVIEW</span>
+                                                    <span>RETIREMENT REQUEST UNDER REVIEW</span>
                                                 </div>
                                             ) : isRetired ? (
                                                 <div style={{
@@ -1032,7 +1032,7 @@ export default function ChiefCollectorsRosterPage() {
                                         flexDirection: "column",
                                         gap: "0.6rem",
                                     }}>
-                                        {/* Pending Retirement Dossier Action Card */}
+                                        {/* Pending Retirement Request Action Card */}
                                         {isPendingRetirement && card.pendingNotice && (
                                             <div style={{
                                                 padding: "0.75rem",
@@ -1047,7 +1047,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     🎖️ IAS Cadre Clearance Authority Required:
                                                 </div>
                                                 <div style={{ fontSize: "0.74rem", color: "#cbd5e1" }}>
-                                                    Reason: "{card.pendingNotice.reason || "Superannuation"}"
+                                                    Reason: "{card.pendingNotice.reason || "Official Retirement"}"
                                                 </div>
                                                 <div style={{ display: "flex", gap: "0.5rem" }}>
                                                     <button
@@ -1065,7 +1065,7 @@ export default function ChiefCollectorsRosterPage() {
                                                             cursor: "pointer",
                                                         }}
                                                     >
-                                                        {sanctioningNoticeId === card.pendingNotice.id ? "Sanctioning..." : "Sanction Superannuation"}
+                                                        {sanctioningNoticeId === card.pendingNotice.id ? "Approving..." : "Approve Retirement"}
                                                     </button>
                                                     <button
                                                         onClick={() => handleSanctionRetirement(card.pendingNotice!.id, "rejected")}

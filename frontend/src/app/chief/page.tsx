@@ -589,7 +589,7 @@ export default function ChiefDashboard() {
                                 <div>
                                     <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.2rem 0.65rem", borderRadius: "99px", background: isCollectorNotice ? "rgba(245, 158, 11, 0.25)" : "rgba(245, 158, 11, 0.2)", color: "#f59e0b", fontSize: "0.72rem", fontWeight: "800", marginBottom: "0.35rem" }}>
                                         {isCollectorNotice
-                                            ? "🏛️ IAS DISTRICT COLLECTOR SUPERANNUATION · STATE EXECUTIVE SANCTION REQUIRED"
+                                            ? "🏛️ IAS DISTRICT COLLECTOR RETIREMENT REQUEST · STATE EXECUTIVE APPROVAL REQUIRED"
                                             : "🔔 EXECUTIVE SANCTION REQUIRED · OFFICER RETIREMENT NOTICE"}
                                     </div>
                                     <div style={{ fontSize: "1.15rem", fontWeight: "800", color: "var(--text-main)" }}>
