@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
@@ -467,57 +466,6 @@ export default function ChiefDashboard() {
                         </div>
                     </div>
                     <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-                        {/* 38 District Collectors Directory Button */}
-                        <Link
-                            href="/chief/collectors"
-                            className="no-print"
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "0.6rem",
-                                padding: "0.75rem 1.45rem",
-                                borderRadius: "0.85rem",
-                                background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%)",
-                                color: "#ffffff",
-                                border: "1px solid rgba(255, 255, 255, 0.3)",
-                                fontWeight: "800",
-                                fontSize: "0.88rem",
-                                textDecoration: "none",
-                                transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                                boxShadow: "0 4px 20px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35)",
-                                cursor: "pointer",
-                                letterSpacing: "-0.01em",
-                            }}
-                            onMouseEnter={e => {
-                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, #4338ca 0%, #6d28d9 50%, #db2777 100%)";
-                                (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)";
-                                (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 28px rgba(124, 58, 237, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45)";
-                            }}
-                            onMouseLeave={e => {
-                                (e.currentTarget as HTMLElement).style.background = "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%)";
-                                (e.currentTarget as HTMLElement).style.transform = "translateY(0)";
-                                (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 20px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35)";
-                            }}
-                        >
-                            <span style={{ fontSize: "1.1rem", filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))" }}>🏛️</span>
-                            <span>38 District Collectors</span>
-                            <span style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                width: "20px",
-                                height: "20px",
-                                borderRadius: "50%",
-                                background: "rgba(255, 255, 255, 0.25)",
-                                fontSize: "0.75rem",
-                                fontWeight: "900",
-                                marginLeft: "0.15rem",
-                                boxShadow: "inset 0 1px 2px rgba(0, 0, 0, 0.25)",
-                            }}>
-                                →
-                            </span>
-                        </Link>
-
                         {/* Refresh button */}
                         <button
                             onClick={fetchComplaints}
