@@ -985,7 +985,7 @@ export async function getAllCollectorsServerAction(): Promise<{
 
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/users?or=(role.eq.admin,authority_role.ilike.*collector*,authority_role.ilike.*magistrate*)&select=email,username,role,state,district,authority_role,service_id,phone,created_at`,
+      `${SUPABASE_URL}/rest/v1/users?or=(role.eq.admin,authority_role.ilike.*collector*,authority_role.ilike.*magistrate*)&select=email,username,role,state,district,authority_role,service_id,phone,created_at&order=created_at.desc`,
       {
         headers: {
           "apikey": SUPABASE_ANON_KEY,
@@ -1002,7 +1002,12 @@ export async function getAllCollectorsServerAction(): Promise<{
         data.forEach((u: any) => {
           const district = u.district || "Tiruchirappalli";
           const email = (u.email || "").toLowerCase();
-          const dutyStatus = officerDutyStatusMap.get(email) || "active";
+          const roleText = (u.authority_role || "").toLowerCase();
+          const isDbRetired = roleText.includes("retired");
+          const memStatus = officerDutyStatusMap.get(email);
+          const dutyStatus: "active" | "pending" | "retired" = isDbRetired
+            ? "retired"
+            : (memStatus || "active");
           collectors.push({
             district,
             name: u.username || "District Collector, IAS",
@@ -1013,7 +1018,7 @@ export async function getAllCollectorsServerAction(): Promise<{
             officeLocation: `District Collectorate Complex, ${district}`,
             isRegisteredUser: true,
             dutyStatus,
-            authorityRole: u.authority_role || "District Collector & District Magistrate",
+            authorityRole: u.authority_role || "District Collector",
           });
         });
       }
@@ -1152,6 +1157,9 @@ export async function getRetirementNoticesServerAction(): Promise<{
 export async function processRetirementNoticeServerAction(data: {
   noticeId: string;
   decision: "approved" | "rejected";
+  officerEmail?: string;
+  authorityRole?: string;
+  officerName?: string;
 }): Promise<{ success: boolean; error?: string; notice?: RetirementNotice }> {
   try {
     const session = await getVerifiedSessionServerAction();
@@ -1166,7 +1174,23 @@ export async function processRetirementNoticeServerAction(data: {
       return { success: false, error: "Forbidden: Only the District Collector or Chief Secretary can sanction official retirement." };
     }
 
-    const notice = activeRetirementNotices.find(n => n.id === data.noticeId);
+    let notice = activeRetirementNotices.find(n => n.id === data.noticeId);
+    if (!notice && data.officerEmail) {
+      notice = {
+        id: data.noticeId,
+        officerEmail: data.officerEmail,
+        officerName: data.officerName || data.officerEmail,
+        department: "Administrative",
+        authorityRole: data.authorityRole || "District Collector",
+        serviceId: "TN-GOV",
+        district: "Tamil Nadu",
+        requestedAt: new Date().toISOString(),
+        effectiveDate: new Date().toISOString().slice(0, 10),
+        reason: "Official Superannuation",
+        status: "pending",
+      };
+      activeRetirementNotices.push(notice);
+    }
     if (!notice) {
       return { success: false, error: "Retirement notice record not found." };
     }
@@ -1184,7 +1208,7 @@ export async function processRetirementNoticeServerAction(data: {
         chiefRole.includes("chief minister")
       );
       if (!isIasChief) {
-        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS Cadre Controlling Authority) holds the statutory power to accept or sanction the retirement of an IAS District Collector & District Magistrate." };
+        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS Cadre Controlling Authority) holds the statutory power to accept or sanction the retirement of an IAS District Collector." };
       }
     }
 
@@ -1192,11 +1216,33 @@ export async function processRetirementNoticeServerAction(data: {
     notice.decisionDate = new Date().toISOString();
     notice.decisionBy = session.user.role === "chief"
       ? `${session.user.username} (Chief Secretary to Government)`
-      : `${session.user.username} (District Collector & District Magistrate)`;
+      : `${session.user.username} (District Collector)`;
 
     const officerEmail = notice.officerEmail.toLowerCase();
     if (data.decision === "approved") {
       officerDutyStatusMap.set(officerEmail, "retired");
+      // Persist retirement in Supabase users table so it survives cold starts & syncs across devices
+      try {
+        const currentRole = notice.authorityRole || "District Collector";
+        const retiredRole = currentRole.toLowerCase().includes("retired")
+          ? currentRole
+          : `${currentRole} (Retired)`;
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(officerEmail)}`,
+          {
+            method: "PATCH",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal",
+            },
+            body: JSON.stringify({ authority_role: retiredRole }),
+          }
+        );
+      } catch (dbErr) {
+        console.warn("Could not persist retired status to Supabase:", dbErr);
+      }
       console.log(
         `SECURITY_AUDIT: timestamp=${new Date().toISOString()} event=OFFICER_RETIREMENT_SANCTIONED officer=${officerEmail} approvedBy=${session.user.email}`
       );
@@ -1230,8 +1276,33 @@ export async function getOfficerDutyStatusServerAction(email: string): Promise<{
   if (notice?.status === "pending") {
     return { dutyStatus: "pending", notice };
   }
-  const status = officerDutyStatusMap.get(cleanEmail) || "active";
-  return { dutyStatus: status, notice };
+  const memStatus = officerDutyStatusMap.get(cleanEmail);
+  if (memStatus) {
+    return { dutyStatus: memStatus, notice };
+  }
+
+  // Fallback: check persisted retired status in Supabase users table
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=authority_role`,
+      {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows[0]?.authority_role?.toLowerCase().includes("retired")) {
+        officerDutyStatusMap.set(cleanEmail, "retired");
+        return { dutyStatus: "retired", notice };
+      }
+    }
+  } catch {}
+
+  return { dutyStatus: "active", notice };
 }
 
 // ── Official Inter-District & Departmental Transfer System ────────────────────

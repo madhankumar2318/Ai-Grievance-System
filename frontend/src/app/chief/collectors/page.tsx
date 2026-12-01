@@ -66,44 +66,44 @@ const DISTRICT_REGIONS: Record<string, "Northern" | "Western" | "Central" | "Sou
 
 /* ── Official District Collectorate HQ & Phone Directory ─────────────────── */
 const COLLECTORATE_DIRECTORY: Record<string, { office: string; phone: string; email: string; batch: string; standardOfficer: string }> = {
-    "Ariyalur": { office: "District Collectorate, Jayankondam Road, Ariyalur - 621704", phone: "+91 4329 228200", email: "collrarl@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Chengalpattu": { office: "District Collectorate Complex, GST Road, Chengalpattu - 603001", phone: "+91 44 2742 7444", email: "collrcpt@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Chennai": { office: "District Collectorate, Rajaji Salai, Singaravelar Maaligai, Chennai - 600001", phone: "+91 44 2526 8338", email: "collrchn@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector & District Magistrate" },
-    "Coimbatore": { office: "District Collectorate, State Bank Road, Coimbatore - 641018", phone: "+91 422 2301 114", email: "collrcbe@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Cuddalore": { office: "District Collectorate, Beach Road, Cuddalore - 607001", phone: "+91 4142 220000", email: "collrcud@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Dharmapuri": { office: "District Collectorate Complex, Dharmapuri - 636705", phone: "+91 4342 230500", email: "collrdpi@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Dindigul": { office: "District Collectorate, Velu Nachiyar Valagam, Dindigul - 624004", phone: "+91 451 2461 199", email: "collrdgl@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Erode": { office: "District Collectorate, Brough Road, Erode - 638011", phone: "+91 424 2260 001", email: "collrerd@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Kallakurichi": { office: "District Collectorate Complex, Veeracholapuram, Kallakurichi - 606202", phone: "+91 4151 222000", email: "collrklk@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
-    "Kancheepuram": { office: "District Collectorate, Vandavasi Road, Kancheepuram - 631501", phone: "+91 44 2723 7433", email: "collrkpm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Kanniyakumari": { office: "District Collectorate, Nagercoil, Kanniyakumari - 629001", phone: "+91 4652 279555", email: "collrkkm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Karur": { office: "District Collectorate Complex, Thanthonimalai, Karur - 639007", phone: "+91 4324 257500", email: "collrkar@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Krishnagiri": { office: "District Collectorate, Bangalore Road, Krishnagiri - 635115", phone: "+91 4343 239500", email: "collrkgi@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Madurai": { office: "District Collectorate, Gandhi Nagar, Madurai - 625020", phone: "+91 452 2531 110", email: "collrmdu@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector & District Magistrate" },
-    "Mayiladuthurai": { office: "District Collectorate, Mannampandal, Mayiladuthurai - 609305", phone: "+91 4364 222100", email: "collrmyd@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
-    "Nagapattinam": { office: "District Collectorate, Public Office Road, Nagapattinam - 611001", phone: "+91 4365 252500", email: "collrngp@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Namakkal": { office: "District Collectorate Complex, Tiruchengode Road, Namakkal - 637003", phone: "+91 4286 281101", email: "collrnkl@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Nilgiris": { office: "District Collectorate, Additional District Court Road, Udhagamandalam - 643001", phone: "+91 423 2442 344", email: "collrnlg@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Perambalur": { office: "District Collectorate Complex, Perambalur - 621212", phone: "+91 4328 225500", email: "collrpbr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Pudukkottai": { office: "District Collectorate, Kalyana Ramapuram, Pudukkottai - 622005", phone: "+91 4322 222222", email: "collrpdk@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Ramanathapuram": { office: "District Collectorate Complex, Master Plan Complex, Ramanathapuram - 623503", phone: "+91 4567 230001", email: "collrrmd@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Ranipet": { office: "District Collectorate, BHEL Road, Ranipet - 632406", phone: "+91 4172 273100", email: "collrrpt@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
-    "Salem": { office: "District Collectorate, Bretts Road, Salem - 636001", phone: "+91 427 2450 001", email: "collrslm@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Sivaganga": { office: "District Collectorate Complex, Maruthupandiar Salai, Sivaganga - 630561", phone: "+91 4575 241455", email: "collrsvg@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Tenkasi": { office: "District Collectorate Complex, Ayikudi Road, Tenkasi - 627811", phone: "+91 4633 280000", email: "collrtks@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
-    "Thanjavur": { office: "District Collectorate, Court Road, Thanjavur - 613001", phone: "+91 4362 230101", email: "collrtnj@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Theni": { office: "District Collectorate Complex, Theni - 625531", phone: "+91 4546 252000", email: "collrthi@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Thoothukudi": { office: "District Collectorate, Korampallam, Thoothukudi - 628101", phone: "+91 461 2340 600", email: "collrtti@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Ariyalur": { office: "District Collectorate, Jayankondam Road, Ariyalur - 621704", phone: "+91 4329 228200", email: "collrarl@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Chengalpattu": { office: "District Collectorate Complex, GST Road, Chengalpattu - 603001", phone: "+91 44 2742 7444", email: "collrcpt@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Chennai": { office: "District Collectorate, Rajaji Salai, Singaravelar Maaligai, Chennai - 600001", phone: "+91 44 2526 8338", email: "collrchn@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector" },
+    "Coimbatore": { office: "District Collectorate, State Bank Road, Coimbatore - 641018", phone: "+91 422 2301 114", email: "collrcbe@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Cuddalore": { office: "District Collectorate, Beach Road, Cuddalore - 607001", phone: "+91 4142 220000", email: "collrcud@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Dharmapuri": { office: "District Collectorate Complex, Dharmapuri - 636705", phone: "+91 4342 230500", email: "collrdpi@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Dindigul": { office: "District Collectorate, Velu Nachiyar Valagam, Dindigul - 624004", phone: "+91 451 2461 199", email: "collrdgl@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Erode": { office: "District Collectorate, Brough Road, Erode - 638011", phone: "+91 424 2260 001", email: "collrerd@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Kallakurichi": { office: "District Collectorate Complex, Veeracholapuram, Kallakurichi - 606202", phone: "+91 4151 222000", email: "collrklk@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector" },
+    "Kancheepuram": { office: "District Collectorate, Vandavasi Road, Kancheepuram - 631501", phone: "+91 44 2723 7433", email: "collrkpm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Kanniyakumari": { office: "District Collectorate, Nagercoil, Kanniyakumari - 629001", phone: "+91 4652 279555", email: "collrkkm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Karur": { office: "District Collectorate Complex, Thanthonimalai, Karur - 639007", phone: "+91 4324 257500", email: "collrkar@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Krishnagiri": { office: "District Collectorate, Bangalore Road, Krishnagiri - 635115", phone: "+91 4343 239500", email: "collrkgi@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Madurai": { office: "District Collectorate, Gandhi Nagar, Madurai - 625020", phone: "+91 452 2531 110", email: "collrmdu@nic.in", batch: "IAS (TN: 2014)", standardOfficer: "District Collector" },
+    "Mayiladuthurai": { office: "District Collectorate, Mannampandal, Mayiladuthurai - 609305", phone: "+91 4364 222100", email: "collrmyd@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector" },
+    "Nagapattinam": { office: "District Collectorate, Public Office Road, Nagapattinam - 611001", phone: "+91 4365 252500", email: "collrngp@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Namakkal": { office: "District Collectorate Complex, Tiruchengode Road, Namakkal - 637003", phone: "+91 4286 281101", email: "collrnkl@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Nilgiris": { office: "District Collectorate, Additional District Court Road, Udhagamandalam - 643001", phone: "+91 423 2442 344", email: "collrnlg@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Perambalur": { office: "District Collectorate Complex, Perambalur - 621212", phone: "+91 4328 225500", email: "collrpbr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Pudukkottai": { office: "District Collectorate, Kalyana Ramapuram, Pudukkottai - 622005", phone: "+91 4322 222222", email: "collrpdk@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Ramanathapuram": { office: "District Collectorate Complex, Master Plan Complex, Ramanathapuram - 623503", phone: "+91 4567 230001", email: "collrrmd@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Ranipet": { office: "District Collectorate, BHEL Road, Ranipet - 632406", phone: "+91 4172 273100", email: "collrrpt@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector" },
+    "Salem": { office: "District Collectorate, Bretts Road, Salem - 636001", phone: "+91 427 2450 001", email: "collrslm@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Sivaganga": { office: "District Collectorate Complex, Maruthupandiar Salai, Sivaganga - 630561", phone: "+91 4575 241455", email: "collrsvg@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Tenkasi": { office: "District Collectorate Complex, Ayikudi Road, Tenkasi - 627811", phone: "+91 4633 280000", email: "collrtks@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector" },
+    "Thanjavur": { office: "District Collectorate, Court Road, Thanjavur - 613001", phone: "+91 4362 230101", email: "collrtnj@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Theni": { office: "District Collectorate Complex, Theni - 625531", phone: "+91 4546 252000", email: "collrthi@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Thoothukudi": { office: "District Collectorate, Korampallam, Thoothukudi - 628101", phone: "+91 461 2340 600", email: "collrtti@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
     "Tiruchirappalli": { office: "District Collectorate Complex, Cantonment, Tiruchirappalli - 620001", phone: "+91 431 2415 358", email: "collector.trichy@tn.gov.in", batch: "IAS (TN: 2018)", standardOfficer: "MADHAN KUMAR S, IAS" },
-    "Tirunelveli": { office: "District Collectorate, Kokkirakulam, Tirunelveli - 627009", phone: "+91 462 2500 828", email: "collrtnv@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Tirupathur": { office: "District Collectorate Complex, Tirupathur - 635601", phone: "+91 4179 220001", email: "collrtpr@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector & District Magistrate" },
-    "Tiruppur": { office: "District Collectorate, Cotton Market Complex, Palladam Road, Tiruppur - 641604", phone: "+91 421 2971 100", email: "collrtup@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Tiruvallur": { office: "District Collectorate, Master Plan Complex, Tiruvallur - 602001", phone: "+91 44 2766 1600", email: "collrtlr@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Tiruvannamalai": { office: "District Collectorate, Vengikkal, Tiruvannamalai - 606604", phone: "+91 4175 233333", email: "collrtvm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
-    "Tiruvarur": { office: "District Collectorate Complex, Vilamal, Tiruvarur - 610004", phone: "+91 4366 226000", email: "collrtvr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector & District Magistrate" },
-    "Vellore": { office: "District Collectorate, Sathuvachari, Vellore - 632009", phone: "+91 416 2252 501", email: "collrvlr@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector & District Magistrate" },
-    "Viluppuram": { office: "District Collectorate Complex, Master Plan Complex, Viluppuram - 605602", phone: "+91 4146 222450", email: "collrvpm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector & District Magistrate" },
-    "Virudhunagar": { office: "District Collectorate Complex, Kooraikundu, Virudhunagar - 626002", phone: "+91 4562 252500", email: "collrvdr@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector & District Magistrate" },
+    "Tirunelveli": { office: "District Collectorate, Kokkirakulam, Tirunelveli - 627009", phone: "+91 462 2500 828", email: "collrtnv@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Tirupathur": { office: "District Collectorate Complex, Tirupathur - 635601", phone: "+91 4179 220001", email: "collrtpr@nic.in", batch: "IAS (TN: 2019)", standardOfficer: "District Collector" },
+    "Tiruppur": { office: "District Collectorate, Cotton Market Complex, Palladam Road, Tiruppur - 641604", phone: "+91 421 2971 100", email: "collrtup@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Tiruvallur": { office: "District Collectorate, Master Plan Complex, Tiruvallur - 602001", phone: "+91 44 2766 1600", email: "collrtlr@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Tiruvannamalai": { office: "District Collectorate, Vengikkal, Tiruvannamalai - 606604", phone: "+91 4175 233333", email: "collrtvm@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
+    "Tiruvarur": { office: "District Collectorate Complex, Vilamal, Tiruvarur - 610004", phone: "+91 4366 226000", email: "collrtvr@nic.in", batch: "IAS (TN: 2018)", standardOfficer: "District Collector" },
+    "Vellore": { office: "District Collectorate, Sathuvachari, Vellore - 632009", phone: "+91 416 2252 501", email: "collrvlr@nic.in", batch: "IAS (TN: 2015)", standardOfficer: "District Collector" },
+    "Viluppuram": { office: "District Collectorate Complex, Master Plan Complex, Viluppuram - 605602", phone: "+91 4146 222450", email: "collrvpm@nic.in", batch: "IAS (TN: 2017)", standardOfficer: "District Collector" },
+    "Virudhunagar": { office: "District Collectorate Complex, Kooraikundu, Virudhunagar - 626002", phone: "+91 4562 252500", email: "collrvdr@nic.in", batch: "IAS (TN: 2016)", standardOfficer: "District Collector" },
 };
 
 /* ── Avatar Gradient Palette ─────────────────────────────────────────────── */
@@ -250,30 +250,46 @@ export default function ChiefCollectorsRosterPage() {
                 phone: "+91 44 2526 0000",
                 email: `collr.${district.toLowerCase()}@tn.gov.in`,
                 batch: `IAS (TN: ${2015 + (idx % 5)})`,
-                standardOfficer: "District Collector & District Magistrate",
+                standardOfficer: "District Collector",
             };
 
-            // Check if there is a real registered collector in DB
-            const registered = registeredCollectors.find(r => (r.district || "").toLowerCase() === district.toLowerCase());
+            // Find all registered collectors for this district (already sorted newest-first from DB)
+            const districtMatches = registeredCollectors.filter(
+                r => (r.district || "").toLowerCase() === district.toLowerCase()
+            );
+
+            const isCollectorLocallyRetired = (email?: string) => {
+                if (!email || typeof window === "undefined") return false;
+                return localStorage.getItem(`gs_officer_duty_${email.toLowerCase()}`) === "retired";
+            };
+
+            // Prioritize newest active/pending Collector over retired ones
+            const activeRegistered = districtMatches.find(
+                r => r.dutyStatus !== "retired" && !isCollectorLocallyRetired(r.email)
+            );
+            const retiredRegistered = districtMatches.find(
+                r => r.dutyStatus === "retired" || isCollectorLocallyRetired(r.email)
+            );
+            const registered = activeRegistered || retiredRegistered;
 
             // Check pending retirement notice for this collector/district
             const pendingNotice = retirementNotices.find(n => {
                 const matchDist = (n.district || "").toLowerCase() === district.toLowerCase();
                 const isColl = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
-                return matchDist && isColl && n.status === "pending";
+                if (!matchDist || !isColl || n.status !== "pending") return false;
+                // If a new active collector has already joined, don't attach an older retired collector's notice
+                if (activeRegistered && n.officerEmail.toLowerCase() !== activeRegistered.email.toLowerCase()) return false;
+                return true;
             });
 
-            // Local duty cache check
+            // Determine duty status for the selected collector
             let dutyStatus: "active" | "pending" | "retired" = "active";
             if (pendingNotice) {
                 dutyStatus = "pending";
             } else if (registered) {
-                dutyStatus = registered.dutyStatus;
-            }
-
-            if (typeof window !== "undefined") {
-                const emailKey = registered?.email || dir.email;
-                const cachedDuty = localStorage.getItem(`gs_officer_duty_${emailKey}`);
+                dutyStatus = isCollectorLocallyRetired(registered.email) ? "retired" : registered.dutyStatus;
+            } else if (typeof window !== "undefined") {
+                const cachedDuty = localStorage.getItem(`gs_officer_duty_${dir.email}`);
                 if (cachedDuty === "retired") dutyStatus = "retired";
                 else if (cachedDuty === "pending") dutyStatus = "pending";
             }
@@ -285,7 +301,7 @@ export default function ChiefCollectorsRosterPage() {
             const avatarGrad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length];
 
             // Collector Name
-            let collectorName = dir.standardOfficer;
+            let collectorName = dir.standardOfficer === "District Collector" ? "District Collector" : dir.standardOfficer;
             let isRealCollector = false;
             if (registered?.name) {
                 collectorName = `${registered.name.toUpperCase()}, IAS`;
@@ -300,6 +316,7 @@ export default function ChiefCollectorsRosterPage() {
                 region,
                 collectorName,
                 isRealCollector,
+                retiredPredecessor: activeRegistered && retiredRegistered ? retiredRegistered.name : null,
                 batch: registered?.cadreBatch || dir.batch,
                 serviceId: registered?.serviceId || `TN-IAS-${2015 + (idx % 6)}-${String(100 + idx).padStart(3, "0")}`,
                 office: registered?.officeLocation || dir.office,
@@ -347,17 +364,33 @@ export default function ChiefCollectorsRosterPage() {
         setSanctioningNoticeId(noticeId);
         try {
             const targetNotice = retirementNotices.find(n => n.id === noticeId);
-            const res = await processRetirementNoticeServerAction({ noticeId, decision });
+            const res = await processRetirementNoticeServerAction({
+                noticeId,
+                decision,
+                officerEmail: targetNotice?.officerEmail,
+                authorityRole: targetNotice?.authorityRole,
+                officerName: targetNotice?.officerName,
+            });
             if (res.success) {
                 if (typeof window !== "undefined" && targetNotice) {
-                    localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail}`, decision === "approved" ? "retired" : "active");
+                    localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail.toLowerCase()}`, decision === "approved" ? "retired" : "active");
                     const updatedNotice = { ...targetNotice, status: decision };
                     localStorage.setItem(`gs_retirement_notice_${targetNotice.officerEmail}`, JSON.stringify(updatedNotice));
                 }
 
+                if (targetNotice && decision === "approved") {
+                    setRegisteredCollectors(prev =>
+                        prev.map(c =>
+                            c.email.toLowerCase() === targetNotice.officerEmail.toLowerCase()
+                                ? { ...c, dutyStatus: "retired" }
+                                : c
+                        )
+                    );
+                }
+
                 setSanctionSuccessMsg(
                     decision === "approved"
-                        ? `Official Gazette Order: Superannuation Dossier sanctioned for District Collector ${targetNotice?.officerName || ""}. Relieved from active cadre.`
+                        ? `Official Gazette Order: Superannuation sanctioned for District Collector ${targetNotice?.officerName || ""}. Awaiting new Collector posting for ${targetNotice?.district || "district"}.`
                         : `Executive Order: Superannuation Dossier rejected. Collector ${targetNotice?.officerName || ""} retained in cadre.`
                 );
 
@@ -528,7 +561,7 @@ export default function ChiefCollectorsRosterPage() {
                                     <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
                                 </div>
                                 <h1 style={{ fontSize: "2.1rem", fontWeight: "900", margin: 0, color: "#ffffff", lineHeight: 1.2 }}>
-                                    Tamil Nadu District Collectors & Magistrates Directory
+                                    Tamil Nadu 38 District Collectors Directory
                                 </h1>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.86rem", marginTop: "0.15rem" }}>
                                     <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
@@ -882,9 +915,9 @@ export default function ChiefCollectorsRosterPage() {
                                                 <div style={{
                                                     padding: "0.45rem 0.85rem",
                                                     borderRadius: "0.65rem",
-                                                    background: "rgba(148, 163, 184, 0.15)",
-                                                    border: "1px solid rgba(148, 163, 184, 0.3)",
-                                                    color: "#94a3b8",
+                                                    background: "rgba(245, 158, 11, 0.12)",
+                                                    border: "1px solid rgba(245, 158, 11, 0.35)",
+                                                    color: "#fbbf24",
                                                     fontSize: "0.78rem",
                                                     fontWeight: "800",
                                                     display: "flex",
@@ -892,7 +925,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     gap: "0.45rem",
                                                 }}>
                                                     <span>🎖️</span>
-                                                    <span>SUPERANNUATION SANCTIONED (RETIRED)</span>
+                                                    <span>RETIRED · AWAITING NEW COLLECTOR</span>
                                                 </div>
                                             ) : (
                                                 <div style={{
@@ -905,10 +938,18 @@ export default function ChiefCollectorsRosterPage() {
                                                     fontWeight: "800",
                                                     display: "flex",
                                                     alignItems: "center",
+                                                    justifyContent: "space-between",
                                                     gap: "0.45rem",
                                                 }}>
-                                                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
-                                                    <span>ACTIVE DUTY · ON CADRE</span>
+                                                    <span style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                                        <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
+                                                        <span>ACTIVE DUTY · ON CADRE</span>
+                                                    </span>
+                                                    {card.retiredPredecessor && (
+                                                        <span style={{ fontSize: "0.68rem", color: "#a5b4fc", fontWeight: "700" }}>
+                                                            Succeeded: {card.retiredPredecessor}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
@@ -1386,7 +1427,7 @@ export default function ChiefCollectorsRosterPage() {
                                         <input
                                             type="text"
                                             disabled
-                                            value={`District Collector & District Magistrate, ${directiveDistrict}`}
+                                            value={`District Collector, ${directiveDistrict}`}
                                             style={{
                                                 width: "100%",
                                                 padding: "0.75rem 1rem",

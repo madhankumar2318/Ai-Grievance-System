@@ -313,10 +313,16 @@ export default function ChiefDashboard() {
         setProcessingNoticeId(noticeId);
         try {
             const targetNotice = retirementNotices.find(n => n.id === noticeId);
-            const res = await processRetirementNoticeServerAction({ noticeId, decision });
+            const res = await processRetirementNoticeServerAction({
+                noticeId,
+                decision,
+                officerEmail: targetNotice?.officerEmail,
+                authorityRole: targetNotice?.authorityRole,
+                officerName: targetNotice?.officerName,
+            });
             if (res.success) {
                 if (typeof window !== "undefined" && targetNotice) {
-                    localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail}`, decision === "approved" ? "retired" : "active");
+                    localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail.toLowerCase()}`, decision === "approved" ? "retired" : "active");
                     const updatedNotice = { ...targetNotice, status: decision };
                     localStorage.setItem(`gs_retirement_notice_${targetNotice.officerEmail}`, JSON.stringify(updatedNotice));
                 }
