@@ -948,8 +948,22 @@ export default function ChiefCollectorsRosterPage() {
                                                 <div style={{ color: "#a5b4fc", fontSize: "0.78rem", fontWeight: "700", marginTop: "0.2rem" }}>
                                                     {card.batch} · <span style={{ fontFamily: "monospace", color: "var(--text-muted)" }}>{card.serviceId}</span>
                                                 </div>
-                                                <div style={{ color: "var(--text-muted)", fontSize: "0.76rem", marginTop: "0.2rem", lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                                                    📍 {card.office}
+                                                <div style={{ display: "flex", alignItems: "flex-start", gap: "0.35rem", color: "var(--text-muted)", fontSize: "0.76rem", marginTop: "0.3rem", lineHeight: 1.35 }}>
+                                                    <svg
+                                                        width="13"
+                                                        height="13"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="#f43f5e"
+                                                        strokeWidth="2.3"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        style={{ flexShrink: 0, marginTop: "0.15rem" }}
+                                                    >
+                                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                                        <circle cx="12" cy="10" r="3" />
+                                                    </svg>
+                                                    <span style={{ minWidth: 0, wordBreak: "break-word" }}>{card.office}</span>
                                                 </div>
                                             </div>
                                         </div>
