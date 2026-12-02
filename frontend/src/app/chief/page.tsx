@@ -806,9 +806,9 @@ export default function ChiefDashboard() {
                     )}
                 </div>
 
-                {/* ── Category + Officers Row ── */}
+                {/* ── Category Breakdown Row ── */}
                 {total > 0 && (
-                    <div className="chief-info-grid">
+                    <div style={{ marginBottom: "2rem" }}>
                         {/* Category Breakdown progress bars */}
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "1.5rem" }}>{t("chief_category_breakdown")}</h3>
@@ -837,52 +837,6 @@ export default function ChiefDashboard() {
                                 ) : (
                                     <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>No categories yet.</p>
                                 )}
-                            </div>
-                        </div>
-
-                        {/* Authority Status — workload based on real complaints */}
-                        <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
-                            <h3 style={{ marginBottom: "0.5rem" }}>{t("chief_authority_status")}</h3>
-                            <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginBottom: "1.25rem" }}>
-                                Active case load from live complaints
-                            </p>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
-                                {[
-                                    { name: "Officer Priya",  dept: "Environment",   category: "Environment" },
-                                    { name: "Officer Singh",  dept: "Infrastructure", category: "Infrastructure" },
-                                    { name: "Officer Reddy",  dept: "Public Health",  category: "Public Health" },
-                                    { name: "Officer Meera",  dept: "Safety",         category: "Safety" },
-                                ].map(officer => {
-                                    const load = complaints.filter(c =>
-                                        c.category === officer.category &&
-                                        (c.status === "Pending" || c.status === "In Progress")
-                                    ).length;
-                                    const status = load === 0 ? "Available" : load <= 3 ? "Active" : "Busy";
-                                    const statusColor = status === "Available" ? "#10b981" : status === "Active" ? "#6366f1" : "#ef4444";
-                                    const color = CATEGORY_COLORS[officer.category] || "#6366f1";
-                                    const initials = officer.name.split(" ").map((n: string) => n[0]).join("").toUpperCase().slice(0, 2);
-                                    return (
-                                        <div
-                                            key={officer.name}
-                                            style={{ display: "flex", alignItems: "center", gap: "0.875rem", padding: "0.875rem 1rem", borderRadius: "0.75rem", background: "var(--bg-main)", transition: "var(--transition)" }}
-                                            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = `0 4px 16px ${color}22`; (e.currentTarget as HTMLElement).style.transform = "translateX(4px)"; }}
-                                            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = "none"; (e.currentTarget as HTMLElement).style.transform = "translateX(0)"; }}
-                                        >
-                                            <div style={{ width: "38px", height: "38px", borderRadius: "50%", background: `linear-gradient(135deg,${color},${color}88)`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", fontWeight: "800", color: "white", flexShrink: 0 }}>
-                                                {initials}
-                                            </div>
-                                            <div style={{ flex: 1 }}>
-                                                <div style={{ fontWeight: "700", fontSize: "0.875rem", marginBottom: "0.1rem" }}>{officer.name}</div>
-                                                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                                                    {officer.dept} · {load} active {load === 1 ? "case" : "cases"}
-                                                </div>
-                                            </div>
-                                            <span style={{ padding: "0.25rem 0.65rem", borderRadius: "99px", fontSize: "0.7rem", fontWeight: "700", background: `${statusColor}18`, color: statusColor, border: `1px solid ${statusColor}30`, flexShrink: 0 }}>
-                                                {status}
-                                            </span>
-                                        </div>
-                                    );
-                                })}
                             </div>
                         </div>
                     </div>
