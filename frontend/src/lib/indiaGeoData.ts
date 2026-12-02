@@ -51,6 +51,70 @@ export const TAMIL_NADU_DISTRICTS: string[] = [
     "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"
 ];
 
+export type TamilNaduZone = "Northern" | "Western" | "Central" | "Southern";
+
+export const TAMIL_NADU_REGIONS: Record<string, TamilNaduZone> = {
+    // Northern Region
+    "Chennai": "Northern",
+    "Chengalpattu": "Northern",
+    "Kancheepuram": "Northern",
+    "Tiruvallur": "Northern",
+    "Vellore": "Northern",
+    "Ranipet": "Northern",
+    "Tirupathur": "Northern",
+    "Tiruvannamalai": "Northern",
+    "Viluppuram": "Northern",
+    "Kallakurichi": "Northern",
+    "Cuddalore": "Northern",
+
+    // Western (Kongu) Region
+    "Coimbatore": "Western",
+    "Tiruppur": "Western",
+    "Erode": "Western",
+    "Salem": "Western",
+    "Namakkal": "Western",
+    "Dharmapuri": "Western",
+    "Krishnagiri": "Western",
+    "Nilgiris": "Western",
+    "Karur": "Western",
+
+    // Central (Cauvery Delta) Region
+    "Tiruchirappalli": "Central",
+    "Thanjavur": "Central",
+    "Tiruvarur": "Central",
+    "Nagapattinam": "Central",
+    "Mayiladuthurai": "Central",
+    "Pudukkottai": "Central",
+    "Ariyalur": "Central",
+    "Perambalur": "Central",
+
+    // Southern (Pandya & Coastal) Region
+    "Madurai": "Southern",
+    "Dindigul": "Southern",
+    "Theni": "Southern",
+    "Virudhunagar": "Southern",
+    "Sivaganga": "Southern",
+    "Ramanathapuram": "Southern",
+    "Thoothukudi": "Southern",
+    "Tirunelveli": "Southern",
+    "Tenkasi": "Southern",
+    "Kanniyakumari": "Southern",
+};
+
+export function getTamilNaduRegionForLocation(location: string): TamilNaduZone {
+    const loc = (location || "").toLowerCase();
+    for (const [district, zone] of Object.entries(TAMIL_NADU_REGIONS)) {
+        if (loc.includes(district.toLowerCase())) {
+            return zone;
+        }
+    }
+    if (loc.includes("trichy")) return "Central";
+    if (loc.includes("kovai")) return "Western";
+    if (loc.includes("nellai")) return "Southern";
+    if (loc.includes("kanyakumari") || loc.includes("nagercoil")) return "Southern";
+    return "Central";
+}
+
 /* ── Popular Towns / Taluks by District ───────────────────────────────────── */
 export const TOWNS_BY_DISTRICT: Record<string, string[]> = {
     // Tamil Nadu

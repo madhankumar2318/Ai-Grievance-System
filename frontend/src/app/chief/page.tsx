@@ -19,6 +19,7 @@ import {
     EmbeddedClaim,
     EmbeddedDirective,
 } from "@/lib/grievanceUtils";
+import { getTamilNaduRegionForLocation, TamilNaduZone } from "@/lib/indiaGeoData";
 import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -375,6 +376,27 @@ export default function ChiefDashboard() {
             acc[c.priority] = (acc[c.priority] || 0) + 1; return acc;
         }, {}),
     [complaints]);
+
+    const regionalBreakdown = useMemo(() => {
+        const zones: Record<TamilNaduZone, { total: number; resolved: number; open: number }> = {
+            Northern: { total: 0, resolved: 0, open: 0 },
+            Western: { total: 0, resolved: 0, open: 0 },
+            Central: { total: 0, resolved: 0, open: 0 },
+            Southern: { total: 0, resolved: 0, open: 0 },
+        };
+        complaints.forEach(c => {
+            const z = getTamilNaduRegionForLocation(c.location);
+            zones[z].total++;
+            if (c.status === "Resolved") zones[z].resolved++;
+            else zones[z].open++;
+        });
+        return [
+            { zone: "Northern" as TamilNaduZone, subtitle: "Chennai & North TN (11 Districts)", color: "#6366f1", ...zones.Northern },
+            { zone: "Western" as TamilNaduZone, subtitle: "Coimbatore & Kongu Belt (9 Districts)", color: "#10b981", ...zones.Western },
+            { zone: "Central" as TamilNaduZone, subtitle: "Trichy & Cauvery Delta (8 Districts)", color: "#f59e0b", ...zones.Central },
+            { zone: "Southern" as TamilNaduZone, subtitle: "Madurai & South TN (10 Districts)", color: "#ec4899", ...zones.Southern },
+        ];
+    }, [complaints]);
 
     /* ── Build real 7-day trend from actual complaint timestamps ───────── */
     const trendData = useMemo(() => {
@@ -806,9 +828,9 @@ export default function ChiefDashboard() {
                     )}
                 </div>
 
-                {/* ── Category Breakdown Row ── */}
+                {/* ── Category Breakdown + Regional Breakdown (50/50 Grid) ── */}
                 {total > 0 && (
-                    <div style={{ marginBottom: "2rem" }}>
+                    <div className="chief-info-grid">
                         {/* Category Breakdown progress bars */}
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "1.5rem" }}>{t("chief_category_breakdown")}</h3>
@@ -837,6 +859,51 @@ export default function ChiefDashboard() {
                                 ) : (
                                     <p style={{ color: "var(--text-muted)", fontSize: "0.875rem" }}>No categories yet.</p>
                                 )}
+                            </div>
+                        </div>
+
+                        {/* Regional Breakdown (4 Zones of Tamil Nadu) */}
+                        <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
+                            <h3 style={{ marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                <span>🗺️</span>
+                                <span>Regional Breakdown</span>
+                            </h3>
+                            <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginBottom: "1.35rem" }}>
+                                Live caseload across the 4 administrative zones of Tamil Nadu
+                            </p>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
+                                {regionalBreakdown.map(reg => {
+                                    const pct = total > 0 ? Math.round((reg.total / total) * 100) : 0;
+                                    return (
+                                        <div key={reg.zone}>
+                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem", gap: "0.5rem" }}>
+                                                <div>
+                                                    <span style={{ fontWeight: "700", fontSize: "0.875rem", color: "var(--text-main)" }}>
+                                                        {reg.zone} Region
+                                                    </span>
+                                                    <span style={{ color: "var(--text-faint)", fontSize: "0.72rem", marginLeft: "0.45rem" }}>
+                                                        {reg.subtitle}
+                                                    </span>
+                                                </div>
+                                                <span style={{ fontWeight: "700", color: reg.color, whiteSpace: "nowrap", fontSize: "0.875rem" }}>
+                                                    {reg.total} <span style={{ color: "var(--text-faint)", fontWeight: "400", fontSize: "0.75rem" }}>({pct}%)</span>
+                                                </span>
+                                            </div>
+                                            <div style={{ height: "6px", borderRadius: "99px", background: "var(--border)" }}>
+                                                <div style={{
+                                                    height: "100%", borderRadius: "99px",
+                                                    background: reg.color,
+                                                    width: `${pct}%`,
+                                                    transition: "width 0.8s ease",
+                                                }} />
+                                            </div>
+                                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.28rem", fontSize: "0.7rem", color: "var(--text-faint)" }}>
+                                                <span>{reg.open} open</span>
+                                                <span style={{ color: "#10b981" }}>{reg.resolved} resolved</span>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
