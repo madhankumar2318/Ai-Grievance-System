@@ -9,8 +9,10 @@ import {
     getDistrictOfficersServerAction,
     getOfficerTransferRecordServerAction,
     acknowledgeTransferNoticeServerAction,
+    getChiefDirectivesServerAction,
     RegisteredOfficer,
     OfficerTransferRecord,
+    ChiefDirective,
 } from "@/app/actions/authActions";
 import ActionTakenReportModal from "@/components/ActionTakenReportModal";
 import { parseEmbeddedTag, computeDirectiveSlaStatus, findOfficerActiveClaim, mapRoleToDepartment, stripEmbeddedTags, EmbeddedDirective, EmbeddedClaim } from "@/lib/grievanceUtils";
@@ -131,6 +133,8 @@ export default function AdminDashboard() {
 
     // ── Collector Direct Officer Assignment State ──────────────────────────────
     const [districtOfficers, setDistrictOfficers] = useState<RegisteredOfficer[]>([]);
+    const [chiefDirectives, setChiefDirectives] = useState<ChiefDirective[]>([]);
+    const [hideChiefDirectives, setHideChiefDirectives] = useState(false);
     const [selectedAssignOfficer, setSelectedAssignOfficer] = useState<Record<string, string>>({});
     const [assigningComplaintId, setAssigningComplaintId] = useState<string | null>(null);
     const [assignSuccessId, setAssignSuccessId] = useState<string | null>(null);
@@ -383,15 +387,35 @@ export default function AdminDashboard() {
 
         fetchComplaints();
 
-        // If District Head / Collector, also load registered officers for direct assignment dropdown
+        // If District Head / Collector, also load registered officers & Fort St. George directives
         if (isDistrictHead) {
             getDistrictOfficersServerAction().then(res => {
                 if (res.success && res.officers) {
                     setDistrictOfficers(res.officers);
                 }
             }).catch(err => console.error("Could not fetch officers for assignment:", err));
+
+            getChiefDirectivesServerAction(officerDistrict).then(res => {
+                const combined: ChiefDirective[] = [...(res.directives || [])];
+                if (typeof window !== "undefined") {
+                    try {
+                        const localList: ChiefDirective[] = JSON.parse(localStorage.getItem("gs_chief_directives") || "[]");
+                        localList.forEach(d => {
+                            if (
+                                d &&
+                                d.district &&
+                                d.district.toLowerCase() === (officerDistrict || "").toLowerCase() &&
+                                !combined.some(c => c.id === d.id)
+                            ) {
+                                combined.push(d);
+                            }
+                        });
+                    } catch {}
+                }
+                setChiefDirectives(combined);
+            }).catch(err => console.error("Could not fetch Chief directives:", err));
         }
-    }, [isDistrictHead]);
+    }, [isDistrictHead, officerDistrict]);
 
     // Auto-expand and switch tab if arriving from notification link (e.g. /admin?id=GRV-19821)
     useEffect(() => {
@@ -864,6 +888,115 @@ export default function AdminDashboard() {
                         </p>
                     </div>
                 </div>
+
+                {/* ── Fort St. George Executive Directives (Only for District Collector) ── */}
+                {isDistrictHead && chiefDirectives.length > 0 && (
+                    <div style={{
+                        marginBottom: "1.75rem",
+                        borderRadius: "1.1rem",
+                        background: "linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(236, 72, 153, 0.08))",
+                        border: "1px solid rgba(165, 180, 252, 0.3)",
+                        padding: "1.15rem 1.35rem",
+                        boxShadow: "0 8px 28px rgba(0, 0, 0, 0.28)",
+                    }}>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                                <span style={{ fontSize: "1.35rem" }}>📜</span>
+                                <div>
+                                    <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "#ffffff" }}>
+                                        Official Directives from Fort St. George ({chiefDirectives.length})
+                                    </div>
+                                    <div style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
+                                        Direct orders issued to the District Collectorate of {officerDistrict}
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setHideChiefDirectives(prev => !prev)}
+                                style={{
+                                    padding: "0.4rem 0.85rem",
+                                    borderRadius: "0.55rem",
+                                    background: "rgba(255, 255, 255, 0.08)",
+                                    border: "1px solid rgba(255, 255, 255, 0.15)",
+                                    color: "#cbd5e1",
+                                    fontSize: "0.76rem",
+                                    fontWeight: "700",
+                                    cursor: "pointer",
+                                }}
+                            >
+                                {hideChiefDirectives ? "Show Directives" : "Hide"}
+                            </button>
+                        </div>
+
+                        {!hideChiefDirectives && (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", marginTop: "1rem" }}>
+                                {chiefDirectives.map(dir => {
+                                    const isFromCmo = (dir.issuedByRole || "").toLowerCase().includes("cmo") ||
+                                        (dir.issuedByRole || "").toLowerCase().includes("chief minister") ||
+                                        (dir.issuedByRole || "").toLowerCase().includes("special secretary");
+                                    const priorityStyle =
+                                        dir.priority === "Critical"
+                                            ? { label: "🔴 Critical", bg: "rgba(239, 68, 68, 0.2)", color: "#fca5a5", border: "rgba(239, 68, 68, 0.45)" }
+                                            : dir.priority === "Important"
+                                            ? { label: "🟠 Important", bg: "rgba(245, 158, 11, 0.2)", color: "#fcd34d", border: "rgba(245, 158, 11, 0.45)" }
+                                            : { label: "🟢 Normal", bg: "rgba(16, 185, 129, 0.18)", color: "#6ee7b7", border: "rgba(16, 185, 129, 0.4)" };
+
+                                    return (
+                                        <div
+                                            key={dir.id}
+                                            style={{
+                                                padding: "1rem 1.15rem",
+                                                borderRadius: "0.85rem",
+                                                background: "rgba(15, 23, 42, 0.78)",
+                                                border: "1px solid rgba(255, 255, 255, 0.1)",
+                                                display: "flex",
+                                                flexDirection: "column",
+                                                gap: "0.5rem",
+                                            }}
+                                        >
+                                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+                                                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                                                    <span style={{
+                                                        fontSize: "0.72rem",
+                                                        fontWeight: "800",
+                                                        padding: "0.25rem 0.65rem",
+                                                        borderRadius: "99px",
+                                                        background: isFromCmo ? "rgba(236, 72, 153, 0.18)" : "rgba(99, 102, 241, 0.22)",
+                                                        color: isFromCmo ? "#f9a8d4" : "#a5b4fc",
+                                                        border: isFromCmo ? "1px solid rgba(236, 72, 153, 0.4)" : "1px solid rgba(99, 102, 241, 0.45)",
+                                                    }}>
+                                                        {isFromCmo ? "⭐ Ordered by: CMO Grievance Cell" : "🏛️ Ordered by: Chief Secretary (IAS)"}
+                                                    </span>
+                                                    <span style={{
+                                                        fontSize: "0.72rem",
+                                                        fontWeight: "800",
+                                                        padding: "0.25rem 0.6rem",
+                                                        borderRadius: "99px",
+                                                        background: priorityStyle.bg,
+                                                        color: priorityStyle.color,
+                                                        border: `1px solid ${priorityStyle.border}`,
+                                                    }}>
+                                                        {priorityStyle.label}
+                                                    </span>
+                                                </div>
+                                                <span style={{ fontSize: "0.73rem", color: "var(--text-faint)" }}>
+                                                    {dir.issuedByName} · {dir.issuedAt ? new Date(dir.issuedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Recent"}
+                                                </span>
+                                            </div>
+                                            <div style={{ fontSize: "0.96rem", fontWeight: "800", color: "#f8fafc" }}>
+                                                {dir.subject}
+                                            </div>
+                                            <div style={{ fontSize: "0.85rem", color: "#cbd5e1", lineHeight: 1.5 }}>
+                                                {dir.message}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* ── Stat Cards ── */}
                 <div className="stagger-children admin-stats-grid" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>

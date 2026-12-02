@@ -1521,4 +1521,117 @@ export async function acknowledgeTransferNoticeServerAction(transferId: string):
   }
 }
 
+// ── Fort St. George → District Collector Executive Directives ────────────────
+export interface ChiefDirective {
+  id: string;
+  district: string;
+  subject: string;
+  message: string;
+  priority: "Normal" | "Important" | "Critical";
+  issuedByName: string;
+  issuedByRole: string;
+  issuedAt: string;
+}
+
+const activeChiefDirectives: ChiefDirective[] = [];
+
+/**
+ * Chief Secretary (IAS) or CMO Grievance Cell issues an official directive to a District Collector.
+ */
+export async function issueChiefDirectiveServerAction(data: {
+  district: string;
+  subject: string;
+  message: string;
+  priority: "Normal" | "Important" | "Critical";
+}): Promise<{ success: boolean; directive?: ChiefDirective; error?: string }> {
+  try {
+    const session = await getVerifiedSessionServerAction();
+    if (!session.authenticated || !session.user) {
+      return { success: false, error: "Authentication required to issue a Chief Directive." };
+    }
+
+    const chiefAuth = (session.user.authorityRole || "").toLowerCase();
+    const canIssue =
+      session.user.role === "chief" && (
+        chiefAuth === "" ||
+        chiefAuth.includes("chief secretary") ||
+        (chiefAuth.includes("ias") && !chiefAuth.includes("p&ar") && !chiefAuth.includes("personnel")) ||
+        chiefAuth.includes("cmo") ||
+        chiefAuth.includes("chief minister") ||
+        chiefAuth.includes("special secretary")
+      );
+
+    if (!canIssue) {
+      return {
+        success: false,
+        error: "Access Denied: Only the Chief Secretary (IAS) or CMO Grievance Cell can issue District Collector directives.",
+      };
+    }
+
+    const district = (data.district || "").trim();
+    const subject = (data.subject || "").trim().slice(0, 180);
+    const message = (data.message || "").trim().slice(0, 1000);
+    if (!district || !subject || !message) {
+      return { success: false, error: "District, subject, and directive instructions are required." };
+    }
+
+    const directive: ChiefDirective = {
+      id: `CDIR-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      district,
+      subject,
+      message,
+      priority: data.priority || "Important",
+      issuedByName: session.user.username || "Chief Authority",
+      issuedByRole: session.user.authorityRole || "Chief Secretary to Government (IAS)",
+      issuedAt: new Date().toISOString(),
+    };
+
+    activeChiefDirectives.unshift(directive);
+    return { success: true, directive };
+  } catch (err) {
+    console.error("Error issuing Chief Directive:", err);
+    return { success: false, error: "Failed to dispatch directive." };
+  }
+}
+
+/**
+ * Fetch Fort St. George directives for a District Collector (filtered by district) or Chief.
+ */
+export async function getChiefDirectivesServerAction(targetDistrict?: string): Promise<{
+  success: boolean;
+  directives: ChiefDirective[];
+}> {
+  try {
+    const session = await getVerifiedSessionServerAction();
+    if (!session.authenticated || !session.user) {
+      return { success: false, directives: [] };
+    }
+
+    if (session.user.role === "chief") {
+      if (targetDistrict) {
+        const filtered = activeChiefDirectives.filter(
+          d => d.district.toLowerCase() === targetDistrict.toLowerCase()
+        );
+        return { success: true, directives: filtered };
+      }
+      return { success: true, directives: [...activeChiefDirectives] };
+    }
+
+    const roleStr = `${session.user.authorityRole || ""} ${session.user.role || ""}`.toLowerCase();
+    const isCollector = roleStr.includes("collector") || roleStr.includes("magistrate");
+    if (!isCollector) {
+      return { success: true, directives: [] };
+    }
+
+    const district = (targetDistrict || session.user.district || "").trim().toLowerCase();
+    const districtDirectives = activeChiefDirectives.filter(
+      d => d.district.toLowerCase() === district
+    );
+    return { success: true, directives: districtDirectives };
+  } catch (err) {
+    console.error("Error fetching Chief Directives:", err);
+    return { success: false, directives: [] };
+  }
+}
+
 

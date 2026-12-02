@@ -10,6 +10,7 @@ import {
     getAllCollectorsServerAction,
     getRetirementNoticesServerAction,
     processRetirementNoticeServerAction,
+    issueChiefDirectiveServerAction,
     RetirementNotice,
     CollectorProfile,
 } from "@/app/actions/authActions";
@@ -153,7 +154,8 @@ export default function ChiefCollectorsRosterPage() {
     const [directiveDistrict, setDirectiveDistrict] = useState<string | null>(null);
     const [directiveSubject, setDirectiveSubject] = useState("");
     const [directiveMessage, setDirectiveMessage] = useState("");
-    const [directivePriority, setDirectivePriority] = useState<"Urgent" | "High" | "Immediate">("Immediate");
+    const [directivePriority, setDirectivePriority] = useState<"Normal" | "Important" | "Critical">("Important");
+    const [directiveSending, setDirectiveSending] = useState(false);
     const [directiveSentMsg, setDirectiveSentMsg] = useState<string | null>(null);
 
     // Retirement Sanction State
@@ -421,33 +423,49 @@ export default function ChiefCollectorsRosterPage() {
     };
 
     /* ── Handle Dispatching Chief Directive ──────────────────────────────── */
-    const handleSendDirective = (e: React.FormEvent) => {
+    const handleSendDirective = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!directiveDistrict || !directiveMessage.trim()) return;
+        if (!directiveDistrict || !directiveMessage.trim() || directiveSending) return;
 
-        const directiveData = {
-            id: `DIR-${Date.now()}`,
-            district: directiveDistrict,
-            subject: directiveSubject || "State Administrative Order",
-            message: directiveMessage,
-            priority: directivePriority,
-            issuedBy: user?.username || "Chief Secretary to Government (IAS)",
-            issuedAt: new Date().toISOString(),
-        };
+        setDirectiveSending(true);
+        try {
+            const subjectText = directiveSubject.trim() || "State Administrative Directive";
+            const messageText = directiveMessage.trim();
 
-        if (typeof window !== "undefined") {
-            const existing = JSON.parse(localStorage.getItem("gs_chief_directives") || "[]");
-            existing.unshift(directiveData);
-            localStorage.setItem("gs_chief_directives", JSON.stringify(existing));
+            const res = await issueChiefDirectiveServerAction({
+                district: directiveDistrict,
+                subject: subjectText,
+                message: messageText,
+                priority: directivePriority,
+            });
+
+            const directiveData = res.directive || {
+                id: `CDIR-${Date.now()}`,
+                district: directiveDistrict,
+                subject: subjectText,
+                message: messageText,
+                priority: directivePriority,
+                issuedByName: user?.username || "Chief Authority",
+                issuedByRole: user?.authorityRole || "Chief Secretary to Government (IAS)",
+                issuedAt: new Date().toISOString(),
+            };
+
+            if (typeof window !== "undefined") {
+                const existing = JSON.parse(localStorage.getItem("gs_chief_directives") || "[]");
+                existing.unshift(directiveData);
+                localStorage.setItem("gs_chief_directives", JSON.stringify(existing));
+            }
+
+            setDirectiveSentMsg(`Executive Directive successfully dispatched to the District Collector of ${directiveDistrict}.`);
+            setDirectiveSubject("");
+            setDirectiveMessage("");
+            setTimeout(() => {
+                setDirectiveSentMsg(null);
+                setDirectiveDistrict(null);
+            }, 2200);
+        } finally {
+            setDirectiveSending(false);
         }
-
-        setDirectiveSentMsg(`Executive Directive successfully dispatched to the District Collectorate of ${directiveDistrict}.`);
-        setDirectiveSubject("");
-        setDirectiveMessage("");
-        setTimeout(() => {
-            setDirectiveSentMsg(null);
-            setDirectiveDistrict(null);
-        }, 3000);
     };
 
     const activeDistrictData = useMemo(() => {
@@ -1460,7 +1478,7 @@ export default function ChiefCollectorsRosterPage() {
                                             Secretariat Executive Dispatch
                                         </div>
                                         <h2 style={{ fontSize: "1.3rem", fontWeight: "900", color: "#ffffff", margin: "0.2rem 0 0" }}>
-                                            Issue Chief Secretary Directive
+                                            {isCmoChief ? "Issue CMO Directive" : "Issue Chief Secretary Directive"}
                                         </h2>
                                     </div>
                                     <button
@@ -1518,27 +1536,31 @@ export default function ChiefCollectorsRosterPage() {
 
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.76rem", fontWeight: "700", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
-                                            Directive Urgency Level
+                                            Priority Level
                                         </label>
                                         <div style={{ display: "flex", gap: "0.5rem" }}>
-                                            {(["Immediate", "High", "Urgent"] as const).map(p => (
+                                            {([
+                                                { value: "Normal", label: "🟢 Normal", color: "#10b981", bg: "rgba(16, 185, 129, 0.2)", border: "#10b981" },
+                                                { value: "Important", label: "🟠 Important", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.22)", border: "#f59e0b" },
+                                                { value: "Critical", label: "🔴 Critical", color: "#ef4444", bg: "rgba(239, 68, 68, 0.22)", border: "#ef4444" },
+                                            ] as const).map(opt => (
                                                 <button
-                                                    key={p}
+                                                    key={opt.value}
                                                     type="button"
-                                                    onClick={() => setDirectivePriority(p)}
+                                                    onClick={() => setDirectivePriority(opt.value)}
                                                     style={{
                                                         flex: 1,
                                                         padding: "0.55rem",
                                                         borderRadius: "0.5rem",
-                                                        background: directivePriority === p ? "rgba(236, 72, 153, 0.25)" : "rgba(255, 255, 255, 0.05)",
-                                                        border: directivePriority === p ? "1px solid #ec4899" : "1px solid rgba(255, 255, 255, 0.1)",
-                                                        color: directivePriority === p ? "#ffffff" : "var(--text-muted)",
+                                                        background: directivePriority === opt.value ? opt.bg : "rgba(255, 255, 255, 0.05)",
+                                                        border: directivePriority === opt.value ? `1px solid ${opt.border}` : "1px solid rgba(255, 255, 255, 0.1)",
+                                                        color: directivePriority === opt.value ? "#ffffff" : "var(--text-muted)",
                                                         fontWeight: "800",
-                                                        fontSize: "0.78rem",
+                                                        fontSize: "0.8rem",
                                                         cursor: "pointer",
                                                     }}
                                                 >
-                                                    {p} Directive
+                                                    {opt.label}
                                                 </button>
                                             ))}
                                         </div>
@@ -1620,6 +1642,7 @@ export default function ChiefCollectorsRosterPage() {
                                     </button>
                                     <button
                                         type="submit"
+                                        disabled={directiveSending}
                                         style={{
                                             padding: "0.65rem 1.45rem",
                                             borderRadius: "0.65rem",
@@ -1628,11 +1651,12 @@ export default function ChiefCollectorsRosterPage() {
                                             border: "none",
                                             fontWeight: "800",
                                             fontSize: "0.84rem",
-                                            cursor: "pointer",
+                                            cursor: directiveSending ? "not-allowed" : "pointer",
+                                            opacity: directiveSending ? 0.7 : 1,
                                             boxShadow: "0 4px 14px rgba(236, 72, 153, 0.4)",
                                         }}
                                     >
-                                        Dispatch Official Directive
+                                        {directiveSending ? "Dispatching..." : "Dispatch Official Directive"}
                                     </button>
                                 </div>
                             </form>
