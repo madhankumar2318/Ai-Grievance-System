@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import AIAdvocateCard from "@/components/AIAdvocateCard";
+import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
 import { getComplaintByIdServerAction } from "@/app/actions/complaintActions";
 import { parseEmbeddedTag, stripEmbeddedTags, computeDirectiveSlaStatus, EmbeddedDirective } from "@/lib/grievanceUtils";
 
@@ -964,6 +965,20 @@ export default function TrackPage() {
                             </div>
                         );
                     })()}
+
+                    {/* Citizen Satisfaction Verification Review — only for resolved complaints */}
+                    {complaint.status === "Resolved" && (
+                        <div className="animate-fade-in">
+                            <CitizenFeedbackCard
+                                complaintId={complaint.id}
+                                status={complaint.status}
+                                description={complaint.description || ""}
+                                onSubmitted={(updatedDesc) => {
+                                    setComplaint(prev => prev ? { ...prev, description: updatedDesc } : prev);
+                                }}
+                            />
+                        </div>
+                    )}
 
                     {/* AI Advocate Card — only for rejected complaints */}
                     {complaint.status === "Rejected" && (

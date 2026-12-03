@@ -1483,3 +1483,99 @@ export async function relieveOfficerActiveCasesServerAction(
   }
 }
 
+/**
+ * Citizen submits satisfaction rating (👍 Satisfied / 👎 Still Not Fixed + optional typed comment)
+ * for a Resolved complaint. Persisted inside description as [CITIZEN_FEEDBACK:{...}].
+ */
+export async function submitCitizenFeedbackServerAction(
+  id: string,
+  feedback: { satisfied: boolean; comment?: string }
+): Promise<{ success: boolean; description?: string; error?: string }> {
+  try {
+    const ip = await getClientIp();
+    const rateResult = checkRateLimit(ip, "citizen_feedback", 20, 60000);
+    if (!rateResult.success) {
+      return { success: false, error: "Too many review submissions. Please wait a moment." };
+    }
+
+    const session = await getVerifiedSessionServerAction();
+    if (!session.authenticated || !session.user) {
+      return { success: false, error: "Please log in to submit your satisfaction review." };
+    }
+
+    if (!id) {
+      return { success: false, error: "Complaint ID is required." };
+    }
+
+    const getRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/complaints?id=eq.${encodeURIComponent(id)}&select=id,status,description,user_email`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (!getRes.ok) {
+      return { success: false, error: "Failed to load complaint record." };
+    }
+
+    const rows = await getRes.json();
+    const record = Array.isArray(rows) ? rows[0] : null;
+    if (!record) {
+      return { success: false, error: "Complaint not found." };
+    }
+
+    if (record.status !== "Resolved") {
+      return { success: false, error: "Reviews can only be submitted after a grievance is Resolved." };
+    }
+
+    if (
+      session.user.role === "user" &&
+      record.user_email &&
+      record.user_email.toLowerCase() !== session.user.email.toLowerCase()
+    ) {
+      return { success: false, error: "You can only review your own submitted grievances." };
+    }
+
+    const cleanComment = (feedback.comment || "").replace(/\[|\]/g, "").trim().slice(0, 500);
+    const payload = {
+      satisfied: Boolean(feedback.satisfied),
+      ...(cleanComment ? { comment: cleanComment } : {}),
+      submittedAt: new Date().toISOString(),
+      submittedBy: session.user.username || session.user.email,
+    };
+
+    const existingDesc = (record.description || "").replace(/\[CITIZEN_FEEDBACK:[\s\S]*?\]/g, "").trim();
+    const updatedDesc = `${existingDesc}\n\n[CITIZEN_FEEDBACK:${JSON.stringify(payload)}]`.trim();
+
+    const patchRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/complaints?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        },
+        body: JSON.stringify({
+          description: updatedDesc,
+          updated_at: new Date().toISOString(),
+        }),
+      }
+    );
+
+    if (!patchRes.ok) {
+      return { success: false, error: "Failed to save your review." };
+    }
+
+    return { success: true, description: updatedDesc };
+  } catch (err) {
+    console.error("Citizen feedback error:", err);
+    return { success: false, error: "Unexpected error while saving review." };
+  }
+}
+

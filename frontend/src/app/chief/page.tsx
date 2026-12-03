@@ -5,6 +5,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
+import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -991,6 +992,11 @@ export default function ChiefDashboard() {
                                                                 <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: STATUS_DOT[c.status] || "#f59e0b", flexShrink: 0 }} />
                                                                 <span style={{ fontSize: "0.85rem", whiteSpace: "nowrap" }}>{statusLabel(c.status)}</span>
                                                             </div>
+                                                            {c.status === "Resolved" && (
+                                                                <div style={{ marginTop: "0.28rem" }}>
+                                                                    <CitizenReviewPill description={c.description} status={c.status} />
+                                                                </div>
+                                                            )}
                                                         </td>
                                                         <td style={{ padding: "1rem 1.25rem", fontSize: "0.8rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{c.date}</td>
                                                     </tr>
@@ -1384,6 +1390,10 @@ export default function ChiefDashboard() {
                                                                                 </div>
                                                                             </div>
                                                                         )}
+
+                                                                        {c.status === "Resolved" && (
+                                                                            <CitizenReviewBox description={c.description} />
+                                                                        )}
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -1437,6 +1447,7 @@ export default function ChiefDashboard() {
                                                     <span style={{ width: 6, height: 6, borderRadius: "50%", background: statusDotColor }} />
                                                     {statusLabel(c.status)}
                                                 </span>
+                                                <CitizenReviewPill description={c.description} status={c.status} />
                                             </div>
 
                                             <div className="chief-mobile-card-meta">

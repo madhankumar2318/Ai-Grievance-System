@@ -43,6 +43,13 @@ export interface EmbeddedClaim {
   claimedAt: string;
 }
 
+export interface CitizenFeedbackData {
+  satisfied: boolean;
+  comment?: string;
+  submittedAt: string;
+  submittedBy?: string;
+}
+
 /**
  * Formats an ISO timestamp or date into a human-friendly relative time string.
  * Examples: "Just now", "5m ago", "2h ago", "1d ago"
@@ -110,6 +117,7 @@ export function stripEmbeddedTags(description: string): string {
     .replace(/\[ACTION_TAKEN_REPORT:[\s\S]*?\]/g, "")
     .replace(/\[COLLECTOR_DIRECTIVE:[\s\S]*?\]/g, "")
     .replace(/\[CLAIMED_BY:[\s\S]*?\]/g, "")
+    .replace(/\[CITIZEN_FEEDBACK:[\s\S]*?\]/g, "")
     .trim();
 }
 

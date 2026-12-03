@@ -6,6 +6,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getUserComplaintsServerAction } from "@/app/actions/complaintActions";
+import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
 
 function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: string }) {
     return (
@@ -21,7 +22,7 @@ export default function MyGrievancesPage() {
     const { user } = useAuth();
     const { lang, t } = useLang();
 
-    const [complaints, setComplaints] = useState<{ id: string; subject: string; status: string; date: string }[]>([]);
+    const [complaints, setComplaints] = useState<{ id: string; subject: string; status: string; date: string; description?: string }[]>([]);
     const [loadingComplaints, setLoadingComplaints] = useState(false);
     const [statusFilter, setStatusFilter] = useState<string>("All");
 
@@ -48,6 +49,7 @@ export default function MyGrievancesPage() {
                     id: c.id,
                     subject: c.subject,
                     status: c.status || "Pending",
+                    description: c.description || "",
                     date: c.created_at
                         ? new Date(c.created_at).toLocaleDateString("en-IN", {
                               day: "numeric",
@@ -307,6 +309,19 @@ export default function MyGrievancesPage() {
                                                     <span>{t("profile_track_btn")}</span>
                                                 </Link>
                                             </div>
+
+                                            {c.status === "Resolved" && (
+                                                <CitizenFeedbackCard
+                                                    complaintId={c.id}
+                                                    status={c.status}
+                                                    description={c.description || ""}
+                                                    onSubmitted={(updatedDesc) => {
+                                                        setComplaints(prev => prev.map(item =>
+                                                            item.id === c.id ? { ...item, description: updatedDesc } : item
+                                                        ));
+                                                    }}
+                                                />
+                                            )}
                                         </div>
                                     );
                                 })}

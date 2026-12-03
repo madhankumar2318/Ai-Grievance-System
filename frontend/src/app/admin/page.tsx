@@ -15,6 +15,7 @@ import {
     ChiefDirective,
 } from "@/app/actions/authActions";
 import ActionTakenReportModal from "@/components/ActionTakenReportModal";
+import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { parseEmbeddedTag, computeDirectiveSlaStatus, findOfficerActiveClaim, mapRoleToDepartment, stripEmbeddedTags, EmbeddedDirective, EmbeddedClaim } from "@/lib/grievanceUtils";
 
 const DIRECTIVE_TIME_CHIPS = [
@@ -1657,6 +1658,11 @@ export default function AdminDashboard() {
                                                         <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: sCfg.dot, flexShrink: 0 }} />
                                                         <span style={{ fontSize: "0.875rem", fontWeight: "600" }}>{c.status}</span>
                                                     </div>
+                                                    {c.status === "Resolved" && (
+                                                        <div style={{ marginTop: "0.28rem" }}>
+                                                            <CitizenReviewPill description={c.description} status={c.status} />
+                                                        </div>
+                                                    )}
                                                     {c.status === "In Progress" && (() => {
                                                         const claim = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");
                                                         if (!claim) return null;
@@ -1950,6 +1956,9 @@ export default function AdminDashboard() {
                                                                         <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "0.82rem", lineHeight: "1.6", color: "var(--text-main)", wordBreak: "break-word" }}>
                                                                             {c.aiNote}
                                                                         </div>
+                                                                        {c.status === "Resolved" && (
+                                                                            <CitizenReviewBox description={c.description} />
+                                                                        )}
                                                                         {/* Detail actions (Field Officers only) */}
                                                                         {c.status !== "Resolved" && c.status !== "Rejected" && !isDistrictHead && (() => {
                                                                             const claimData = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");
