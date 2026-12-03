@@ -1006,7 +1006,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     {card.collectorName}
                                                 </div>
                                                 <div style={{ color: "#a5b4fc", fontSize: "0.78rem", fontWeight: "700", marginTop: "0.2rem" }}>
-                                                    {card.batch} · <span style={{ fontFamily: "monospace", color: "var(--text-muted)" }}>{card.serviceId}</span>
+                                                    {card.batch === card.serviceId ? "District Collector" : card.batch} · <span style={{ fontFamily: "monospace", color: "var(--text-muted)" }}>{card.serviceId}</span>
                                                 </div>
                                                 <div style={{ display: "flex", alignItems: "flex-start", gap: "0.35rem", color: "var(--text-muted)", fontSize: "0.76rem", marginTop: "0.3rem", lineHeight: 1.35 }}>
                                                     <svg
