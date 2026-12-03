@@ -342,7 +342,7 @@ export default function AdminDashboard() {
     const toggleRow = (id: string) => setExpandedId(prev => prev === id ? null : id);
 
     const fetchComplaints = async () => {
-        setLoading(true);
+        if (complaints.length === 0) setLoading(true);
         try {
             const res = await getComplaintsServerAction();
             if (res.success && res.complaints) {
@@ -362,7 +362,9 @@ export default function AdminDashboard() {
                 }));
                 setComplaints(mapped);
                 try {
-                    sessionStorage.setItem("cached_admin_complaints", JSON.stringify(mapped));
+                    const serialized = JSON.stringify(mapped);
+                    sessionStorage.setItem("cached_admin_complaints", serialized);
+                    localStorage.setItem("cached_admin_complaints_v1", serialized);
                 } catch {}
             }
         } catch (err) {
@@ -373,9 +375,9 @@ export default function AdminDashboard() {
     };
 
     useEffect(() => {
-        // Fast-path: instantly load cached records from session storage (< 5ms)
+        // Fast-path: instantly load cached records from session/local storage (< 5ms)
         try {
-            const cached = sessionStorage.getItem("cached_admin_complaints");
+            const cached = sessionStorage.getItem("cached_admin_complaints") || localStorage.getItem("cached_admin_complaints_v1");
             if (cached) {
                 const parsed = JSON.parse(cached);
                 if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1080,21 +1082,31 @@ export default function AdminDashboard() {
                                         gap: "0.45rem",
                                         padding: "0.35rem 0.8rem",
                                         borderRadius: "99px",
-                                        background: districtClearancePct >= 70 ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
-                                        border: districtClearancePct >= 70 ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(245, 158, 11, 0.3)",
+                                        background: (loading && complaints.length === 0)
+                                            ? "rgba(99, 102, 241, 0.14)"
+                                            : districtClearancePct >= 70 ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.12)",
+                                        border: (loading && complaints.length === 0)
+                                            ? "1px solid rgba(99, 102, 241, 0.35)"
+                                            : districtClearancePct >= 70 ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(245, 158, 11, 0.3)",
                                         fontSize: "0.78rem",
                                         fontWeight: "800",
-                                        color: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
+                                        color: (loading && complaints.length === 0)
+                                            ? "#a5b4fc"
+                                            : districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
                                     }}>
                                         <span style={{
                                             width: "7px",
                                             height: "7px",
                                             borderRadius: "50%",
-                                            background: districtClearancePct >= 70 ? "#34d399" : "#fbbf24",
+                                            background: "currentColor",
                                             boxShadow: "0 0 6px currentColor",
                                             display: "inline-block"
                                         }} />
-                                        <span>{t("accountability_clearance")} <strong>{districtClearancePct}%</strong></span>
+                                        <span>
+                                            {(loading && complaints.length === 0)
+                                                ? "Syncing District Data..."
+                                                : <>{t("accountability_clearance")} <strong>{districtClearancePct}%</strong></>}
+                                        </span>
                                     </div>
 
                                     {/* Reset Filter Button */}
@@ -1127,9 +1139,12 @@ export default function AdminDashboard() {
                         {/* 5 Department Vertical Rows */}
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
                             {departmentScorecards.map(sc => {
+                                const isInitialLoading = loading && complaints.length === 0;
                                 const isSelected = departmentFilter === sc.id;
-                                const barColor = sc.resolutionPct >= 75 ? "#10b981" : sc.resolutionPct >= 35 ? "#f59e0b" : "#ef4444";
-                                const gradBg = sc.resolutionPct >= 75
+                                const barColor = isInitialLoading ? "#818cf8" : sc.resolutionPct >= 75 ? "#10b981" : sc.resolutionPct >= 35 ? "#f59e0b" : "#ef4444";
+                                const gradBg = isInitialLoading
+                                    ? "linear-gradient(90deg, rgba(99, 102, 241, 0.35), rgba(165, 180, 252, 0.55))"
+                                    : sc.resolutionPct >= 75
                                     ? "linear-gradient(90deg, #059669, #10b981, #34d399)"
                                     : sc.resolutionPct >= 35
                                     ? "linear-gradient(90deg, #d97706, #f59e0b, #fbbf24)"
@@ -1220,11 +1235,11 @@ export default function AdminDashboard() {
                                             }}>
                                                 <div style={{
                                                     height: "100%",
-                                                    width: `${sc.resolutionPct}%`,
+                                                    width: isInitialLoading ? "40%" : `${sc.resolutionPct}%`,
                                                     background: gradBg,
                                                     borderRadius: "99px",
                                                     boxShadow: `0 0 10px ${barColor}88`,
-                                                    transition: "width 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
+                                                    transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                                                     position: "relative",
                                                     overflow: "hidden",
                                                 }}>
@@ -1243,30 +1258,36 @@ export default function AdminDashboard() {
 
                                             {/* Percentage Display */}
                                             <div className="dept-scorecard-pct" style={{ color: barColor }}>
-                                                {sc.resolutionPct}%
+                                                {isInitialLoading ? "···" : `${sc.resolutionPct}%`}
                                             </div>
                                         </div>
 
                                         {/* 3. Workload & Status Badges */}
                                         <div className="dept-scorecard-col-status" style={{ display: "flex", alignItems: "center", gap: "1rem", marginLeft: "auto", flexShrink: 1 }}>
                                             <div className="dept-scorecard-workload">
-                                                <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399", fontVariantNumeric: "tabular-nums" }}>
-                                                    {sc.pending} {t("accountability_pending")}
-                                                </span>
-                                                <span style={{ color: "var(--text-muted)", margin: "0 0.4rem" }}>·</span>
-                                                <span style={{ color: "#34d399", fontWeight: "700", fontVariantNumeric: "tabular-nums" }}>
-                                                    {sc.resolved} {t("accountability_resolved")}
-                                                </span>
+                                                {isInitialLoading ? (
+                                                    <span style={{ color: "var(--text-faint)", fontWeight: "700" }}>Syncing...</span>
+                                                ) : (
+                                                    <>
+                                                        <span style={{ fontWeight: "800", color: sc.pending > 0 ? "#f59e0b" : "#34d399", fontVariantNumeric: "tabular-nums" }}>
+                                                            {sc.pending} {t("accountability_pending")}
+                                                        </span>
+                                                        <span style={{ color: "var(--text-muted)", margin: "0 0.4rem" }}>·</span>
+                                                        <span style={{ color: "#34d399", fontWeight: "700", fontVariantNumeric: "tabular-nums" }}>
+                                                            {sc.resolved} {t("accountability_resolved")}
+                                                        </span>
+                                                    </>
+                                                )}
                                             </div>
 
                                             <div className="dept-scorecard-badge" style={{
-                                                color: sc.healthColor,
-                                                background: `${sc.healthColor}16`,
-                                                border: `1px solid ${sc.healthColor}35`,
+                                                color: isInitialLoading ? "#a5b4fc" : sc.healthColor,
+                                                background: isInitialLoading ? "rgba(99, 102, 241, 0.14)" : `${sc.healthColor}16`,
+                                                border: isInitialLoading ? "1px solid rgba(99, 102, 241, 0.35)" : `1px solid ${sc.healthColor}35`,
                                                 minWidth: "160px",
                                                 width: "160px",
                                             }}>
-                                                <span>{translateHealthStatus(sc.healthStatus, lang)}</span>
+                                                <span>{isInitialLoading ? "⏳ Loading..." : translateHealthStatus(sc.healthStatus, lang)}</span>
                                             </div>
                                         </div>
                                     </div>
