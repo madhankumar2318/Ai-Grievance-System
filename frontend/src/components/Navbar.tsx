@@ -23,7 +23,7 @@ function NavbarContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const currentTab = searchParams?.get("tab");
-    const { user, isLoggedIn, logout } = useAuth();
+    const { user, isLoggedIn, isLoading, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
     const { lang, setLang, t } = useLang();
     const [showLangMenu, setShowLangMenu] = useState(false);
@@ -855,6 +855,22 @@ function NavbarContent() {
                                     <div onClick={() => setShowUserMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 1001 }} />
                                 </>
                             )}
+                        </div>
+                    ) : isLoading ? (
+                        <div style={{
+                            padding: "0.42rem 0.95rem",
+                            borderRadius: "99px",
+                            background: "rgba(255, 255, 255, 0.06)",
+                            border: "1px solid rgba(255, 255, 255, 0.12)",
+                            color: "var(--text-muted)",
+                            fontSize: "0.78rem",
+                            fontWeight: "700",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.45rem",
+                        }}>
+                            <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#6366f1", display: "inline-block" }} />
+                            <span>Syncing...</span>
                         </div>
                     ) : (
                         (() => {
