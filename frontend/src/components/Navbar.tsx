@@ -25,7 +25,7 @@ function NavbarContent() {
     const currentTab = searchParams?.get("tab");
     const { user, isLoggedIn, isLoading, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
-    const { lang, setLang, t } = useLang();
+    const { lang, setLang, t, isExecutiveRoute } = useLang();
     const [showLangMenu, setShowLangMenu] = useState(false);
     const [showUserMenu, setShowUserMenu] = useState(false);
     const [showNotifMenu, setShowNotifMenu] = useState(false);
@@ -509,7 +509,8 @@ function NavbarContent() {
                         </div>
                     )}
 
-                    {/* Language Selector — visible on both desktop & mobile for easy access */}
+                    {/* Language Selector — shown on Citizen/public pages; executive portals use Official English */}
+                    {!isExecutiveRoute && (
                     <div style={{ position: "relative" }}>
                         <button
                             onClick={() => {
@@ -566,6 +567,7 @@ function NavbarContent() {
                             <div onClick={() => setShowLangMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 1001 }} />
                         )}
                     </div>
+                    )}
 
                     {/* Theme Toggle — visible on both desktop & mobile */}
                     <div style={{ display: "flex", alignItems: "center" }}>

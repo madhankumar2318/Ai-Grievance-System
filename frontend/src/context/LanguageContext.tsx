@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 export type Language = "en" | "ta";
 
@@ -636,11 +637,14 @@ interface LanguageContextType {
     lang: Language;
     setLang: (lang: Language) => void;
     t: (key: TranslationKey) => string;
+    isExecutiveRoute: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
+    const pathname = usePathname();
+    const isExecutiveRoute = Boolean(pathname?.startsWith("/chief") || pathname?.startsWith("/admin"));
     const [lang, setLangState] = useState<Language>("en");
 
     useEffect(() => {
@@ -659,9 +663,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         } catch {}
     };
 
-    const t = (key: TranslationKey) => translations[lang][key] ?? key;
+    // Executive/Admin portals (/chief*, /admin*) always use Official English to avoid mixed-script UI;
+    // the user's saved citizen language preference is preserved when returning to citizen routes.
+    const effectiveLang: Language = isExecutiveRoute ? "en" : lang;
+    const t = (key: TranslationKey) => translations[effectiveLang][key] ?? key;
     return (
-        <LanguageContext.Provider value={{ lang, setLang, t }}>
+        <LanguageContext.Provider value={{ lang: effectiveLang, setLang, t, isExecutiveRoute }}>
             {children}
         </LanguageContext.Provider>
     );
