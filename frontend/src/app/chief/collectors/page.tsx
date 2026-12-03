@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-import { useLang } from "@/context/LanguageContext";
+import { useLang, translateDistrict } from "@/context/LanguageContext";
 import { getComplaintsServerAction, DbComplaintRecord } from "@/app/actions/complaintActions";
 import {
     getAllCollectorsServerAction,
@@ -123,7 +123,7 @@ const AVATAR_GRADIENTS = [
 
 export default function ChiefCollectorsRosterPage() {
     const { user } = useAuth();
-    const { t } = useLang();
+    const { lang, t } = useLang();
 
     const chiefAuth = (user?.authorityRole || "").toLowerCase();
     const isIasChiefSecretary =
@@ -576,7 +576,7 @@ export default function ChiefCollectorsRosterPage() {
                             }}
                         >
                             <span style={{ fontSize: "1rem" }}>←</span>
-                            <span>Return to State Command Center</span>
+                            <span>{lang === "ta" ? "மாநிலக் கட்டளை மையத்திற்குத் திரும்பு" : "Return to State Command Center"}</span>
                         </Link>
 
                         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -598,7 +598,7 @@ export default function ChiefCollectorsRosterPage() {
                                 }}
                             >
                                 <span>📜</span>
-                                <span>Sent Directives ({sentDirectives.length})</span>
+                                <span>{lang === "ta" ? `அனுப்பிய உத்தரவுகள் (${sentDirectives.length})` : `Sent Directives (${sentDirectives.length})`}</span>
                             </button>
 
                             <button
@@ -638,7 +638,11 @@ export default function ChiefCollectorsRosterPage() {
                                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                                     <path d="M16 21h5v-5" />
                                 </svg>
-                                <span>{loading ? "Refreshing Roster..." : "Sync Roster"}</span>
+                                <span>
+                                    {loading
+                                        ? (lang === "ta" ? "புதுப்பிக்கிறது..." : "Refreshing Roster...")
+                                        : (lang === "ta" ? "பட்டியலைப் புதுப்பிக்கவும்" : "Sync Roster")}
+                                </span>
                             </button>
                         </div>
                     </div>
@@ -675,30 +679,40 @@ export default function ChiefCollectorsRosterPage() {
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.85rem", borderRadius: "99px", background: "rgba(236, 72, 153, 0.12)", border: "1px solid rgba(236, 72, 153, 0.3)", color: "#f472b6", fontSize: "0.75rem", fontWeight: "800", width: "fit-content" }}>
-                                    <span>🏛️ Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)</span>
+                                    <span>
+                                        {lang === "ta"
+                                            ? "🏛️ தமிழ்நாடு அரசு · பணியாளர் மற்றும் நிர்வாகச் சீர்திருத்தத் துறை"
+                                            : "🏛️ Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)"}
+                                    </span>
                                     <span style={{ color: "rgba(236, 72, 153, 0.4)" }}>|</span>
-                                    <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
+                                    <span style={{ color: "#fca5a5" }}>
+                                        {lang === "ta" ? "புனித ஜார்ஜ் கோட்டை, சென்னை" : "Fort St. George, Chennai"}
+                                    </span>
                                 </div>
                                 <h1 style={{ fontSize: "2.1rem", fontWeight: "900", margin: 0, color: "#ffffff", lineHeight: 1.2 }}>
-                                    Tamil Nadu 38 District Collectors Directory
+                                    {lang === "ta" ? "தமிழ்நாடு 38 மாவட்ட ஆட்சியர்கள் பட்டியல்" : "Tamil Nadu 38 District Collectors Directory"}
                                 </h1>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.86rem", marginTop: "0.15rem" }}>
                                     <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
-                                        🎖️ {user?.username || "Chief Secretary to Government"}
+                                        🎖️ {user?.username || (lang === "ta" ? "அரசு தலைமைச் செயலாளர்" : "Chief Secretary to Government")}
                                     </span>
                                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
                                     <span style={{ color: "#ec4899", fontWeight: "700", fontSize: "0.8rem", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.25)", padding: "0.15rem 0.6rem", borderRadius: "6px" }}>
-                                        Apex IAS Controlling Authority
+                                        {lang === "ta" ? "உயர் IAS கட்டுப்பாட்டு அதிகாரம்" : "Apex IAS Controlling Authority"}
                                     </span>
                                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
                                     <span style={{ color: "var(--text-muted)" }}>
-                                        Direct Executive Governance across all 38 District Collectorates
+                                        {lang === "ta"
+                                            ? "அனைத்து 38 மாவட்ட ஆட்சியரகங்களின் நேரடி நிர்வாக மேற்பார்வை"
+                                            : "Direct Executive Governance across all 38 District Collectorates"}
                                     </span>
                                 </div>
                                 {lastSync && (
                                     <div style={{ color: "var(--text-faint)", fontSize: "0.75rem", display: "flex", alignItems: "center", gap: "0.45rem", marginTop: "0.2rem" }}>
                                         <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", display: "inline-block", boxShadow: "0 0 8px rgba(16,185,129,0.7)" }} />
-                                        <span>Official Collectors Roster Synchronized · {lastSync.toLocaleTimeString("en-IN")}</span>
+                                        <span>
+                                            {lang === "ta" ? "அதிகாரப்பூர்வ ஆட்சியர்கள் பட்டியல் ஒத்திசைக்கப்பட்டது" : "Official Collectors Roster Synchronized"} · {lastSync.toLocaleTimeString("en-IN")}
+                                        </span>
                                     </div>
                                 )}
                             </div>
@@ -742,14 +756,16 @@ export default function ChiefCollectorsRosterPage() {
                             boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
                         }}>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
-                                Monitored Collectorates
+                                {lang === "ta" ? "கண்காணிக்கப்படும் ஆட்சியரகங்கள்" : "Monitored Collectorates"}
                             </div>
                             <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#818cf8", display: "flex", alignItems: "baseline", gap: "0.4rem" }}>
                                 <span>{telemetry.totalDistricts}</span>
-                                <span style={{ fontSize: "0.9rem", color: "var(--text-muted)", fontWeight: "600" }}>/ 38 Districts</span>
+                                <span style={{ fontSize: "0.9rem", color: "var(--text-muted)", fontWeight: "600" }}>
+                                    {lang === "ta" ? "/ 38 மாவட்டங்கள்" : "/ 38 Districts"}
+                                </span>
                             </div>
                             <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                                100% Administrative Coverage · Tamil Nadu
+                                {lang === "ta" ? "100% நிர்வாக உள்ளடக்கம் · தமிழ்நாடு" : "100% Administrative Coverage · Tamil Nadu"}
                             </div>
                         </div>
 
@@ -762,13 +778,13 @@ export default function ChiefCollectorsRosterPage() {
                             boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
                         }}>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
-                                Statewide Live Caseload
+                                {lang === "ta" ? "மாநில நேரலைப் புகார்கள்" : "Statewide Live Caseload"}
                             </div>
                             <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#fbbf24" }}>
                                 {telemetry.totalComplaints}
                             </div>
                             <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                                Active Citizen Grievances Tracked
+                                {lang === "ta" ? "செயலில் உள்ள குடிமக்கள் புகார்கள்" : "Active Citizen Grievances Tracked"}
                             </div>
                         </div>
 
@@ -781,14 +797,16 @@ export default function ChiefCollectorsRosterPage() {
                             boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
                         }}>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
-                                Statewide Resolution Velocity
+                                {lang === "ta" ? "மாநில தீர்வு வேகம்" : "Statewide Resolution Velocity"}
                             </div>
                             <div style={{ fontSize: "2.1rem", fontWeight: "900", color: "#34d399", display: "flex", alignItems: "baseline", gap: "0.35rem" }}>
                                 <span>{telemetry.resolutionRate}%</span>
-                                <span style={{ fontSize: "0.82rem", color: "#10b981", fontWeight: "700" }}>Verified</span>
+                                <span style={{ fontSize: "0.82rem", color: "#10b981", fontWeight: "700" }}>
+                                    {lang === "ta" ? "சரிபார்க்கப்பட்டது" : "Verified"}
+                                </span>
                             </div>
                             <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                                Cumulative Citizen Grievance Clearance
+                                {lang === "ta" ? "ஒட்டுமொத்த குடிமக்கள் புகார் தீர்வு" : "Cumulative Citizen Grievance Clearance"}
                             </div>
                         </div>
 
@@ -804,18 +822,20 @@ export default function ChiefCollectorsRosterPage() {
                             boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)",
                         }}>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.35rem" }}>
-                                Retirement Requests
+                                {lang === "ta" ? "ஓய்வு விண்ணப்பங்கள்" : "Retirement Requests"}
                             </div>
                             <div style={{ fontSize: "2.1rem", fontWeight: "900", color: telemetry.pendingRetirements > 0 ? "#f472b6" : "#cbd5e1", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <span>{telemetry.pendingRetirements}</span>
                                 {telemetry.pendingRetirements > 0 && (
                                     <span style={{ fontSize: "0.74rem", background: "rgba(236, 72, 153, 0.25)", color: "#f472b6", border: "1px solid rgba(236, 72, 153, 0.4)", padding: "0.2rem 0.55rem", borderRadius: "99px", fontWeight: "800" }}>
-                                        ACTION REQUIRED
+                                        {lang === "ta" ? "நடவடிக்கை தேவை" : "ACTION REQUIRED"}
                                     </span>
                                 )}
                             </div>
                             <div style={{ color: "var(--text-faint)", fontSize: "0.78rem", marginTop: "0.25rem" }}>
-                                {telemetry.pendingRetirements > 0 ? "Awaiting Chief Secretary Clearance" : "All District Collectors Currently Active"}
+                                {telemetry.pendingRetirements > 0
+                                    ? (lang === "ta" ? "தலைமைச் செயலாளர் ஒப்புதலுக்காகக் காத்திருக்கிறது" : "Awaiting Chief Secretary Clearance")
+                                    : (lang === "ta" ? "அனைத்து மாவட்ட ஆட்சியர்களும் பணியில் உள்ளனர்" : "All District Collectors Currently Active")}
                             </div>
                         </div>
                         )}
@@ -838,7 +858,7 @@ export default function ChiefCollectorsRosterPage() {
                             <div style={{ flex: "1 1 320px", position: "relative" }}>
                                 <input
                                     type="text"
-                                    placeholder="Search district, Collector name, or service ID..."
+                                    placeholder={lang === "ta" ? "மாவட்டம், ஆட்சியர் பெயர் அல்லது சேவை எண் தேடுக..." : "Search district, Collector name, or service ID..."}
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     style={{
@@ -876,11 +896,11 @@ export default function ChiefCollectorsRosterPage() {
                                             transition: "all 0.15s ease",
                                         }}
                                     >
-                                        {tab === "All" && `All Districts (${collectorCards.length})`}
-                                        {tab === "Optimal" && "Optimal (≥80%)"}
-                                        {tab === "Moderate" && "Moderate (50-79%)"}
-                                        {tab === "Action" && "Action Required (<50%)"}
-                                        {tab === "Retirement" && `Retirement Requests (${telemetry.pendingRetirements})`}
+                                        {tab === "All" && (lang === "ta" ? `அனைத்து மாவட்டங்கள் (${collectorCards.length})` : `All Districts (${collectorCards.length})`)}
+                                        {tab === "Optimal" && (lang === "ta" ? "சிறப்பு (≥80%)" : "Optimal (≥80%)")}
+                                        {tab === "Moderate" && (lang === "ta" ? "மிதமான (50-79%)" : "Moderate (50-79%)")}
+                                        {tab === "Action" && (lang === "ta" ? "நடவடிக்கை தேவை (<50%)" : "Action Required (<50%)")}
+                                        {tab === "Retirement" && (lang === "ta" ? `ஓய்வு விண்ணப்பங்கள் (${telemetry.pendingRetirements})` : `Retirement Requests (${telemetry.pendingRetirements})`)}
                                     </button>
                                 ))}
                             </div>
@@ -889,7 +909,7 @@ export default function ChiefCollectorsRosterPage() {
                         {/* Regional Zone Pills */}
                         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", paddingTop: "0.4rem", borderTop: "1px solid rgba(255, 255, 255, 0.06)" }}>
                             <span style={{ color: "var(--text-faint)", fontSize: "0.76rem", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: "0.4rem" }}>
-                                Administrative Region:
+                                {lang === "ta" ? "நிர்வாக மண்டலம்:" : "Administrative Region:"}
                             </span>
                             {(["All", "Northern", "Western", "Central", "Southern"] as const).map(reg => (
                                 <button
@@ -906,7 +926,13 @@ export default function ChiefCollectorsRosterPage() {
                                         cursor: "pointer",
                                     }}
                                 >
-                                    {reg} {reg !== "All" && "Region"}
+                                    {lang === "ta"
+                                        ? reg === "All" ? "அனைத்தும்"
+                                        : reg === "Northern" ? "வடக்கு மண்டலம்"
+                                        : reg === "Western" ? "மேற்கு மண்டலம்"
+                                        : reg === "Central" ? "மத்திய மண்டலம்"
+                                        : "தெற்கு மண்டலம்"
+                                        : `${reg}${reg !== "All" ? " Region" : ""}`}
                                 </button>
                             ))}
                         </div>
@@ -952,7 +978,7 @@ export default function ChiefCollectorsRosterPage() {
                                             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                 <span style={{ fontSize: "1.2rem" }}>🏛️</span>
                                                 <h3 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "900", color: "#ffffff" }}>
-                                                    {card.district}
+                                                    {translateDistrict(card.district, lang)}
                                                 </h3>
                                             </div>
                                             <div style={{ display: "flex", gap: "0.35rem" }}>
@@ -965,7 +991,12 @@ export default function ChiefCollectorsRosterPage() {
                                                     border: "1px solid rgba(255, 255, 255, 0.12)",
                                                     color: "#94a3b8",
                                                 }}>
-                                                    {card.region}
+                                                    {lang === "ta"
+                                                        ? card.region === "Northern" ? "வடக்கு"
+                                                        : card.region === "Western" ? "மேற்கு"
+                                                        : card.region === "Central" ? "மத்திய"
+                                                        : "தெற்கு"
+                                                        : card.region}
                                                 </span>
                                                 {card.isRealCollector && (
                                                     <span style={{
@@ -977,7 +1008,7 @@ export default function ChiefCollectorsRosterPage() {
                                                         border: "1px solid rgba(99, 102, 241, 0.4)",
                                                         color: "#a5b4fc",
                                                     }}>
-                                                        OFFICIAL
+                                                        {lang === "ta" ? "அதிகாரப்பூர்வ" : "OFFICIAL"}
                                                     </span>
                                                 )}
                                             </div>
@@ -1044,7 +1075,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     gap: "0.45rem",
                                                 }}>
                                                     <span>⏳</span>
-                                                    <span>RETIREMENT REQUEST UNDER REVIEW</span>
+                                                    <span>{lang === "ta" ? "ஓய்வு விண்ணப்பம் பரிசீலனையில்" : "RETIREMENT REQUEST UNDER REVIEW"}</span>
                                                 </div>
                                             ) : isRetired ? (
                                                 <div style={{
@@ -1060,7 +1091,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     gap: "0.45rem",
                                                 }}>
                                                     <span>🎖️</span>
-                                                    <span>RETIRED · AWAITING NEW COLLECTOR</span>
+                                                    <span>{lang === "ta" ? "ஓய்வு · புதிய ஆட்சியர் நியமனம் நிலுவை" : "RETIRED · AWAITING NEW COLLECTOR"}</span>
                                                 </div>
                                             ) : (
                                                 <div style={{
@@ -1078,7 +1109,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 }}>
                                                     <span style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                                                         <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
-                                                        <span>ACTIVE DUTY · IN SERVICE</span>
+                                                        <span>{lang === "ta" ? "பணியில் · சேவையில்" : "ACTIVE DUTY · IN SERVICE"}</span>
                                                     </span>
                                                     {card.retiredPredecessor && (
                                                         <span style={{ fontSize: "0.68rem", color: "#a5b4fc", fontWeight: "700" }}>
@@ -1102,7 +1133,7 @@ export default function ChiefCollectorsRosterPage() {
                                             marginBottom: "1.25rem",
                                         }}>
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                                                <span style={{ color: "var(--text-faint)" }}>Official Desk:</span>
+                                                <span style={{ color: "var(--text-faint)" }}>{lang === "ta" ? "அலுவலகத் தொலைபேசி:" : "Official Desk:"}</span>
                                                 <a
                                                     href={`tel:${(card.phone || "").replace(/[^+\d]/g, "")}`}
                                                     style={{ color: "#93c5fd", fontWeight: "700", textDecoration: "none" }}
@@ -1112,7 +1143,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 </a>
                                             </div>
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                                                <span style={{ color: "var(--text-faint)" }}>Secretariat Email:</span>
+                                                <span style={{ color: "var(--text-faint)" }}>{lang === "ta" ? "செயலக மின்னஞ்சல்:" : "Secretariat Email:"}</span>
                                                 <span style={{ color: "#a5b4fc", fontWeight: "600", fontFamily: "monospace" }}>{card.email}</span>
                                             </div>
                                         </div>
@@ -1121,7 +1152,7 @@ export default function ChiefCollectorsRosterPage() {
                                         <div>
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem" }}>
                                                 <span style={{ color: "var(--text-faint)", fontSize: "0.75rem", fontWeight: "700", textTransform: "uppercase" }}>
-                                                    Caseload Clearance Rate
+                                                    {lang === "ta" ? "புகார் தீர்வு விகிதம்" : "Caseload Clearance Rate"}
                                                 </span>
                                                 <span style={{
                                                     fontSize: "0.82rem",
@@ -1149,15 +1180,15 @@ export default function ChiefCollectorsRosterPage() {
                                             {/* 3 mini stats */}
                                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem", textAlign: "center" }}>
                                                 <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.05)" }}>
-                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Total</div>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>{lang === "ta" ? "மொத்தம்" : "Total"}</div>
                                                     <div style={{ color: "#ffffff", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.total}</div>
                                                 </div>
                                                 <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(245, 158, 11, 0.06)", border: "1px solid rgba(245, 158, 11, 0.15)" }}>
-                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Pending</div>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>{lang === "ta" ? "நிலுவை" : "Pending"}</div>
                                                     <div style={{ color: "#fbbf24", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.pending}</div>
                                                 </div>
                                                 <div style={{ padding: "0.45rem", borderRadius: "0.5rem", background: "rgba(239, 68, 68, 0.06)", border: "1px solid rgba(239, 68, 68, 0.15)" }}>
-                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>Critical</div>
+                                                    <div style={{ color: "var(--text-faint)", fontSize: "0.7rem" }}>{lang === "ta" ? "அவசரம்" : "Critical"}</div>
                                                     <div style={{ color: "#f87171", fontWeight: "800", fontSize: "0.92rem" }}>{card.stats.critical}</div>
                                                 </div>
                                             </div>
@@ -1253,7 +1284,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
                                             >
                                                 <span>📊</span>
-                                                <span>Grievances ({card.stats.total})</span>
+                                                <span>{lang === "ta" ? `புகார்கள் (${card.stats.total})` : `Grievances (${card.stats.total})`}</span>
                                             </button>
 
                                             <button
@@ -1278,7 +1309,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.15)"; }}
                                             >
                                                 <span>📜</span>
-                                                <span>Directive</span>
+                                                <span>{lang === "ta" ? "உத்தரவு" : "Directive"}</span>
                                             </button>
 
                                             <a
@@ -1304,7 +1335,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.14)"; }}
                                             >
                                                 <span>📞</span>
-                                                <span>Call</span>
+                                                <span>{lang === "ta" ? "அழை" : "Call"}</span>
                                             </a>
                                         </div>
                                     </div>
