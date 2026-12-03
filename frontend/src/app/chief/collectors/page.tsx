@@ -1103,7 +1103,13 @@ export default function ChiefCollectorsRosterPage() {
                                         }}>
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                                                 <span style={{ color: "var(--text-faint)" }}>Official Desk:</span>
-                                                <span style={{ color: "#cbd5e1", fontWeight: "600" }}>{card.phone}</span>
+                                                <a
+                                                    href={`tel:${(card.phone || "").replace(/[^+\d]/g, "")}`}
+                                                    style={{ color: "#93c5fd", fontWeight: "700", textDecoration: "none" }}
+                                                    title={`Call ${card.district} Collectorate`}
+                                                >
+                                                    {card.phone}
+                                                </a>
                                             </div>
                                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                                                 <span style={{ color: "var(--text-faint)" }}>Secretariat Email:</span>
@@ -1223,7 +1229,7 @@ export default function ChiefCollectorsRosterPage() {
                                         )}
 
                                         {/* Standard Actions */}
-                                        <div style={{ display: "flex", gap: "0.5rem" }}>
+                                        <div style={{ display: "flex", gap: "0.45rem", alignItems: "center" }}>
                                             <button
                                                 onClick={() => setSelectedDistrictModal(card.district)}
                                                 style={{
@@ -1231,22 +1237,23 @@ export default function ChiefCollectorsRosterPage() {
                                                     display: "inline-flex",
                                                     alignItems: "center",
                                                     justifyContent: "center",
-                                                    gap: "0.45rem",
-                                                    padding: "0.6rem",
+                                                    gap: "0.35rem",
+                                                    padding: "0.6rem 0.65rem",
                                                     borderRadius: "0.65rem",
                                                     background: "rgba(255, 255, 255, 0.05)",
                                                     border: "1px solid rgba(255, 255, 255, 0.12)",
                                                     color: "#ffffff",
-                                                    fontSize: "0.78rem",
+                                                    fontSize: "0.76rem",
                                                     fontWeight: "700",
                                                     cursor: "pointer",
                                                     transition: "all 0.15s ease",
+                                                    whiteSpace: "nowrap",
                                                 }}
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
                                             >
                                                 <span>📊</span>
-                                                <span>View Grievances ({card.stats.total})</span>
+                                                <span>Grievances ({card.stats.total})</span>
                                             </button>
 
                                             <button
@@ -1255,23 +1262,50 @@ export default function ChiefCollectorsRosterPage() {
                                                     display: "inline-flex",
                                                     alignItems: "center",
                                                     justifyContent: "center",
-                                                    gap: "0.45rem",
-                                                    padding: "0.6rem 0.95rem",
+                                                    gap: "0.35rem",
+                                                    padding: "0.6rem 0.75rem",
                                                     borderRadius: "0.65rem",
                                                     background: "rgba(236, 72, 153, 0.15)",
                                                     border: "1px solid rgba(236, 72, 153, 0.35)",
                                                     color: "#f472b6",
-                                                    fontSize: "0.78rem",
+                                                    fontSize: "0.76rem",
                                                     fontWeight: "700",
                                                     cursor: "pointer",
                                                     transition: "all 0.15s ease",
+                                                    whiteSpace: "nowrap",
                                                 }}
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.25)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.15)"; }}
                                             >
                                                 <span>📜</span>
-                                                <span>Issue Directive</span>
+                                                <span>Directive</span>
                                             </button>
+
+                                            <a
+                                                href={`tel:${(card.phone || "").replace(/[^+\d]/g, "")}`}
+                                                title={`Call ${card.district} District Collector (${card.phone})`}
+                                                style={{
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    gap: "0.3rem",
+                                                    padding: "0.6rem 0.75rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(16, 185, 129, 0.14)",
+                                                    border: "1px solid rgba(16, 185, 129, 0.35)",
+                                                    color: "#34d399",
+                                                    fontSize: "0.76rem",
+                                                    fontWeight: "700",
+                                                    textDecoration: "none",
+                                                    transition: "all 0.15s ease",
+                                                    whiteSpace: "nowrap",
+                                                }}
+                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.25)"; }}
+                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.14)"; }}
+                                            >
+                                                <span>📞</span>
+                                                <span>Call</span>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
