@@ -11,8 +11,10 @@ import {
     getRetirementNoticesServerAction,
     processRetirementNoticeServerAction,
     issueChiefDirectiveServerAction,
+    getChiefDirectivesServerAction,
     RetirementNotice,
     CollectorProfile,
+    ChiefDirective,
 } from "@/app/actions/authActions";
 import { TAMIL_NADU_DISTRICTS } from "@/lib/indiaGeoData";
 
@@ -157,6 +159,8 @@ export default function ChiefCollectorsRosterPage() {
     const [directivePriority, setDirectivePriority] = useState<"Normal" | "Important" | "Critical">("Important");
     const [directiveSending, setDirectiveSending] = useState(false);
     const [directiveSentMsg, setDirectiveSentMsg] = useState<string | null>(null);
+    const [sentDirectives, setSentDirectives] = useState<ChiefDirective[]>([]);
+    const [showSentDirectivesModal, setShowSentDirectivesModal] = useState(false);
 
     // Retirement Sanction State
     const [sanctioningNoticeId, setSanctioningNoticeId] = useState<string | null>(null);
@@ -196,6 +200,22 @@ export default function ChiefCollectorsRosterPage() {
                 if (!combinedNotices.some(c => c.id === ln.id)) combinedNotices.push(ln);
             });
             setRetirementNotices(combinedNotices);
+
+            // 4. Fetch sent Fort St. George directives
+            const dirRes = await getChiefDirectivesServerAction();
+            const combinedDirs: ChiefDirective[] = [...(dirRes.directives || [])];
+            if (typeof window !== "undefined") {
+                try {
+                    const localDirs: ChiefDirective[] = JSON.parse(localStorage.getItem("gs_chief_directives") || "[]");
+                    localDirs.forEach(ld => {
+                        if (ld && ld.id && !combinedDirs.some(c => c.id === ld.id)) {
+                            combinedDirs.push(ld);
+                        }
+                    });
+                } catch {}
+            }
+            setSentDirectives(combinedDirs);
+
             setLastSync(new Date());
         } catch (err) {
             console.error("Failed to load Collector roster data:", err);
@@ -455,6 +475,7 @@ export default function ChiefCollectorsRosterPage() {
                 existing.unshift(directiveData);
                 localStorage.setItem("gs_chief_directives", JSON.stringify(existing));
             }
+            setSentDirectives(prev => [directiveData, ...prev.filter(d => d.id !== directiveData.id)]);
 
             setDirectiveSentMsg(`Executive Directive successfully dispatched to the District Collector of ${directiveDistrict}.`);
             setDirectiveSubject("");
@@ -558,7 +579,28 @@ export default function ChiefCollectorsRosterPage() {
                             <span>Return to State Command Center</span>
                         </Link>
 
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                            <button
+                                onClick={() => setShowSentDirectivesModal(true)}
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "0.5rem",
+                                    padding: "0.6rem 1.2rem",
+                                    borderRadius: "0.75rem",
+                                    background: "rgba(236, 72, 153, 0.14)",
+                                    color: "#f9a8d4",
+                                    border: "1px solid rgba(236, 72, 153, 0.35)",
+                                    cursor: "pointer",
+                                    fontWeight: "700",
+                                    fontSize: "0.84rem",
+                                    transition: "all 0.2s ease",
+                                }}
+                            >
+                                <span>📜</span>
+                                <span>Sent Directives ({sentDirectives.length})</span>
+                            </button>
+
                             <button
                                 onClick={loadData}
                                 disabled={loading}
@@ -1660,6 +1702,190 @@ export default function ChiefCollectorsRosterPage() {
                                     </button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+                )}
+
+                {/* ── Modal 3: Sent Directives Log Modal ── */}
+                {showSentDirectivesModal && (
+                    <div
+                        style={{
+                            position: "fixed",
+                            inset: 0,
+                            zIndex: 9999,
+                            background: "rgba(0, 0, 0, 0.75)",
+                            backdropFilter: "blur(8px)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "1.5rem",
+                        }}
+                        onClick={() => setShowSentDirectivesModal(false)}
+                    >
+                        <div
+                            style={{
+                                width: "100%",
+                                maxWidth: "780px",
+                                maxHeight: "86vh",
+                                background: "linear-gradient(135deg, #0f172a, #1e293b)",
+                                borderRadius: "1.25rem",
+                                border: "1px solid rgba(236, 72, 153, 0.35)",
+                                boxShadow: "0 20px 60px rgba(0, 0, 0, 0.6)",
+                                display: "flex",
+                                flexDirection: "column",
+                                overflow: "hidden",
+                            }}
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <div style={{
+                                padding: "1.4rem 1.75rem",
+                                borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                            }}>
+                                <div>
+                                    <div style={{ color: "#f472b6", fontSize: "0.74rem", fontWeight: "800", textTransform: "uppercase" }}>
+                                        Fort St. George Dispatch Log
+                                    </div>
+                                    <h2 style={{ fontSize: "1.3rem", fontWeight: "900", color: "#ffffff", margin: "0.2rem 0 0" }}>
+                                        📜 Sent Directives ({sentDirectives.length})
+                                    </h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSentDirectivesModal(false)}
+                                    style={{
+                                        background: "rgba(255, 255, 255, 0.08)",
+                                        border: "none",
+                                        color: "#cbd5e1",
+                                        padding: "0.45rem 0.75rem",
+                                        borderRadius: "0.5rem",
+                                        cursor: "pointer",
+                                        fontWeight: "800",
+                                    }}
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div style={{ padding: "1.4rem 1.75rem", overflowY: "auto", flex: 1 }}>
+                                {sentDirectives.length === 0 ? (
+                                    <div style={{ padding: "3rem 1rem", textAlign: "center", color: "var(--text-muted)" }}>
+                                        <div style={{ fontSize: "2.2rem", marginBottom: "0.6rem" }}>📜</div>
+                                        <div style={{ fontSize: "1.05rem", fontWeight: "800", color: "#ffffff", marginBottom: "0.3rem" }}>
+                                            No Directives Dispatched Yet
+                                        </div>
+                                        <div style={{ fontSize: "0.84rem" }}>
+                                            Use the &ldquo;Issue Directive&rdquo; button on any District Collector card to send an official order.
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
+                                        {sentDirectives.map(dir => {
+                                            const isFromCmo = (dir.issuedByRole || "").toLowerCase().includes("cmo") ||
+                                                (dir.issuedByRole || "").toLowerCase().includes("chief minister") ||
+                                                (dir.issuedByRole || "").toLowerCase().includes("special secretary");
+                                            const priorityStyle =
+                                                dir.priority === "Critical"
+                                                    ? { label: "🔴 Critical", bg: "rgba(239, 68, 68, 0.2)", color: "#fca5a5", border: "rgba(239, 68, 68, 0.45)" }
+                                                    : dir.priority === "Important"
+                                                    ? { label: "🟠 Important", bg: "rgba(245, 158, 11, 0.2)", color: "#fcd34d", border: "rgba(245, 158, 11, 0.45)" }
+                                                    : { label: "🟢 Normal", bg: "rgba(16, 185, 129, 0.18)", color: "#6ee7b7", border: "rgba(16, 185, 129, 0.4)" };
+
+                                            return (
+                                                <div
+                                                    key={dir.id}
+                                                    style={{
+                                                        padding: "1rem 1.2rem",
+                                                        borderRadius: "0.9rem",
+                                                        background: "rgba(255, 255, 255, 0.03)",
+                                                        border: "1px solid rgba(255, 255, 255, 0.09)",
+                                                        display: "flex",
+                                                        flexDirection: "column",
+                                                        gap: "0.5rem",
+                                                    }}
+                                                >
+                                                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                                                            <span style={{
+                                                                fontSize: "0.74rem",
+                                                                fontWeight: "800",
+                                                                padding: "0.22rem 0.6rem",
+                                                                borderRadius: "6px",
+                                                                background: "rgba(99, 102, 241, 0.2)",
+                                                                color: "#c7d2fe",
+                                                                border: "1px solid rgba(99, 102, 241, 0.4)",
+                                                            }}>
+                                                                🏛️ {dir.district}
+                                                            </span>
+                                                            <span style={{
+                                                                fontSize: "0.72rem",
+                                                                fontWeight: "800",
+                                                                padding: "0.22rem 0.6rem",
+                                                                borderRadius: "99px",
+                                                                background: isFromCmo ? "rgba(236, 72, 153, 0.18)" : "rgba(139, 92, 246, 0.2)",
+                                                                color: isFromCmo ? "#f9a8d4" : "#ddd6fe",
+                                                                border: isFromCmo ? "1px solid rgba(236, 72, 153, 0.4)" : "1px solid rgba(139, 92, 246, 0.4)",
+                                                            }}>
+                                                                {isFromCmo ? "⭐ CMO Grievance Cell" : "🏛️ Chief Secretary (IAS)"}
+                                                            </span>
+                                                            <span style={{
+                                                                fontSize: "0.72rem",
+                                                                fontWeight: "800",
+                                                                padding: "0.22rem 0.6rem",
+                                                                borderRadius: "99px",
+                                                                background: priorityStyle.bg,
+                                                                color: priorityStyle.color,
+                                                                border: `1px solid ${priorityStyle.border}`,
+                                                            }}>
+                                                                {priorityStyle.label}
+                                                            </span>
+                                                        </div>
+                                                        <span style={{ fontSize: "0.73rem", color: "var(--text-faint)" }}>
+                                                            {dir.issuedAt ? new Date(dir.issuedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Recent"}
+                                                        </span>
+                                                    </div>
+
+                                                    <div style={{ fontWeight: "800", color: "#f8fafc", fontSize: "0.95rem" }}>
+                                                        {dir.subject}
+                                                    </div>
+                                                    <div style={{ color: "#cbd5e1", fontSize: "0.84rem", lineHeight: 1.5 }}>
+                                                        {dir.message}
+                                                    </div>
+                                                    <div style={{ fontSize: "0.72rem", color: "var(--text-faint)" }}>
+                                                        Dispatched by: {dir.issuedByName}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div style={{
+                                padding: "1.1rem 1.75rem",
+                                borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+                                display: "flex",
+                                justifyContent: "flex-end",
+                            }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowSentDirectivesModal(false)}
+                                    style={{
+                                        padding: "0.6rem 1.25rem",
+                                        borderRadius: "0.65rem",
+                                        background: "rgba(255, 255, 255, 0.08)",
+                                        color: "#cbd5e1",
+                                        border: "1px solid rgba(255, 255, 255, 0.12)",
+                                        fontWeight: "700",
+                                        fontSize: "0.84rem",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    Close
+                                </button>
+                            </div>
                         </div>
                     </div>
                 )}
