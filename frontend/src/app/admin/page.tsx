@@ -16,6 +16,7 @@ import {
 } from "@/app/actions/authActions";
 import ActionTakenReportModal from "@/components/ActionTakenReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
+import { IconTotal, IconPending, IconInProgress, IconResolved, IconRejected } from "@/components/KpiVectorIcons";
 import { parseEmbeddedTag, computeDirectiveSlaStatus, findOfficerActiveClaim, mapRoleToDepartment, stripEmbeddedTags, EmbeddedDirective, EmbeddedClaim } from "@/lib/grievanceUtils";
 
 const DIRECTIVE_TIME_CHIPS = [
@@ -682,11 +683,11 @@ export default function AdminDashboard() {
     const rejected = activeScopedComplaints.filter(c => c.status === "Rejected").length;
 
     const STATS = [
-        { label: t("admin_total"), value: activeScopedComplaints.length, color: "#6366f1", icon: "📋", grad: "linear-gradient(135deg,#6366f1,#8b5cf6)" },
-        { label: t("admin_pending"), value: pending, color: "#f59e0b", icon: "⏳", grad: "linear-gradient(135deg,#f59e0b,#f97316)" },
-        { label: t("admin_in_progress"), value: inProgress, color: "#6366f1", icon: "🔄", grad: "linear-gradient(135deg,#06b6d4,#6366f1)" },
-        { label: t("admin_resolved"), value: resolved, color: "#10b981", icon: "✅", grad: "linear-gradient(135deg,#10b981,#06b6d4)" },
-        { label: t("admin_rejected"), value: rejected, color: "#ef4444", icon: "✕", grad: "linear-gradient(135deg,#ef4444,#f97316)" },
+        { label: t("admin_total"), value: activeScopedComplaints.length, color: "#6366f1", icon: <IconTotal />, grad: "linear-gradient(135deg,#6366f1,#8b5cf6)" },
+        { label: t("admin_pending"), value: pending, color: "#f59e0b", icon: <IconPending />, grad: "linear-gradient(135deg,#f59e0b,#f97316)" },
+        { label: t("admin_in_progress"), value: inProgress, color: "#6366f1", icon: <IconInProgress />, grad: "linear-gradient(135deg,#06b6d4,#6366f1)" },
+        { label: t("admin_resolved"), value: resolved, color: "#10b981", icon: <IconResolved />, grad: "linear-gradient(135deg,#10b981,#06b6d4)" },
+        { label: t("admin_rejected"), value: rejected, color: "#ef4444", icon: <IconRejected />, grad: "linear-gradient(135deg,#ef4444,#f97316)" },
     ];
 
     const FILTERS = ["All", "Pending", "In Progress", "Resolved", "Rejected"];

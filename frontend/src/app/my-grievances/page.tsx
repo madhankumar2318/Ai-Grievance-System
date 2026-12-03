@@ -7,11 +7,24 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getUserComplaintsServerAction } from "@/app/actions/complaintActions";
 import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
+import { IconTotal, IconResolved, IconPending } from "@/components/KpiVectorIcons";
 
-function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: string }) {
+function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
     return (
         <div className="glass" style={{ padding: "1.25rem", borderRadius: "var(--radius)", textAlign: "center", border: `1px solid ${color}25` }}>
-            <div style={{ fontSize: "1.75rem", marginBottom: "0.4rem" }}>{icon}</div>
+            <div style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "40px",
+                height: "40px",
+                borderRadius: "11px",
+                background: `${color}1f`,
+                border: `1px solid ${color}38`,
+                marginBottom: "0.55rem",
+            }}>
+                {icon}
+            </div>
             <div style={{ fontSize: "1.5rem", fontWeight: "800", color }}>{value}</div>
             <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontWeight: "600", marginTop: "0.2rem" }}>{label}</div>
         </div>
@@ -132,9 +145,9 @@ export default function MyGrievancesPage() {
 
                     {/* Stat Cards */}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: "1rem", marginBottom: "1.5rem" }}>
-                        <StatCard label={t("profile_total_filed")} value={loadingComplaints ? "—" : complaints.length} icon="📋" color="#6366f1" />
-                        <StatCard label={t("profile_resolved")} value={loadingComplaints ? "—" : resolved} icon="✅" color="#10b981" />
-                        <StatCard label={t("profile_pending")} value={loadingComplaints ? "—" : pending} icon="⏳" color="#f59e0b" />
+                        <StatCard label={t("profile_total_filed")} value={loadingComplaints ? "—" : complaints.length} icon={<IconTotal color="#6366f1" />} color="#6366f1" />
+                        <StatCard label={t("profile_resolved")} value={loadingComplaints ? "—" : resolved} icon={<IconResolved color="#10b981" />} color="#10b981" />
+                        <StatCard label={t("profile_pending")} value={loadingComplaints ? "—" : pending} icon={<IconPending color="#f59e0b" />} color="#f59e0b" />
                     </div>
 
                     {/* Status Filter Buttons */}

@@ -6,6 +6,7 @@ import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
+import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -79,7 +80,7 @@ function formatDayKey(isoDate: string): string {
 
 /* ── Sub-components ───────────────────────────────────────────────────────── */
 function StatCard({ icon, label, value, color, sub }: {
-    icon: string; label: string; value: number | string; color: string; sub?: string;
+    icon: React.ReactNode; label: string; value: number | string; color: string; sub?: string;
 }) {
     const grad = STAT_GRADS[color] || `linear-gradient(135deg,${color},${color}aa)`;
     return (
@@ -665,12 +666,12 @@ export default function ChiefDashboard() {
                         Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
                     ) : (
                         <>
-                            <StatCard key={`${lang}-total`} icon="📋" label={t("chief_total")}       value={total}         color="#6366f1" />
-                            <StatCard key={`${lang}-pending`} icon="⏳" label={t("chief_pending")}     value={pending}       color="#f59e0b" />
-                            <StatCard key={`${lang}-in_progress`} icon="🔄" label={t("chief_in_progress")} value={inProgress}    color="#6366f1" />
-                            <StatCard key={`${lang}-resolved`} icon="✅" label={t("chief_resolved")}    value={resolved}      color="#10b981" />
-                            <StatCard key={`${lang}-critical`} icon="🚨" label={t("chief_critical")}    value={critical}      color="#ef4444" />
-                            <StatCard key={`${lang}-rate`} icon="📈" label={t("chief_resolution_rate")} value={`${resolutionRate}%`} color="#06b6d4"
+                            <StatCard key={`${lang}-total`} icon={<IconTotal />} label={t("chief_total")} value={total} color="#6366f1" />
+                            <StatCard key={`${lang}-pending`} icon={<IconPending />} label={t("chief_pending")} value={pending} color="#f59e0b" />
+                            <StatCard key={`${lang}-in_progress`} icon={<IconInProgress />} label={t("chief_in_progress")} value={inProgress} color="#6366f1" />
+                            <StatCard key={`${lang}-resolved`} icon={<IconResolved />} label={t("chief_resolved")} value={resolved} color="#10b981" />
+                            <StatCard key={`${lang}-critical`} icon={<IconCritical />} label={t("chief_critical")} value={critical} color="#ef4444" />
+                            <StatCard key={`${lang}-rate`} icon={<IconRate />} label={t("chief_resolution_rate")} value={`${resolutionRate}%`} color="#06b6d4"
                                 sub={total > 0 ? `${resolved} of ${total} resolved` : "No data yet"} />
                         </>
                     )}
