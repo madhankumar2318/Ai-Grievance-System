@@ -288,7 +288,9 @@ function NavbarContent() {
                                 <>
                                     <NavLink href="/chief" active={isActive("/chief")}>⭐ {t("nav_chief")}</NavLink>
                                     {canViewCollectors && (
-                                        <NavLink href="/chief/collectors" active={isActive("/chief/collectors")}>🏛️ 38 District Collectors</NavLink>
+                                        <NavLink href="/chief/collectors" active={isActive("/chief/collectors")}>
+                                            🏛️ {lang === "ta" ? "38 மாவட்ட ஆட்சியர்கள்" : "38 District Collectors"}
+                                        </NavLink>
                                     )}
                                 </>
                             )}
@@ -827,7 +829,7 @@ function NavbarContent() {
                                                             }}
                                                         >
                                                             <span>🏛️</span>
-                                                            <span>38 District Collectors</span>
+                                                            <span>{lang === "ta" ? "38 மாவட்ட ஆட்சியர்கள்" : "38 District Collectors"}</span>
                                                         </Link>
                                                     )}
                                                 </>

@@ -7,7 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { useLang } from "@/context/LanguageContext";
+import { useLang, translateDepartment } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
 import {
@@ -393,10 +393,10 @@ export default function ChiefDashboard() {
             else zones[z].open++;
         });
         return [
-            { zone: "Northern" as TamilNaduZone, subtitle: "Chennai & North TN (11 Districts)", color: "#6366f1", ...zones.Northern },
-            { zone: "Western" as TamilNaduZone, subtitle: "Coimbatore & Kongu Belt (9 Districts)", color: "#10b981", ...zones.Western },
-            { zone: "Central" as TamilNaduZone, subtitle: "Trichy & Cauvery Delta (8 Districts)", color: "#f59e0b", ...zones.Central },
-            { zone: "Southern" as TamilNaduZone, subtitle: "Madurai & South TN (10 Districts)", color: "#ec4899", ...zones.Southern },
+            { zone: "Northern" as TamilNaduZone, zoneTa: "வடக்கு மண்டலம்", subtitle: "Chennai & North TN (11 Districts)", subtitleTa: "சென்னை & வட தமிழ்நாடு (11 மாவட்டங்கள்)", color: "#6366f1", ...zones.Northern },
+            { zone: "Western" as TamilNaduZone, zoneTa: "மேற்கு மண்டலம்", subtitle: "Coimbatore & Kongu Belt (9 Districts)", subtitleTa: "கோவை & கொங்கு மண்டலம் (9 மாவட்டங்கள்)", color: "#10b981", ...zones.Western },
+            { zone: "Central" as TamilNaduZone, zoneTa: "மத்திய மண்டலம்", subtitle: "Trichy & Cauvery Delta (8 Districts)", subtitleTa: "திருச்சி & காவிரி டெல்டா (8 மாவட்டங்கள்)", color: "#f59e0b", ...zones.Central },
+            { zone: "Southern" as TamilNaduZone, zoneTa: "தெற்கு மண்டலம்", subtitle: "Madurai & South TN (10 Districts)", subtitleTa: "மதுரை & தென் தமிழ்நாடு (10 மாவட்டங்கள்)", color: "#ec4899", ...zones.Southern },
         ];
     }, [complaints]);
 
@@ -843,7 +843,7 @@ export default function ChiefDashboard() {
                                         .map(([cat, count]) => (
                                             <div key={cat}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                                                    <span style={{ fontWeight: "600", fontSize: "0.875rem" }}>{cat}</span>
+                                                    <span style={{ fontWeight: "600", fontSize: "0.875rem" }}>{translateDepartment(cat, lang)}</span>
                                                     <span style={{ fontWeight: "700", color: CATEGORY_COLORS[cat] || "#6366f1" }}>
                                                         {count} <span style={{ color: "var(--text-faint)", fontWeight: "400", fontSize: "0.75rem" }}>({Math.round((count / total) * 100)}%)</span>
                                                     </span>
@@ -868,10 +868,12 @@ export default function ChiefDashboard() {
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <span>🗺️</span>
-                                <span>Regional Breakdown</span>
+                                <span>{lang === "ta" ? "மண்டல வாரியான பிரிவு" : "Regional Breakdown"}</span>
                             </h3>
                             <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginBottom: "1.35rem" }}>
-                                Live caseload across the 4 administrative zones of Tamil Nadu
+                                {lang === "ta"
+                                    ? "தமிழ்நாட்டின் 4 நிர்வாக மண்டலங்களில் நேரலை புகார் நிலவரம்"
+                                    : "Live caseload across the 4 administrative zones of Tamil Nadu"}
                             </p>
                             <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
                                 {regionalBreakdown.map(reg => {
@@ -881,10 +883,10 @@ export default function ChiefDashboard() {
                                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem", gap: "0.5rem" }}>
                                                 <div>
                                                     <span style={{ fontWeight: "700", fontSize: "0.875rem", color: "var(--text-main)" }}>
-                                                        {reg.zone} Region
+                                                        {lang === "ta" ? reg.zoneTa : `${reg.zone} Region`}
                                                     </span>
                                                     <span style={{ color: "var(--text-faint)", fontSize: "0.72rem", marginLeft: "0.45rem" }}>
-                                                        {reg.subtitle}
+                                                        {lang === "ta" ? reg.subtitleTa : reg.subtitle}
                                                     </span>
                                                 </div>
                                                 <span style={{ fontWeight: "700", color: reg.color, whiteSpace: "nowrap", fontSize: "0.875rem" }}>
@@ -900,8 +902,8 @@ export default function ChiefDashboard() {
                                                 }} />
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.28rem", fontSize: "0.7rem", color: "var(--text-faint)" }}>
-                                                <span>{reg.open} open</span>
-                                                <span style={{ color: "#10b981" }}>{reg.resolved} resolved</span>
+                                                <span>{reg.open} {lang === "ta" ? "திறந்தவை" : "open"}</span>
+                                                <span style={{ color: "#10b981" }}>{reg.resolved} {lang === "ta" ? "தீர்க்கப்பட்டவை" : "resolved"}</span>
                                             </div>
                                         </div>
                                     );
@@ -917,11 +919,13 @@ export default function ChiefDashboard() {
                         <div>
                             <h3 style={{ margin: 0 }}>{t("chief_all_grievances")}</h3>
                             <p style={{ margin: "0.3rem 0 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                👆 Click any grievance row to view full case details &amp; Action Taken Reports
+                                {lang === "ta"
+                                    ? "👆 முழு விவரம் & நடவடிக்கை அறிக்கையைப் பார்க்க எந்தப் புகாரையும் கிளிக் செய்யவும்"
+                                    : "👆 Click any grievance row to view full case details & Action Taken Reports"}
                             </p>
                         </div>
                         <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                            {loading ? "Loading..." : `${total} complaints`}
+                            {loading ? (lang === "ta" ? "ஏற்றுகிறது..." : "Loading...") : `${total} ${lang === "ta" ? "புகார்கள்" : "complaints"}`}
                         </span>
                     </div>
 
