@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
-import { useLang } from "@/context/LanguageContext";
+import { useLang, translateDistrict } from "@/context/LanguageContext";
 import { NotificationBanner } from "@/components/PushNotifications";
 import { analyzePhotoServerAction } from "@/app/actions/analyzePhoto";
 import { submitComplaintServerAction } from "@/app/actions/submitComplaint";
@@ -537,7 +537,7 @@ function GpsCameraModal({
 /* ─── Main Complaint Page ────────────────────────────────── */
 export default function Home() {
   const router = useRouter();
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { user, isLoading } = useAuth();
 
   useEffect(() => {
@@ -886,7 +886,12 @@ export default function Home() {
 
                 {/* Email (optional) */}
                 <div>
-                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", fontSize: "0.9rem" }}>📧 Email <span style={{ color: "var(--text-muted)", fontWeight: "400", fontSize: "0.8rem" }}>(optional — for status notifications)</span></label>
+                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", fontSize: "0.9rem" }}>
+                    📧 {lang === "ta" ? "மின்னஞ்சல்" : "Email"}{" "}
+                    <span style={{ color: "var(--text-muted)", fontWeight: "400", fontSize: "0.8rem" }}>
+                      {lang === "ta" ? "(விருப்பம் — நிலை அறிவிப்புகளுக்கு)" : "(optional — for status notifications)"}
+                    </span>
+                  </label>
                   <input type="email" placeholder="your@email.com" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                 </div>
 
@@ -953,7 +958,7 @@ export default function Home() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
                     <div>
                       <label style={{ display: "block", fontSize: "0.75rem", fontWeight: "600", marginBottom: "0.35rem", color: "var(--text-muted)" }}>
-                        District <span style={{ color: "#ec4899" }}>*</span>
+                        {lang === "ta" ? "மாவட்டம்" : "District"} <span style={{ color: "#ec4899" }}>*</span>
                       </label>
                       <select
                         value={selectedDistrict}
@@ -974,10 +979,10 @@ export default function Home() {
                           cursor: "pointer",
                         }}
                       >
-                        <option value="">-- Select Tamil Nadu District --</option>
+                        <option value="">{lang === "ta" ? "-- தமிழ்நாடு மாவட்டத்தைத் தேர்ந்தெடுக்கவும் --" : "-- Select Tamil Nadu District --"}</option>
                         {districtsList.map((d) => (
                           <option key={d} value={d} style={{ background: "#1e293b", color: "#fff" }}>
-                            {d}
+                            {translateDistrict(d, lang)}
                           </option>
                         ))}
                       </select>
@@ -985,7 +990,7 @@ export default function Home() {
 
                     <div>
                       <label style={{ display: "block", fontSize: "0.75rem", fontWeight: "600", marginBottom: "0.35rem", color: "var(--text-muted)" }}>
-                        Town / Taluk <span style={{ color: "#ec4899" }}>*</span>
+                        {lang === "ta" ? "நகரம் / வட்டம் (தாலுகா)" : "Town / Taluk"} <span style={{ color: "#ec4899" }}>*</span>
                       </label>
                       <select
                         value={selectedTown}
@@ -1006,10 +1011,14 @@ export default function Home() {
                           opacity: !selectedDistrict ? 0.6 : 1,
                         }}
                       >
-                        <option value="">{selectedDistrict ? "-- Select Town / Taluk --" : "Select District first"}</option>
-                        {availableTowns.map((t) => (
-                          <option key={t} value={t} style={{ background: "#1e293b", color: "#fff" }}>
-                            {t}
+                        <option value="">
+                          {selectedDistrict
+                            ? (lang === "ta" ? "-- நகரம் / வட்டத்தைத் தேர்ந்தெடுக்கவும் --" : "-- Select Town / Taluk --")
+                            : (lang === "ta" ? "முதலில் மாவட்டத்தைத் தேர்ந்தெடுக்கவும்" : "Select District first")}
+                        </option>
+                        {availableTowns.map((town) => (
+                          <option key={town} value={town} style={{ background: "#1e293b", color: "#fff" }}>
+                            {town}
                           </option>
                         ))}
                       </select>
@@ -1020,11 +1029,11 @@ export default function Home() {
                   {selectedTown === "Other" && (
                     <div style={{ animation: "fadeIn 0.25s ease-in-out" }}>
                       <label style={{ display: "block", fontSize: "0.75rem", fontWeight: "600", marginBottom: "0.35rem", color: "var(--text-muted)" }}>
-                        Village / Panchayat / Area Name <span style={{ color: "#ec4899" }}>*</span>
+                        {lang === "ta" ? "கிராமம் / ஊராட்சி / பகுதி பெயர்" : "Village / Panchayat / Area Name"} <span style={{ color: "#ec4899" }}>*</span>
                       </label>
                       <input
                         type="text"
-                        placeholder="Enter your village or panchayat name (e.g. Semmipalayam, Perumanallur)..."
+                        placeholder={lang === "ta" ? "உங்கள் கிராமம் அல்லது ஊராட்சி பெயரை உள்ளிடவும்..." : "Enter your village or panchayat name (e.g. Semmipalayam, Perumanallur)..."}
                         value={customVillage}
                         onChange={(e) => setCustomVillage(e.target.value)}
                         style={{ width: "100%", padding: "0.75rem 0.9rem", borderRadius: "0.75rem", fontSize: "0.88rem" }}
@@ -1035,11 +1044,11 @@ export default function Home() {
                   {/* Street / Ward & Landmark */}
                   <div>
                     <label style={{ display: "block", fontSize: "0.75rem", fontWeight: "600", marginBottom: "0.35rem", color: "var(--text-muted)" }}>
-                      Street, Ward & Landmark (Specific spot)
+                      {lang === "ta" ? "தெரு, வார்டு & அடையாளம் (குறிப்பிட்ட இடம்)" : "Street, Ward & Landmark (Specific spot)"}
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Ward 4, Near Mariamman Temple, 2nd Cross Street"
+                      placeholder={lang === "ta" ? "எ.கா. வார்டு 4, மாரியம்மன் கோவில் அருகில், 2வது குறுக்குத் தெரு" : "e.g. Ward 4, Near Mariamman Temple, 2nd Cross Street"}
                       value={streetAddress}
                       onChange={(e) => setStreetAddress(e.target.value)}
                       style={{ width: "100%", padding: "0.75rem 0.9rem", borderRadius: "0.75rem", fontSize: "0.88rem" }}
@@ -1049,7 +1058,7 @@ export default function Home() {
                   {/* Composed registered location badge */}
                   {formData.location && (
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.45rem 0.75rem", borderRadius: "0.5rem", borderLeft: "3px solid #6366f1", wordBreak: "break-word" }}>
-                      <span style={{ fontWeight: "700", color: "#a5b4fc" }}>Registered Location:</span> {formData.location}
+                      <span style={{ fontWeight: "700", color: "#a5b4fc" }}>{lang === "ta" ? "பதிவு செய்யப்படும் இடம்:" : "Registered Location:"}</span> {formData.location}
                     </div>
                   )}
                 </div>
@@ -1058,13 +1067,13 @@ export default function Home() {
                     style={{ marginTop: "0.75rem", width: "100%", padding: "0.85rem 1rem", borderRadius: "0.75rem", border: "none", background: "linear-gradient(135deg, #6366f1, #ec4899)", color: "white", fontWeight: "700", fontSize: "0.85rem", cursor: mediaFiles.length >= 5 ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", opacity: mediaFiles.length >= 5 ? 0.5 : 1, transition: "var(--transition)", boxShadow: "0 4px 15px rgba(99,102,241,0.3)", whiteSpace: "nowrap", overflow: "hidden" }}
                   >
                     <span>📍📷</span>
-                    <span>Open GPS Camera</span>
-                    <span className="gps-btn-long">&mdash; Capture Photo with Location Tag</span>
+                    <span>{lang === "ta" ? "GPS கேமரா திறக்கவும்" : "Open GPS Camera"}</span>
+                    <span className="gps-btn-long">&mdash; {lang === "ta" ? "இடக் குறியீட்டுடன் புகைப்படம் எடுக்கவும்" : "Capture Photo with Location Tag"}</span>
                   </button>
 
                   <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", margin: "0.75rem 0" }}>
                     <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
-                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: "600" }}>OR ATTACH FILES</span>
+                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: "600" }}>{lang === "ta" ? "அல்லது கோப்புகளை இணைக்கவும்" : "OR ATTACH FILES"}</span>
                     <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
                   </div>
 
@@ -1074,8 +1083,8 @@ export default function Home() {
                     onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
                   >
                     <div style={{ fontSize: "1.5rem", marginBottom: "0.35rem" }}>📎</div>
-                    <p style={{ margin: 0, fontWeight: "600", fontSize: "0.8rem", color: "var(--text-main)" }}>Click or drag &amp; drop photos / videos</p>
-                    <p style={{ margin: "0.2rem 0 0", fontSize: "0.7rem" }}>JPG, PNG, WEBP, MP4, MOV — up to 25MB (Max 5 files)</p>
+                    <p style={{ margin: 0, fontWeight: "600", fontSize: "0.8rem", color: "var(--text-main)" }}>{lang === "ta" ? "புகைப்படங்கள் / வீடியோக்களை கிளிக் செய்து அல்லது இழுத்து விடவும்" : "Click or drag & drop photos / videos"}</p>
+                    <p style={{ margin: "0.2rem 0 0", fontSize: "0.7rem" }}>{lang === "ta" ? "JPG, PNG, WEBP, MP4, MOV — 25MB வரை (அதிகபட்சம் 5 கோப்புகள்)" : "JPG, PNG, WEBP, MP4, MOV — up to 25MB (Max 5 files)"}</p>
                   </div>
                   <input ref={fileInputRef} type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" style={{ display: "none" }} onChange={(e) => handleFiles(e.target.files)} />
 
