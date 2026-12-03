@@ -917,15 +917,13 @@ export default function ChiefDashboard() {
                 <div className="glass chief-table-card" style={{ borderRadius: "1.5rem", overflow: "hidden", border: "1px solid var(--border)" }}>
                     <div className="chief-table-header-block" style={{ padding: "1.25rem 2rem", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
                         <div>
-                            <h3 style={{ margin: 0 }}>{t("chief_all_grievances")}</h3>
+                            <h3 style={{ margin: 0 }}>🗂️ All System Grievances</h3>
                             <p style={{ margin: "0.3rem 0 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                {lang === "ta"
-                                    ? "👆 முழு விவரம் & நடவடிக்கை அறிக்கையைப் பார்க்க எந்தப் புகாரையும் கிளிக் செய்யவும்"
-                                    : "👆 Click any grievance row to view full case details & Action Taken Reports"}
+                                👆 Click any grievance row to view full case details &amp; Action Taken Reports
                             </p>
                         </div>
                         <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                            {loading ? (lang === "ta" ? "ஏற்றுகிறது..." : "Loading...") : `${total} ${lang === "ta" ? "புகார்கள்" : "complaints"}`}
+                            {loading ? "Loading..." : `${total} complaints`}
                         </span>
                     </div>
 
@@ -951,8 +949,8 @@ export default function ChiefDashboard() {
                                     <thead style={{ background: "rgba(99,102,241,0.05)", borderBottom: "1px solid var(--border)" }}>
                                         <tr>
                                             {[
-                                                t("chief_col_id"), t("chief_col_subject"), t("chief_col_citizen"),
-                                                t("chief_col_location"), t("chief_col_priority"), t("chief_col_status"), t("chief_col_date")
+                                                "ID", "Subject & Category", "Citizen",
+                                                "Location", "Priority", "Status", "Date"
                                             ].map(h => (
                                                 <th key={h} style={{ padding: "1rem 1.25rem", fontWeight: "700", fontSize: "0.78rem", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", whiteSpace: "nowrap" }}>
                                                     {h}
@@ -989,13 +987,13 @@ export default function ChiefDashboard() {
                                                         <td style={{ padding: "1rem 1.25rem", fontSize: "0.82rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>📍 {c.location}</td>
                                                         <td style={{ padding: "1rem 1.25rem" }}>
                                                             <span style={{ padding: "0.2rem 0.7rem", borderRadius: "99px", fontSize: "0.75rem", fontWeight: "700", background: `${PRIORITY_COLORS[c.priority] || "#f59e0b"}22`, color: PRIORITY_COLORS[c.priority] || "#f59e0b", border: `1px solid ${PRIORITY_COLORS[c.priority] || "#f59e0b"}44`, whiteSpace: "nowrap" }}>
-                                                                {priorityLabel(c.priority)}
+                                                                {c.priority}
                                                             </span>
                                                         </td>
                                                         <td style={{ padding: "1rem 1.25rem" }}>
                                                             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                                 <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: STATUS_DOT[c.status] || "#f59e0b", flexShrink: 0 }} />
-                                                                <span style={{ fontSize: "0.85rem", whiteSpace: "nowrap" }}>{statusLabel(c.status)}</span>
+                                                                <span style={{ fontSize: "0.85rem", whiteSpace: "nowrap" }}>{c.status}</span>
                                                             </div>
                                                             {c.status === "Resolved" && (
                                                                 <div style={{ marginTop: "0.28rem" }}>
@@ -1446,11 +1444,11 @@ export default function ChiefDashboard() {
                                                     {c.category}
                                                 </span>
                                                 <span style={{ fontSize: "0.68rem", padding: "0.15rem 0.5rem", borderRadius: "99px", background: `${PRIORITY_COLORS[c.priority] || "#f59e0b"}22`, color: PRIORITY_COLORS[c.priority] || "#f59e0b", fontWeight: "700" }}>
-                                                    {priorityLabel(c.priority)}
+                                                    {c.priority}
                                                 </span>
                                                 <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", padding: "0.15rem 0.5rem", borderRadius: "99px", fontSize: "0.68rem", fontWeight: "700", background: `${statusDotColor}14`, color: statusDotColor }}>
                                                     <span style={{ width: 6, height: 6, borderRadius: "50%", background: statusDotColor }} />
-                                                    {statusLabel(c.status)}
+                                                    {c.status}
                                                 </span>
                                                 <CitizenReviewPill description={c.description} status={c.status} />
                                             </div>
