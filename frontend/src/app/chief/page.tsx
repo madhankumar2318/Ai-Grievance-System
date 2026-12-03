@@ -699,14 +699,18 @@ export default function ChiefDashboard() {
                 ) : total > 0 ? (
                     <div className="chief-analytics-section" style={{ marginBottom: "3rem" }}>
                         <h2 className="no-print" style={{ fontSize: "1.5rem", fontWeight: "800", marginBottom: "1.5rem" }}>
-                            📊 <span className="gradient-text">Analytics Overview</span>
+                            📊 <span className="gradient-text">{lang === "ta" ? "பகுப்பாய்வு கண்ணோட்டம்" : "Analytics Overview"}</span>
                         </h2>
 
                         {/* Area Chart — Real 7-day Trend (Full Width in Print) */}
                         <div className="glass card-hover chief-trend-card" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", marginBottom: "1.5rem" }}>
-                            <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>📈 Complaints Over Time</div>
+                            <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
+                                {lang === "ta" ? "📈 காலப்போக்கில் புகார்கள்" : "📈 Complaints Over Time"}
+                            </div>
                             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
-                                Last 7 days — filed vs resolved velocity (live data)
+                                {lang === "ta"
+                                    ? "கடந்த 7 நாட்கள் — பதிவான மற்றும் தீர்க்கப்பட்ட வேகம் (நேரலை)"
+                                    : "Last 7 days — filed vs resolved velocity (live data)"}
                             </div>
                             <div style={{ width: "100%", height: isPrinting ? 120 : 220 }}>
                                 <ResponsiveContainer key={isPrinting ? "p-area" : "s-area"} width="100%" height="100%">
@@ -737,14 +741,18 @@ export default function ChiefDashboard() {
                             {/* Bar Chart — Priority Distribution */}
                             <div className="glass card-hover" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
-                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>📊 Priority Distribution</div>
-                                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>Complaints grouped by urgency level (live)</div>
+                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
+                                        {lang === "ta" ? "📊 முன்னுரிமைப் பகிர்வு" : "📊 Priority Distribution"}
+                                    </div>
+                                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
+                                        {lang === "ta" ? "அவசர நிலையின் அடிப்படையில் புகார்கள் (நேரலை)" : "Complaints grouped by urgency level (live)"}
+                                    </div>
                                 </div>
                                 <div style={{ width: "100%", height: isPrinting ? 115 : 210 }}>
                                     <ResponsiveContainer key={isPrinting ? "p-bar" : "s-bar"} width="100%" height="100%">
                                         <BarChart data={priorityBarData} margin={{ top: 8, right: 12, left: -22, bottom: 0 }}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-                                            <XAxis dataKey="name" tick={{ fontSize: isPrinting ? 9 : 11, fill: "#64748b" }} interval={0} axisLine={false} tickLine={false} />
+                                            <XAxis dataKey="name" tickFormatter={(v) => priorityLabel(String(v))} tick={{ fontSize: isPrinting ? 9 : 11, fill: "#64748b" }} interval={0} axisLine={false} tickLine={false} />
                                             <YAxis allowDecimals={false} tick={{ fontSize: isPrinting ? 9 : 11, fill: "#64748b" }} axisLine={false} tickLine={false} />
                                             <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(99, 102, 241, 0.08)", rx: 8, ry: 8 }} />
                                             <Bar dataKey="count" name="Complaints" radius={[6, 6, 0, 0]} maxBarSize={isPrinting ? 28 : 42}>
@@ -760,8 +768,12 @@ export default function ChiefDashboard() {
                             {/* Pie Chart — Category Breakdown */}
                             <div className="glass card-hover" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
-                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>🍩 Category Breakdown</div>
-                                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1rem" }}>Distribution by complaint type</div>
+                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
+                                        🍩 {t("chief_category_breakdown")}
+                                    </div>
+                                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1rem" }}>
+                                        {lang === "ta" ? "புகார் வகைகளின் அடிப்படையில் பகிர்வு" : "Distribution by complaint type"}
+                                    </div>
                                 </div>
                                 {pieData.length > 0 ? (
                                     <>
@@ -793,7 +805,7 @@ export default function ChiefDashboard() {
                                                 <div key={entry.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.76rem" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                                                         <span style={{ width: 8, height: 8, borderRadius: "50%", background: CATEGORY_COLORS[entry.name] || "#6366f1", display: "inline-block" }} />
-                                                        <span style={{ color: "var(--text-muted)" }}>{entry.name}</span>
+                                                        <span style={{ color: "var(--text-muted)" }}>{translateDepartment(entry.name, lang)}</span>
                                                     </div>
                                                     <span style={{ fontWeight: "700", color: CATEGORY_COLORS[entry.name] || "#6366f1" }}>{entry.value}</span>
                                                 </div>
