@@ -286,7 +286,7 @@ export default function ChiefCollectorsRosterPage() {
                 office: `District Collectorate Complex, ${district}`,
                 phone: "+91 44 2526 0000",
                 email: `collr.${district.toLowerCase()}@tn.gov.in`,
-                batch: `IAS (TN: ${2015 + (idx % 5)})`,
+                batch: "District Collector",
                 standardOfficer: "District Collector",
             };
 
@@ -338,13 +338,13 @@ export default function ChiefCollectorsRosterPage() {
             const avatarGrad = AVATAR_GRADIENTS[idx % AVATAR_GRADIENTS.length];
 
             // Collector Name
-            let collectorName = dir.standardOfficer === "District Collector" ? "District Collector" : dir.standardOfficer;
+            let collectorName = dir.standardOfficer;
             let isRealCollector = false;
             if (registered?.name) {
-                collectorName = `${registered.name.toUpperCase()}, IAS`;
+                collectorName = registered.name.toUpperCase();
                 isRealCollector = true;
             } else if (district === "Tiruchirappalli") {
-                collectorName = "MADHAN KUMAR S, IAS";
+                collectorName = "MADHAN KUMAR S";
                 isRealCollector = true;
             }
 
@@ -354,8 +354,8 @@ export default function ChiefCollectorsRosterPage() {
                 collectorName,
                 isRealCollector,
                 retiredPredecessor: activeRegistered && retiredRegistered ? retiredRegistered.name : null,
-                batch: registered?.cadreBatch || dir.batch,
-                serviceId: registered?.serviceId || `TN-IAS-${2015 + (idx % 6)}-${String(100 + idx).padStart(3, "0")}`,
+                batch: "District Collector",
+                serviceId: registered?.serviceId || `TN-COL-${2015 + (idx % 6)}-${String(100 + idx).padStart(3, "0")}`,
                 office: registered?.officeLocation || dir.office,
                 phone: registered?.phone || dir.phone,
                 email: registered?.email || dir.email,
@@ -698,7 +698,7 @@ export default function ChiefCollectorsRosterPage() {
                                 {lastSync && (
                                     <div style={{ color: "var(--text-faint)", fontSize: "0.75rem", display: "flex", alignItems: "center", gap: "0.45rem", marginTop: "0.2rem" }}>
                                         <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", display: "inline-block", boxShadow: "0 0 8px rgba(16,185,129,0.7)" }} />
-                                        <span>Official IAS Roster Synchronized · {lastSync.toLocaleTimeString("en-IN")}</span>
+                                        <span>Official Collectors Roster Synchronized · {lastSync.toLocaleTimeString("en-IN")}</span>
                                     </div>
                                 )}
                             </div>
@@ -838,7 +838,7 @@ export default function ChiefCollectorsRosterPage() {
                             <div style={{ flex: "1 1 320px", position: "relative" }}>
                                 <input
                                     type="text"
-                                    placeholder="Search district, Collector name, IAS batch or service ID..."
+                                    placeholder="Search district, Collector name, or service ID..."
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     style={{
