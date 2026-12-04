@@ -92,26 +92,6 @@ export default function CitizenFeedbackCard({
                             {displayed.satisfied ? "Your Review: Satisfied (Issue Fixed)" : "Your Review: Still Not Fixed"}
                         </span>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setSatisfied(displayed.satisfied);
-                            setComment(displayed.comment || "");
-                            setEditing(true);
-                        }}
-                        style={{
-                            padding: "0.25rem 0.65rem",
-                            borderRadius: "0.45rem",
-                            background: "rgba(255, 255, 255, 0.08)",
-                            border: "1px solid rgba(255, 255, 255, 0.15)",
-                            color: "#cbd5e1",
-                            fontSize: "0.72rem",
-                            fontWeight: "700",
-                            cursor: "pointer",
-                        }}
-                    >
-                        Edit Review
-                    </button>
                 </div>
 
                 {displayed.comment && (
