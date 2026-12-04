@@ -1558,7 +1558,9 @@ export async function issueChiefDirectiveServerAction(data: {
         (chiefAuth.includes("ias") && !chiefAuth.includes("p&ar") && !chiefAuth.includes("personnel")) ||
         chiefAuth.includes("cmo") ||
         chiefAuth.includes("chief minister") ||
-        chiefAuth.includes("special secretary")
+        chiefAuth.includes("special secretary") ||
+        chiefAuth.includes("dgp") ||
+        chiefAuth.includes("police")
       );
 
     if (!canIssue) {

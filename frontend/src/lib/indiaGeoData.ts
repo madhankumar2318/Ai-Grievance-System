@@ -115,6 +115,20 @@ export function getTamilNaduRegionForLocation(location: string): TamilNaduZone {
     return "Central";
 }
 
+export function getTamilNaduDistrictForLocation(location: string): string {
+    const loc = (location || "").toLowerCase();
+    for (const district of Object.keys(TAMIL_NADU_REGIONS)) {
+        if (loc.includes(district.toLowerCase())) {
+            return district;
+        }
+    }
+    if (loc.includes("trichy")) return "Tiruchirappalli";
+    if (loc.includes("kovai")) return "Coimbatore";
+    if (loc.includes("nellai")) return "Tirunelveli";
+    if (loc.includes("kanyakumari") || loc.includes("nagercoil")) return "Kanniyakumari";
+    return "";
+}
+
 /* ── Popular Towns / Taluks by District ───────────────────────────────────── */
 export const TOWNS_BY_DISTRICT: Record<string, string[]> = {
     // Tamil Nadu
