@@ -7,14 +7,13 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconAward, IconShield } from "@/components/UiIcons";
+import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconAward } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
 import {
     getRetirementNoticesServerAction,
     processRetirementNoticeServerAction,
-    issueChiefDirectiveServerAction,
     RetirementNotice,
 } from "@/app/actions/authActions";
 import {
@@ -24,7 +23,7 @@ import {
     EmbeddedDirective,
     CitizenFeedbackData,
 } from "@/lib/grievanceUtils";
-import { getTamilNaduRegionForLocation, getTamilNaduDistrictForLocation, TamilNaduZone } from "@/lib/indiaGeoData";
+import { getTamilNaduRegionForLocation, TamilNaduZone } from "@/lib/indiaGeoData";
 import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -176,31 +175,21 @@ export default function ChiefDashboard() {
     const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved" | "unclaimed" | "disputed">("all");
     const [tableSearch, setTableSearch] = useState("");
     const [tableSort, setTableSort] = useState<"urgency" | "newest" | "oldest_unresolved">("urgency");
-    const [dispatchingId, setDispatchingId] = useState<string | null>(null);
-    const [dispatchedIds, setDispatchedIds] = useState<Record<string, boolean>>({});
     const roleDefaultAppliedRef = useRef<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
 
-    type ChiefRoleKind = "cs" | "cmo" | "dgp" | "vig";
+    type ChiefRoleKind = "cs" | "cmo";
     const chiefRoleKind: ChiefRoleKind = useMemo(() => {
         const r = (user?.authorityRole || "").toLowerCase();
-        if (r.includes("dgp") || r.includes("police")) return "dgp";
-        if (r.includes("vigilance") || r.includes("ombudsman")) return "vig";
-        if (r.includes("cmo") || r.includes("chief minister")) return "cmo";
+        if (r.includes("cmo") || r.includes("chief minister") || r.includes("special secretary")) return "cmo";
         return "cs";
     }, [user?.authorityRole]);
 
     useEffect(() => {
         if (!user?.authorityRole || roleDefaultAppliedRef.current === chiefRoleKind) return;
         roleDefaultAppliedRef.current = chiefRoleKind;
-        if (chiefRoleKind === "vig") {
-            setTableTab("all");
-            setTableSort("oldest_unresolved");
-        } else if (chiefRoleKind === "cmo") {
+        if (chiefRoleKind === "cmo") {
             setTableTab("action");
-            setTableSort("urgency");
-        } else if (chiefRoleKind === "dgp") {
-            setTableTab("all");
             setTableSort("urgency");
         }
     }, [chiefRoleKind, user?.authorityRole]);
@@ -376,65 +365,13 @@ export default function ChiefDashboard() {
         }
     };
 
-    const handleDgpEmergencyDispatch = async (e: React.MouseEvent, c: ChiefComplaint) => {
-        e.stopPropagation();
-        if (dispatchingId || dispatchedIds[c.id]) return;
-        setDispatchingId(c.id);
-        try {
-            const targetDistrict = getTamilNaduDistrictForLocation(c.location) || c.location || "Tamil Nadu";
-            const res = await issueChiefDirectiveServerAction({
-                district: targetDistrict,
-                subject: `[DGP EMERGENCY DISPATCH] ${c.id}: ${c.subject}`,
-                message: `Immediate Law & Order / Safety response ordered by DGP State Command for ${c.priority} priority ${c.category} incident at ${c.location}.`,
-                priority: "Critical",
-            });
-            if (res.success) {
-                setDispatchedIds(prev => ({ ...prev, [c.id]: true }));
-                setSanctionSuccessMsg(`Emergency Dispatch Order sent for ${c.id} (${targetDistrict}) to District Collector & Safety Command.`);
-                setTimeout(() => setSanctionSuccessMsg(null), 5000);
-            } else {
-                setSanctionSuccessMsg(res.error || "Failed to send emergency dispatch order.");
-                setTimeout(() => setSanctionSuccessMsg(null), 4500);
-            }
-        } catch (err) {
-            console.error("Emergency dispatch error:", err);
-        } finally {
-            setDispatchingId(null);
-        }
-    };
-
     useEffect(() => {
         fetchComplaints();
         fetchRetirementNotices();
     }, []);
 
     const isActiveStatus = (s: string) => s === "Pending" || s === "In Progress";
-
-    const roleScopedComplaints = useMemo(() => {
-        if (chiefRoleKind === "dgp") {
-            return complaints.filter(c => c.category === "Safety" || c.priority === "Critical");
-        }
-        return complaints;
-    }, [complaints, chiefRoleKind]);
-
-    const dgpDistrictAlerts = useMemo(() => {
-        if (chiefRoleKind !== "dgp") return [];
-        const map: Record<string, { area: string; active: number; critical: number; resolved: number }> = {};
-        roleScopedComplaints.forEach(c => {
-            const district = getTamilNaduDistrictForLocation(c.location);
-            if (!district) return;
-            if (!map[district]) map[district] = { area: district, active: 0, critical: 0, resolved: 0 };
-            if (isActiveStatus(c.status)) {
-                map[district].active += 1;
-                if (c.priority === "Critical") map[district].critical += 1;
-            } else if (c.status === "Resolved") {
-                map[district].resolved += 1;
-            }
-        });
-        return Object.values(map)
-            .sort((a, b) => (b.active - a.active) || (b.critical - a.critical))
-            .slice(0, 6);
-    }, [chiefRoleKind, roleScopedComplaints]);
+    const roleScopedComplaints = complaints;
 
     /* ── Derived Stats ──────────────────────────────────────────────────── */
     const total       = roleScopedComplaints.length;
@@ -594,11 +531,7 @@ export default function ChiefDashboard() {
                             <div>
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.74rem", fontWeight: "800" }}>
                                     <span>
-                                        {chiefRoleKind === "dgp"
-                                            ? "Government of Tamil Nadu · DGP Law & Order Command"
-                                            : chiefRoleKind === "vig"
-                                            ? "Government of Tamil Nadu · Vigilance & Redressal Audit"
-                                            : chiefRoleKind === "cmo"
+                                        {chiefRoleKind === "cmo"
                                             ? "Government of Tamil Nadu · CMO Grievance Cell"
                                             : "Government of Tamil Nadu · State Command"}
                                     </span>
@@ -607,11 +540,7 @@ export default function ChiefDashboard() {
                                 </div>
                             </div>
                             <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0, lineHeight: 1.15, fontWeight: "900" }}>
-                                {chiefRoleKind === "dgp"
-                                    ? "Police & Public Safety Command"
-                                    : chiefRoleKind === "vig"
-                                    ? "Vigilance & Redressal Audit"
-                                    : t("chief_title")}
+                                {t("chief_title")}
                             </h1>
 
                             {/* Executive Identity Sub-bar */}
@@ -631,11 +560,7 @@ export default function ChiefDashboard() {
                                 )}
                             </div>
                             <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", margin: 0, lineHeight: 1.5 }}>
-                                {chiefRoleKind === "dgp"
-                                    ? "Focused on Safety, Law & Order, and Critical emergency grievances across Tamil Nadu"
-                                    : chiefRoleKind === "vig"
-                                    ? "Monitoring longest-delayed complaints and citizen dissatisfaction across Tamil Nadu"
-                                    : "Statewide grievance surveillance and administrative oversight across all 38 districts of Tamil Nadu"}
+                                Statewide grievance surveillance and administrative oversight across all 38 districts of Tamil Nadu
                             </p>
                             {lastRefresh && (
                                 <p style={{ color: "var(--text-faint)", fontSize: "0.75rem", margin: 0, display: "flex", alignItems: "center", gap: "0.45rem" }}>
@@ -829,96 +754,6 @@ export default function ChiefDashboard() {
                     )}
                 </div>
 
-                {/* ── DGP Live Emergency Hotspot Map + District Threat Ranking ── */}
-                {!loading && chiefRoleKind === "dgp" && total > 0 && (
-                    <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.5rem", marginBottom: "3rem", alignItems: "stretch" }}>
-                        {/* Left: Safety & Critical Hotspot Map */}
-                        <div className="glass" style={{ padding: "1.5rem", borderRadius: "1.5rem", border: "1px solid rgba(239, 68, 68, 0.25)" }}>
-                            <ComplaintMap
-                                title="Live Law & Order Hotspot Map"
-                                subtitle={`Plotting ${roleScopedComplaints.length} Safety & Critical emergency incidents across Tamil Nadu`}
-                                initialComplaints={roleScopedComplaints}
-                            />
-                        </div>
-
-                        {/* Right: District Emergency Alert Ranking */}
-                        <div className="glass" style={{ padding: "1.75rem", borderRadius: "1.5rem", border: "1px solid rgba(245, 158, 11, 0.3)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                            <div>
-                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.4rem", gap: "0.5rem" }}>
-                                    <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "800", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                        <IconShield size={18} color="#f59e0b" />
-                                        <span>District Emergency Alert Ranking</span>
-                                    </h3>
-                                    <span style={{ fontSize: "0.72rem", fontWeight: "800", padding: "0.2rem 0.6rem", borderRadius: "99px", background: "rgba(239,68,68,0.16)", color: "#fca5a5" }}>
-                                        {dgpDistrictAlerts.reduce((sum, item) => sum + item.active, 0)} active
-                                    </span>
-                                </div>
-                                <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", margin: "0 0 1.15rem 0" }}>
-                                    Tamil Nadu districts ranked by unresolved Safety &amp; Critical emergencies (click to filter table)
-                                </p>
-
-                                <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
-                                    {dgpDistrictAlerts.length === 0 ? (
-                                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                                            No verified Tamil Nadu district emergencies reported yet.
-                                        </p>
-                                    ) : dgpDistrictAlerts.map((item, idx) => (
-                                        <button
-                                            key={item.area}
-                                            type="button"
-                                            onClick={() => setTableSearch(item.area)}
-                                            style={{
-                                                width: "100%",
-                                                textAlign: "left",
-                                                padding: "0.75rem 0.95rem",
-                                                borderRadius: "0.85rem",
-                                                border: item.active > 0 ? "1px solid rgba(239,68,68,0.3)" : "1px solid var(--border)",
-                                                background: item.active > 0 ? "rgba(239,68,68,0.06)" : "rgba(255,255,255,0.02)",
-                                                cursor: "pointer",
-                                                display: "flex",
-                                                alignItems: "center",
-                                                justifyContent: "space-between",
-                                                gap: "0.75rem",
-                                            }}
-                                        >
-                                            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", minWidth: 0 }}>
-                                                <span style={{
-                                                    width: "24px", height: "24px", borderRadius: "50%",
-                                                    background: item.active > 0 ? "rgba(239,68,68,0.2)" : "rgba(16,185,129,0.18)",
-                                                    color: item.active > 0 ? "#fca5a5" : "#34d399",
-                                                    fontSize: "0.72rem", fontWeight: "800",
-                                                    display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                                                }}>
-                                                    {idx + 1}
-                                                </span>
-                                                <div style={{ minWidth: 0 }}>
-                                                    <div style={{ fontSize: "0.86rem", fontWeight: "700", color: "var(--text-main)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                                        {item.area}
-                                                    </div>
-                                                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                                                        {item.critical} critical · {item.resolved} resolved
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <span style={{
-                                                fontSize: "0.76rem",
-                                                fontWeight: "800",
-                                                padding: "0.22rem 0.6rem",
-                                                borderRadius: "99px",
-                                                background: item.active > 0 ? "rgba(245,158,11,0.18)" : "rgba(16,185,129,0.15)",
-                                                color: item.active > 0 ? "#fbbf24" : "#34d399",
-                                                whiteSpace: "nowrap",
-                                            }}>
-                                                {item.active > 0 ? `${item.active} active` : "Cleared"}
-                                            </span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
                 {/* ── Analytics Charts (Space Pre-allocated & Skeleton Supported) ── */}
                 {loading && complaints.length === 0 ? (
                     <div className="chief-analytics-section no-print" style={{ marginBottom: "3rem" }}>
@@ -938,7 +773,7 @@ export default function ChiefDashboard() {
                             </div>
                         </div>
                     </div>
-                ) : total > 0 && chiefRoleKind !== "dgp" ? (
+                ) : total > 0 ? (
                     <div className="chief-analytics-section" style={{ marginBottom: "3rem" }}>
                         <h2 className="no-print" style={{ fontSize: "1.5rem", fontWeight: "800", marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "0.55rem" }}>
                             <IconBarChart size={20} color="#818cf8" />
@@ -1074,7 +909,6 @@ export default function ChiefDashboard() {
                 )}
 
                 {/* ── Interactive Complaint Map ── */}
-                {chiefRoleKind !== "dgp" && (
                 <div className="glass no-print" style={{ padding: "2rem", borderRadius: "1.5rem", marginBottom: "3rem" }}>
                     {loading && complaints.length === 0 ? (
                         <div style={{ height: "460px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(99,102,241,0.02)", borderRadius: "1rem" }}>
@@ -1086,10 +920,9 @@ export default function ChiefDashboard() {
                         <ComplaintMap title={t("map_title")} subtitle={t("map_subtitle")} initialComplaints={complaints} />
                     )}
                 </div>
-                )}
 
                 {/* ── Category Breakdown + Regional Breakdown (50/50 Grid) ── */}
-                {total > 0 && chiefRoleKind !== "dgp" && (
+                {total > 0 && (
                     <div className="chief-info-grid">
                         {/* Category Breakdown progress bars */}
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
@@ -1200,7 +1033,7 @@ export default function ChiefDashboard() {
                                         { key: "unclaimed", label: `Unclaimed (${unclaimedCount})`, accent: "#f59e0b", show: unclaimedCount > 0 },
                                         { key: "action", label: `Action Needed (${actionNeededCount})`, accent: "#f59e0b", show: true },
                                         { key: "critical", label: `Critical (${roleScopedComplaints.filter(c => c.priority === "Critical").length})`, accent: "#ef4444", show: true },
-                                        { key: "disputed", label: `Unhappy / Disputed (${disputedCount})`, accent: "#ef4444", show: chiefRoleKind === "vig" || disputedCount > 0 },
+                                        { key: "disputed", label: `Unhappy / Disputed (${disputedCount})`, accent: "#ef4444", show: disputedCount > 0 },
                                         { key: "resolved", label: `Resolved (${roleScopedComplaints.filter(c => c.status === "Resolved").length})`, accent: "#10b981", show: true },
                                     ] as const).filter(t => t.show).map(tab => {
                                         const active = tableTab === tab.key;
@@ -1422,36 +1255,7 @@ export default function ChiefDashboard() {
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-                                                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                                                                                {chiefRoleKind === "dgp" && isActiveStatus(c.status) && (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        onClick={(e) => handleDgpEmergencyDispatch(e, c)}
-                                                                                        disabled={dispatchingId === c.id || !!dispatchedIds[c.id]}
-                                                                                        style={{
-                                                                                            padding: "0.35rem 0.85rem",
-                                                                                            borderRadius: "99px",
-                                                                                            fontSize: "0.72rem",
-                                                                                            fontWeight: "800",
-                                                                                            border: dispatchedIds[c.id] ? "1px solid rgba(16,185,129,0.45)" : "1px solid rgba(239,68,68,0.5)",
-                                                                                            background: dispatchedIds[c.id] ? "rgba(16,185,129,0.18)" : "linear-gradient(135deg, rgba(239,68,68,0.25), rgba(245,158,11,0.2))",
-                                                                                            color: dispatchedIds[c.id] ? "#34d399" : "#fca5a5",
-                                                                                            cursor: dispatchedIds[c.id] ? "default" : "pointer",
-                                                                                            display: "inline-flex",
-                                                                                            alignItems: "center",
-                                                                                            gap: "0.35rem",
-                                                                                        }}
-                                                                                    >
-                                                                                        <IconShield size={13} color={dispatchedIds[c.id] ? "#34d399" : "#fca5a5"} />
-                                                                                        <span>
-                                                                                            {dispatchedIds[c.id]
-                                                                                                ? "Emergency Order Dispatched ✓"
-                                                                                                : dispatchingId === c.id
-                                                                                                ? "Dispatching..."
-                                                                                                : "Issue Emergency Dispatch Order"}
-                                                                                        </span>
-                                                                                    </button>
-                                                                                )}
+                                                                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                                                 <span style={{
                                                                                     padding: "0.25rem 0.65rem",
                                                                                     borderRadius: "99px",
@@ -1677,36 +1481,7 @@ export default function ChiefDashboard() {
                                                                                 border: "1.5px solid rgba(16, 185, 129, 0.35)",
                                                                             }}>
                                                                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.5rem" }}>
-                                                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                                                                                {chiefRoleKind === "dgp" && isActiveStatus(c.status) && (
-                                                                                    <button
-                                                                                        type="button"
-                                                                                        onClick={(e) => handleDgpEmergencyDispatch(e, c)}
-                                                                                        disabled={dispatchingId === c.id || !!dispatchedIds[c.id]}
-                                                                                        style={{
-                                                                                            padding: "0.35rem 0.85rem",
-                                                                                            borderRadius: "99px",
-                                                                                            fontSize: "0.72rem",
-                                                                                            fontWeight: "800",
-                                                                                            border: dispatchedIds[c.id] ? "1px solid rgba(16,185,129,0.45)" : "1px solid rgba(239,68,68,0.5)",
-                                                                                            background: dispatchedIds[c.id] ? "rgba(16,185,129,0.18)" : "linear-gradient(135deg, rgba(239,68,68,0.25), rgba(245,158,11,0.2))",
-                                                                                            color: dispatchedIds[c.id] ? "#34d399" : "#fca5a5",
-                                                                                            cursor: dispatchedIds[c.id] ? "default" : "pointer",
-                                                                                            display: "inline-flex",
-                                                                                            alignItems: "center",
-                                                                                            gap: "0.35rem",
-                                                                                        }}
-                                                                                    >
-                                                                                        <IconShield size={13} color={dispatchedIds[c.id] ? "#34d399" : "#fca5a5"} />
-                                                                                        <span>
-                                                                                            {dispatchedIds[c.id]
-                                                                                                ? "Emergency Order Dispatched ✓"
-                                                                                                : dispatchingId === c.id
-                                                                                                ? "Dispatching..."
-                                                                                                : "Issue Emergency Dispatch Order"}
-                                                                                        </span>
-                                                                                    </button>
-                                                                                )}
+                                                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                                                         <span style={{ fontSize: "1.2rem" }}>✅</span>
                                                                                         <span style={{ fontSize: "1rem", fontWeight: "800", color: "#ffffff" }}>
                                                                                             Official Action Taken Report (ATR) — Ground Verification
@@ -1903,38 +1678,6 @@ export default function ChiefDashboard() {
                                                     <p style={{ fontSize: "0.82rem", lineHeight: "1.5", color: "var(--text-main)", margin: "0 0 0.5rem 0", wordBreak: "break-word" }}>
                                                         {cleanDesc || "No description provided."}
                                                     </p>
-                                                    {chiefRoleKind === "dgp" && isActiveStatus(c.status) && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => handleDgpEmergencyDispatch(e, c)}
-                                                            disabled={dispatchingId === c.id || !!dispatchedIds[c.id]}
-                                                            style={{
-                                                                marginBottom: "0.65rem",
-                                                                width: "100%",
-                                                                padding: "0.5rem 0.85rem",
-                                                                borderRadius: "0.65rem",
-                                                                fontSize: "0.76rem",
-                                                                fontWeight: "800",
-                                                                border: dispatchedIds[c.id] ? "1px solid rgba(16,185,129,0.45)" : "1px solid rgba(239,68,68,0.5)",
-                                                                background: dispatchedIds[c.id] ? "rgba(16,185,129,0.18)" : "linear-gradient(135deg, rgba(239,68,68,0.25), rgba(245,158,11,0.2))",
-                                                                color: dispatchedIds[c.id] ? "#34d399" : "#fca5a5",
-                                                                cursor: dispatchedIds[c.id] ? "default" : "pointer",
-                                                                display: "inline-flex",
-                                                                alignItems: "center",
-                                                                justifyContent: "center",
-                                                                gap: "0.4rem",
-                                                            }}
-                                                        >
-                                                            <IconShield size={14} color={dispatchedIds[c.id] ? "#34d399" : "#fca5a5"} />
-                                                            <span>
-                                                                {dispatchedIds[c.id]
-                                                                    ? "Emergency Order Dispatched ✓"
-                                                                    : dispatchingId === c.id
-                                                                    ? "Dispatching..."
-                                                                    : "Issue Emergency Dispatch Order"}
-                                                            </span>
-                                                        </button>
-                                                    )}
 
                                                     {/* Evidence photo */}
                                                     {evidencePhoto && (
