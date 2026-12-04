@@ -7,7 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { useLang, translateDepartment } from "@/context/LanguageContext";
+import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
 import {
@@ -166,7 +166,7 @@ export interface DbChiefComplaint {
 }
 
 export default function ChiefDashboard() {
-    const { t, lang } = useLang();
+    const { t } = useLang();
     const { user } = useAuth();
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -393,10 +393,10 @@ export default function ChiefDashboard() {
             else zones[z].open++;
         });
         return [
-            { zone: "Northern" as TamilNaduZone, zoneTa: "வடக்கு மண்டலம்", subtitle: "Chennai & North TN (11 Districts)", subtitleTa: "சென்னை & வட தமிழ்நாடு (11 மாவட்டங்கள்)", color: "#6366f1", ...zones.Northern },
-            { zone: "Western" as TamilNaduZone, zoneTa: "மேற்கு மண்டலம்", subtitle: "Coimbatore & Kongu Belt (9 Districts)", subtitleTa: "கோவை & கொங்கு மண்டலம் (9 மாவட்டங்கள்)", color: "#10b981", ...zones.Western },
-            { zone: "Central" as TamilNaduZone, zoneTa: "மத்திய மண்டலம்", subtitle: "Trichy & Cauvery Delta (8 Districts)", subtitleTa: "திருச்சி & காவிரி டெல்டா (8 மாவட்டங்கள்)", color: "#f59e0b", ...zones.Central },
-            { zone: "Southern" as TamilNaduZone, zoneTa: "தெற்கு மண்டலம்", subtitle: "Madurai & South TN (10 Districts)", subtitleTa: "மதுரை & தென் தமிழ்நாடு (10 மாவட்டங்கள்)", color: "#ec4899", ...zones.Southern },
+            { zone: "Northern" as TamilNaduZone, subtitle: "Chennai & North TN (11 Districts)", color: "#6366f1", ...zones.Northern },
+            { zone: "Western" as TamilNaduZone, subtitle: "Coimbatore & Kongu Belt (9 Districts)", color: "#10b981", ...zones.Western },
+            { zone: "Central" as TamilNaduZone, subtitle: "Trichy & Cauvery Delta (8 Districts)", color: "#f59e0b", ...zones.Central },
+            { zone: "Southern" as TamilNaduZone, subtitle: "Madurai & South TN (10 Districts)", color: "#ec4899", ...zones.Southern },
         ];
     }, [complaints]);
 
@@ -549,7 +549,7 @@ export default function ChiefDashboard() {
                                 <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
                                 <path d="M16 21h5v-5" />
                             </svg>
-                            <span>{loading ? (lang === "ta" ? "ஒத்திசைக்கிறது..." : "Syncing...") : (lang === "ta" ? "புதுப்பிக்கவும்" : "Refresh")}</span>
+                            <span>{loading ? "Syncing..." : "Refresh"}</span>
                         </button>
                         {/* Export PDF */}
                         <button
@@ -666,12 +666,12 @@ export default function ChiefDashboard() {
                         Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
                     ) : (
                         <>
-                            <StatCard key={`${lang}-total`} icon={<IconTotal />} label={t("chief_total")} value={total} color="#6366f1" />
-                            <StatCard key={`${lang}-pending`} icon={<IconPending />} label={t("chief_pending")} value={pending} color="#f59e0b" />
-                            <StatCard key={`${lang}-in_progress`} icon={<IconInProgress />} label={t("chief_in_progress")} value={inProgress} color="#6366f1" />
-                            <StatCard key={`${lang}-resolved`} icon={<IconResolved />} label={t("chief_resolved")} value={resolved} color="#10b981" />
-                            <StatCard key={`${lang}-critical`} icon={<IconCritical />} label={t("chief_critical")} value={critical} color="#ef4444" />
-                            <StatCard key={`${lang}-rate`} icon={<IconRate />} label={t("chief_resolution_rate")} value={`${resolutionRate}%`} color="#06b6d4"
+                            <StatCard icon={<IconTotal />} label={t("chief_total")} value={total} color="#6366f1" />
+                            <StatCard icon={<IconPending />} label={t("chief_pending")} value={pending} color="#f59e0b" />
+                            <StatCard icon={<IconInProgress />} label={t("chief_in_progress")} value={inProgress} color="#6366f1" />
+                            <StatCard icon={<IconResolved />} label={t("chief_resolved")} value={resolved} color="#10b981" />
+                            <StatCard icon={<IconCritical />} label={t("chief_critical")} value={critical} color="#ef4444" />
+                            <StatCard icon={<IconRate />} label={t("chief_resolution_rate")} value={`${resolutionRate}%`} color="#06b6d4"
                                 sub={total > 0 ? `${resolved} of ${total} resolved` : "No data yet"} />
                         </>
                     )}
@@ -699,18 +699,16 @@ export default function ChiefDashboard() {
                 ) : total > 0 ? (
                     <div className="chief-analytics-section" style={{ marginBottom: "3rem" }}>
                         <h2 className="no-print" style={{ fontSize: "1.5rem", fontWeight: "800", marginBottom: "1.5rem" }}>
-                            📊 <span className="gradient-text">{lang === "ta" ? "பகுப்பாய்வு கண்ணோட்டம்" : "Analytics Overview"}</span>
+                            📊 <span className="gradient-text">Analytics Overview</span>
                         </h2>
 
                         {/* Area Chart — Real 7-day Trend (Full Width in Print) */}
                         <div className="glass card-hover chief-trend-card" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", marginBottom: "1.5rem" }}>
                             <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
-                                {lang === "ta" ? "📈 காலப்போக்கில் புகார்கள்" : "📈 Complaints Over Time"}
+                                📈 Complaints Over Time
                             </div>
                             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
-                                {lang === "ta"
-                                    ? "கடந்த 7 நாட்கள் — பதிவான மற்றும் தீர்க்கப்பட்ட வேகம் (நேரலை)"
-                                    : "Last 7 days — filed vs resolved velocity (live data)"}
+                                Last 7 days — filed vs resolved velocity (live data)
                             </div>
                             <div style={{ width: "100%", height: isPrinting ? 120 : 220 }}>
                                 <ResponsiveContainer key={isPrinting ? "p-area" : "s-area"} width="100%" height="100%">
@@ -742,10 +740,10 @@ export default function ChiefDashboard() {
                             <div className="glass card-hover" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
                                     <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
-                                        {lang === "ta" ? "📊 முன்னுரிமைப் பகிர்வு" : "📊 Priority Distribution"}
+                                        📊 Priority Distribution
                                     </div>
                                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
-                                        {lang === "ta" ? "அவசர நிலையின் அடிப்படையில் புகார்கள் (நேரலை)" : "Complaints grouped by urgency level (live)"}
+                                        Complaints grouped by urgency level (live)
                                     </div>
                                 </div>
                                 <div style={{ width: "100%", height: isPrinting ? 115 : 210 }}>
@@ -772,7 +770,7 @@ export default function ChiefDashboard() {
                                         🍩 {t("chief_category_breakdown")}
                                     </div>
                                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1rem" }}>
-                                        {lang === "ta" ? "புகார் வகைகளின் அடிப்படையில் பகிர்வு" : "Distribution by complaint type"}
+                                        Distribution by complaint type
                                     </div>
                                 </div>
                                 {pieData.length > 0 ? (
@@ -805,7 +803,7 @@ export default function ChiefDashboard() {
                                                 <div key={entry.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.76rem" }}>
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
                                                         <span style={{ width: 8, height: 8, borderRadius: "50%", background: CATEGORY_COLORS[entry.name] || "#6366f1", display: "inline-block" }} />
-                                                        <span style={{ color: "var(--text-muted)" }}>{translateDepartment(entry.name, lang)}</span>
+                                                        <span style={{ color: "var(--text-muted)" }}>{entry.name}</span>
                                                     </div>
                                                     <span style={{ fontWeight: "700", color: CATEGORY_COLORS[entry.name] || "#6366f1" }}>{entry.value}</span>
                                                 </div>
@@ -855,7 +853,7 @@ export default function ChiefDashboard() {
                                         .map(([cat, count]) => (
                                             <div key={cat}>
                                                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
-                                                    <span style={{ fontWeight: "600", fontSize: "0.875rem" }}>{translateDepartment(cat, lang)}</span>
+                                                    <span style={{ fontWeight: "600", fontSize: "0.875rem" }}>{cat}</span>
                                                     <span style={{ fontWeight: "700", color: CATEGORY_COLORS[cat] || "#6366f1" }}>
                                                         {count} <span style={{ color: "var(--text-faint)", fontWeight: "400", fontSize: "0.75rem" }}>({Math.round((count / total) * 100)}%)</span>
                                                     </span>
@@ -880,12 +878,10 @@ export default function ChiefDashboard() {
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <span>🗺️</span>
-                                <span>{lang === "ta" ? "மண்டல வாரியான பிரிவு" : "Regional Breakdown"}</span>
+                                <span>Regional Breakdown</span>
                             </h3>
                             <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginBottom: "1.35rem" }}>
-                                {lang === "ta"
-                                    ? "தமிழ்நாட்டின் 4 நிர்வாக மண்டலங்களில் நேரலை புகார் நிலவரம்"
-                                    : "Live caseload across the 4 administrative zones of Tamil Nadu"}
+                                Live caseload across the 4 administrative zones of Tamil Nadu
                             </p>
                             <div style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
                                 {regionalBreakdown.map(reg => {
@@ -895,10 +891,10 @@ export default function ChiefDashboard() {
                                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem", gap: "0.5rem" }}>
                                                 <div>
                                                     <span style={{ fontWeight: "700", fontSize: "0.875rem", color: "var(--text-main)" }}>
-                                                        {lang === "ta" ? reg.zoneTa : `${reg.zone} Region`}
+                                                        {`${reg.zone} Region`}
                                                     </span>
                                                     <span style={{ color: "var(--text-faint)", fontSize: "0.72rem", marginLeft: "0.45rem" }}>
-                                                        {lang === "ta" ? reg.subtitleTa : reg.subtitle}
+                                                        {reg.subtitle}
                                                     </span>
                                                 </div>
                                                 <span style={{ fontWeight: "700", color: reg.color, whiteSpace: "nowrap", fontSize: "0.875rem" }}>
@@ -914,8 +910,8 @@ export default function ChiefDashboard() {
                                                 }} />
                                             </div>
                                             <div style={{ display: "flex", justifyContent: "space-between", marginTop: "0.28rem", fontSize: "0.7rem", color: "var(--text-faint)" }}>
-                                                <span>{reg.open} {lang === "ta" ? "திறந்தவை" : "open"}</span>
-                                                <span style={{ color: "#10b981" }}>{reg.resolved} {lang === "ta" ? "தீர்க்கப்பட்டவை" : "resolved"}</span>
+                                                <span>{reg.open} open</span>
+                                                <span style={{ color: "#10b981" }}>{reg.resolved} resolved</span>
                                             </div>
                                         </div>
                                     );

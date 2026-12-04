@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { useLang, translateDepartment, translateDistrict, translateHealthStatus } from "@/context/LanguageContext";
+import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, updateComplaintStatusServerAction, transferComplaintDepartmentServerAction, issueCollectorDirectiveServerAction, claimComplaintServerAction, assignOfficerServerAction, ActionTakenReportData, CollectorDirectiveData } from "@/app/actions/complaintActions";
 import {
@@ -90,7 +90,7 @@ export interface DbAdminComplaint {
 }
 
 export default function AdminDashboard() {
-    const { t, lang } = useLang();
+    const { t } = useLang();
     const { user } = useAuth();
     const [complaints, setComplaints] = useState<AdminComplaint[]>([]);
     const [loading, setLoading] = useState(true);
@@ -1005,7 +1005,7 @@ export default function AdminDashboard() {
                 {/* ── Stat Cards ── */}
                 <div className="stagger-children admin-stats-grid" style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}>
                     {STATS.map(({ label, value, color, icon, grad }, idx) => (
-                        <div key={`${lang}-${idx}`} className="glass card-hover animate-fade-in admin-stat-card" style={{ borderTop: `3px solid ${color}`, position: "relative", overflow: "hidden" }}>
+                        <div key={idx} className="glass card-hover animate-fade-in admin-stat-card" style={{ borderTop: `3px solid ${color}`, position: "relative", overflow: "hidden" }}>
                             <div style={{ position: "absolute", top: "-20px", right: "-20px", width: "80px", height: "80px", borderRadius: "50%", background: `${color}18`, filter: "blur(20px)" }} />
                             <div className="admin-stat-icon-wrapper" style={{ background: grad, boxShadow: `0 4px 12px ${color}44` }}>
                                 {icon}
@@ -1016,7 +1016,7 @@ export default function AdminDashboard() {
                             </div>
                             {isDistrictHead && (
                                 <div style={{ fontSize: "0.68rem", fontWeight: "700", color: departmentFilter !== "All" ? color : "var(--text-muted)", marginTop: "0.3rem", opacity: departmentFilter !== "All" ? 0.95 : 0.65 }}>
-                                    {departmentFilter !== "All" ? `${CATEGORY_ICONS[departmentFilter] || ""} ${translateDepartment(departmentFilter, lang)}` : (lang === "ta" ? "அனைத்து துறைகள்" : "All Departments")}
+                                    {departmentFilter !== "All" ? `${CATEGORY_ICONS[departmentFilter] || ""} ${departmentFilter}` : "All Departments"}
                                 </div>
                             )}
                         </div>
@@ -1207,14 +1207,14 @@ export default function AdminDashboard() {
                                             <div style={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
                                                 <div style={{
                                                     fontWeight: "800",
-                                                    fontSize: lang === "ta" ? "0.82rem" : "0.88rem",
+                                                    fontSize: "0.88rem",
                                                     color: "#ffffff",
                                                     lineHeight: 1.25,
                                                     whiteSpace: "nowrap",
                                                     overflow: "hidden",
                                                     textOverflow: "ellipsis",
                                                 }}>
-                                                    {translateDepartment(sc.name, lang)}
+                                                    {sc.name}
                                                 </div>
                                                 {isSelected && (
                                                     <div style={{ fontSize: "0.65rem", color: sc.accent, fontWeight: "800", marginTop: "0.15rem" }}>
@@ -1289,7 +1289,7 @@ export default function AdminDashboard() {
                                                 minWidth: "160px",
                                                 width: "160px",
                                             }}>
-                                                <span>{isInitialLoading ? "⏳ Loading..." : translateHealthStatus(sc.healthStatus, lang)}</span>
+                                                <span>{isInitialLoading ? "⏳ Loading..." : sc.healthStatus}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -1320,7 +1320,7 @@ export default function AdminDashboard() {
                                     boxShadow: filter === f ? "0 2px 8px var(--primary-glow)" : "none",
                                 }}
                             >
-                                {f === "All" ? (lang === "ta" ? "அனைத்தும்" : "All") :
+                                {f === "All" ? "All" :
                                  f === "Pending" ? t("status_pending") :
                                  f === "In Progress" ? t("status_in_progress") :
                                  f === "Resolved" ? t("status_resolved") :
@@ -1355,7 +1355,7 @@ export default function AdminDashboard() {
                                 }}
                             >
                                 <span style={{ flexShrink: 0 }}>📍</span>
-                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{translateDistrict(officerDistrict, lang)}</span>
+                                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{officerDistrict}</span>
                                 <span style={{ fontSize: "0.68rem", opacity: 0.8, flexShrink: 0 }}>🔒</span>
                             </div>
 
@@ -1382,7 +1382,7 @@ export default function AdminDashboard() {
                                     }}
                                 >
                                     <span style={{ flexShrink: 0 }}>{CATEGORY_ICONS[assignedDepartment] || "📁"}</span>
-                                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{lang === "ta" ? "துறை: " : "Dept: "}{translateDepartment(assignedDepartment, lang)}</span>
+                                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Dept: {assignedDepartment}</span>
                                     <span style={{ fontSize: "0.68rem", opacity: 0.8, flexShrink: 0 }}>🔒</span>
                                 </div>
                             ) : (
@@ -1405,7 +1405,7 @@ export default function AdminDashboard() {
                                     >
                                         {availableDepartments.map(dept => (
                                             <option key={dept} value={dept} style={{ background: "#0f172a", color: "#f8fafc" }}>
-                                                {dept === "All" ? (lang === "ta" ? "அனைத்து துறைகள்" : "All Departments") : `${CATEGORY_ICONS[dept] || "📁"} ${translateDepartment(dept, lang)}`}
+                                                {dept === "All" ? "All Departments" : `${CATEGORY_ICONS[dept] || "📁"} ${dept}`}
                                             </option>
                                         ))}
                                     </select>
@@ -1430,10 +1430,10 @@ export default function AdminDashboard() {
                                 }}
                             >
                                 <option value="All" style={{ background: "#0f172a", color: "#f8fafc" }}>{t("admin_filter_all_priorities")}</option>
-                                <option value="Critical" style={{ background: "#0f172a", color: "#fca5a5" }}>🚨 {lang === "ta" ? "தீவிர முன்னுரிமை" : "Critical"}</option>
-                                <option value="High" style={{ background: "#0f172a", color: "#fdba74" }}>⚠️ {lang === "ta" ? "உயர் முன்னுரிமை" : "High"}</option>
-                                <option value="Medium" style={{ background: "#0f172a", color: "#fde68a" }}>📍 {lang === "ta" ? "நடுத்தர முன்னுரிமை" : "Medium"}</option>
-                                <option value="Low" style={{ background: "#0f172a", color: "#6ee7b7" }}>✅ {lang === "ta" ? "குறைந்த முன்னுரிமை" : "Low"}</option>
+                                <option value="Critical" style={{ background: "#0f172a", color: "#fca5a5" }}>🚨 Critical</option>
+                                <option value="High" style={{ background: "#0f172a", color: "#fdba74" }}>⚠️ High</option>
+                                <option value="Medium" style={{ background: "#0f172a", color: "#fde68a" }}>📍 Medium</option>
+                                <option value="Low" style={{ background: "#0f172a", color: "#6ee7b7" }}>✅ Low</option>
                             </select>
                         </div>
 
@@ -1443,7 +1443,7 @@ export default function AdminDashboard() {
                                 <input
                                     type="text"
                                     className="admin-search-input"
-                                    placeholder={lang === "ta" ? `${translateDistrict(officerDistrict, lang)}-ல் ${t("admin_search_in")}` : `Search in ${officerDistrict}...`}
+                                    placeholder={`Search in ${officerDistrict}...`}
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     style={{
@@ -1496,7 +1496,7 @@ export default function AdminDashboard() {
                                     }}
                                     title="Reset filters"
                                 >
-                                    {lang === "ta" ? "✕ மீட்டமை" : "✕ Reset"}
+                                    ✕ Reset
                                 </button>
                             )}
                         </div>
@@ -1509,20 +1509,16 @@ export default function AdminDashboard() {
                         <span>👆</span> {t("admin_click_row_hint")}
                     </p>
                     <span style={{ fontWeight: "600", maxWidth: "100%", wordBreak: "break-word" }}>
-                        {lang === "ta" ? (
-                            <><strong>{translateDistrict(officerDistrict, lang)}</strong>-ல் <strong>{officerDomainComplaints.length}</strong> புகார்களில் <strong>{filtered.length}</strong> {t("admin_showing_count")}</>
-                        ) : (
-                            <>Showing <strong>{filtered.length}</strong> of {officerDomainComplaints.length} grievances in <strong>{officerDistrict}</strong></>
-                        )}
+                        <>Showing <strong>{filtered.length}</strong> of {officerDomainComplaints.length} grievances in <strong>{officerDistrict}</strong></>
                         {assignedDepartment ? (
                             <span style={{ color: "#818cf8", marginLeft: "0.4rem" }}>
-                                ({translateDepartment(assignedDepartment, lang)}{lang === "ta" ? " துறை மட்டும்" : " Department Only"})
+                                ({assignedDepartment} Department Only)
                             </span>
                         ) : (
                             (departmentFilter !== "All" || searchQuery) && (
                                 <span style={{ color: "var(--primary)", marginLeft: "0.4rem" }}>
                                     ({[
-                                        departmentFilter !== "All" ? translateDepartment(departmentFilter, lang) : null,
+                                        departmentFilter !== "All" ? departmentFilter : null,
                                         searchQuery ? `"${searchQuery}"` : null,
                                     ].filter(Boolean).join(" · ")})
                                 </span>
