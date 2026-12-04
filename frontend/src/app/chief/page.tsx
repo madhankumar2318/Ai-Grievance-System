@@ -422,13 +422,13 @@ export default function ChiefDashboard() {
         const map: Record<string, { area: string; active: number; critical: number; resolved: number }> = {};
         roleScopedComplaints.forEach(c => {
             const district = getTamilNaduDistrictForLocation(c.location);
-            const area = district || (c.location || "Unspecified Location").split(",")[0].trim() || "Unspecified";
-            if (!map[area]) map[area] = { area, active: 0, critical: 0, resolved: 0 };
+            if (!district) return;
+            if (!map[district]) map[district] = { area: district, active: 0, critical: 0, resolved: 0 };
             if (isActiveStatus(c.status)) {
-                map[area].active += 1;
-                if (c.priority === "Critical") map[area].critical += 1;
+                map[district].active += 1;
+                if (c.priority === "Critical") map[district].critical += 1;
             } else if (c.status === "Resolved") {
-                map[area].resolved += 1;
+                map[district].resolved += 1;
             }
         });
         return Object.values(map)
@@ -850,15 +850,19 @@ export default function ChiefDashboard() {
                                         <span>District Emergency Alert Ranking</span>
                                     </h3>
                                     <span style={{ fontSize: "0.72rem", fontWeight: "800", padding: "0.2rem 0.6rem", borderRadius: "99px", background: "rgba(239,68,68,0.16)", color: "#fca5a5" }}>
-                                        {pending + inProgress} active
+                                        {dgpDistrictAlerts.reduce((sum, item) => sum + item.active, 0)} active
                                     </span>
                                 </div>
                                 <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", margin: "0 0 1.15rem 0" }}>
-                                    Locations ranked by unresolved Safety &amp; Critical emergencies (click to filter table)
+                                    Tamil Nadu districts ranked by unresolved Safety &amp; Critical emergencies (click to filter table)
                                 </p>
 
                                 <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
-                                    {dgpDistrictAlerts.map((item, idx) => (
+                                    {dgpDistrictAlerts.length === 0 ? (
+                                        <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                                            No verified Tamil Nadu district emergencies reported yet.
+                                        </p>
+                                    ) : dgpDistrictAlerts.map((item, idx) => (
                                         <button
                                             key={item.area}
                                             type="button"
