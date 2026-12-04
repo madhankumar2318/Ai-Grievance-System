@@ -894,7 +894,10 @@ export default function ChiefDashboard() {
                     <div className="chief-info-grid">
                         {/* Category Breakdown progress bars */}
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
-                            <h3 style={{ marginBottom: "1.5rem" }}>{t("chief_category_breakdown")}</h3>
+                            <h3 style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                <IconBarChart size={18} color="#ec4899" />
+                                <span>{t("chief_category_breakdown")}</span>
+                            </h3>
                             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                                 {Object.entries(categoryCounts).length > 0 ? (
                                     Object.entries(categoryCounts)
