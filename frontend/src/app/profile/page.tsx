@@ -716,14 +716,14 @@ function ProfileContent() {
                                             <div>
                                                 <div style={{ fontSize: "0.88rem", fontWeight: "700", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
                                                     📜 {isCollector
-                                                        ? (lang === "ta" ? "மாவட்ட ஆட்சியர் பணி ஓய்வு மனு (IAS)" : "IAS Collector Superannuation Notice")
+                                                        ? (lang === "ta" ? "மாவட்ட ஆட்சியர் பணி ஓய்வு மனு (IAS)" : "IAS Collector Retirement Notice")
                                                         : (lang === "ta" ? "அதிகாரி பணி ஓய்வு அறிவிப்பு" : "Official Retirement Notice")}
                                                 </div>
                                                 <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
                                                     {isCollector
                                                         ? (lang === "ta"
                                                             ? "பணி ஓய்வு பெற திட்டமிடுகிறீர்களா? தலைமைச் செயலர் (Chief Secretary) ஒப்புதலுக்காக புனித ஜார்ஜ் கோட்டைக்கு சமர்ப்பிக்கவும்."
-                                                            : "Planning voluntary retirement or superannuation? Submit an official IAS dossier directly to the Chief Secretary to Government (Fort St. George, Chennai).")
+                                                            : "Planning voluntary or regular retirement? Submit an official retirement request directly to the Chief Secretary to Government (Fort St. George, Chennai).")
                                                         : (lang === "ta"
                                                             ? "பணி ஓய்வு பெற திட்டமிடுகிறீர்களா? மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ அறிவிப்பைச் சமர்ப்பிக்கவும்."
                                                             : "Planning retirement or voluntary retirement? Submit an official notice for District Collector sanction.")}
@@ -748,7 +748,7 @@ function ProfileContent() {
                                                     gap: "0.4rem"
                                                 }}
                                             >
-                                                🏛️ {lang === "ta" ? "பணி ஓய்வு அறிவிக்கவும்" : isCollector ? "Submit IAS Retirement Dossier" : "Announce Retirement / Relieve Duty"}
+                                                🏛️ {lang === "ta" ? "பணி ஓய்வு அறிவிக்கவும்" : isCollector ? "Submit IAS Retirement Request" : "Announce Retirement / Relieve Duty"}
                                             </button>
                                         </div>
                                     )}
@@ -769,16 +769,16 @@ function ProfileContent() {
                                                     {isCollector
                                                         ? (lang === "ta"
                                                             ? "IAS பணி ஓய்வு மனு பரிசீலனையில் உள்ளது · தலைமைச் செயலர் ஒப்புதலுக்கு காத்திருக்கிறது"
-                                                            : "IAS Superannuation Dossier Under Review · Pending Chief Secretary Sanction")
+                                                            : "IAS Retirement Request Under Review · Pending Chief Secretary Approval")
                                                         : (lang === "ta"
                                                             ? "பணி ஓய்வு அறிவிப்பு சமர்ப்பிக்கப்பட்டது · ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது"
-                                                            : "Retirement Notice Under Review · Pending Collector Sanction")}
+                                                            : "Retirement Notice Under Review · Pending Collector Approval")}
                                                 </div>
                                                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.25rem", lineHeight: "1.4" }}>
                                                     {isCollector
                                                         ? (lang === "ta"
                                                             ? `அறிவிப்பு சமர்ப்பிக்கப்பட்டது: ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString() : "இன்று"}. தலைமைச் செயலர் (Chief Secretary) ஆய்வு மற்றும் ஊழல் தடுப்பு அனுமதிக்குப் பின் விடுவிக்கப்படும்.`
-                                                            : `Official IAS dossier submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Forwarded to the Chief Secretary to Government at Fort St. George, Chennai for vigilance clearance and constitutional approval.`)
+                                                            : `Official IAS retirement request submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Forwarded to the Chief Secretary to Government at Fort St. George, Chennai for clearance and approval.`)
                                                         : (lang === "ta"
                                                             ? `அறிவிப்பு சமர்ப்பிக்கப்பட்டது: ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString() : "இன்று"}. காரணம்: ${retirementNotice?.reason || "பணி ஓய்வு"}. மாவட்ட ஆட்சியரின் ஒப்புதலுக்குப் பிறகு வழக்குகள் மாற்றப்பட்டு கணக்கு விடுவிக்கப்படும்.`
                                                             : `Official notice submitted on ${retirementNotice?.requestedAt ? new Date(retirementNotice.requestedAt).toLocaleDateString("en-IN") : "today"} (Reason: ${retirementNotice?.reason || "Official Retirement"}). Active complaints will be reassigned upon executive sanction.`)}
@@ -855,13 +855,13 @@ function ProfileContent() {
                                 <div>
                                     <div style={{ fontWeight: "800", fontSize: "1.05rem", color: "var(--text-main)" }}>
                                         {isCollector
-                                            ? (lang === "ta" ? "IAS மாவட்ட ஆட்சியர் பணி ஓய்வு மனு" : "IAS Collector Superannuation Notice")
+                                            ? (lang === "ta" ? "IAS மாவட்ட ஆட்சியர் பணி ஓய்வு மனு" : "IAS Collector Retirement Notice")
                                             : (lang === "ta" ? "பணி ஓய்வு & கடமை விடுவிப்பு அறிவிப்பு" : "Officer Retirement Notice")}
                                     </div>
                                     <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
                                         {isCollector
-                                            ? (lang === "ta" ? "தலைமைச் செயலர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு · புனித ஜார்ஜ் கோட்டை, சென்னை" : "Official dossier submission to Chief Secretary to Government · Fort St. George, Chennai")
-                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு" : "Official dossier submission to District Collectorate")}
+                                            ? (lang === "ta" ? "தலைமைச் செயலர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு · புனித ஜார்ஜ் கோட்டை, சென்னை" : "Official retirement request to Chief Secretary to Government · Fort St. George, Chennai")
+                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்கான அதிகாரப்பூர்வ மனு" : "Official retirement request to District Collectorate")}
                                     </div>
                                 </div>
                             </div>
@@ -880,8 +880,8 @@ function ProfileContent() {
                                     </div>
                                     <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.4rem" }}>
                                         {isCollector
-                                            ? (lang === "ta" ? "தலைமைச் செயலர் (Chief Secretary) ஒப்புதலுக்காக அனுப்பப்பட்டது." : "IAS dossier dispatched to Chief Secretary to Government for State Executive Sanction.")
-                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது." : "Dossier dispatched to District Collector for executive sanction.")}
+                                            ? (lang === "ta" ? "தலைமைச் செயலர் (Chief Secretary) ஒப்புதலுக்காக அனுப்பப்பட்டது." : "Retirement request sent to Chief Secretary to Government for approval.")
+                                            : (lang === "ta" ? "மாவட்ட ஆட்சியர் ஒப்புதலுக்காக காத்திருக்கிறது." : "Retirement request sent to District Collector for approval.")}
                                     </div>
                                 </div>
                             ) : (
@@ -889,7 +889,7 @@ function ProfileContent() {
                                     {/* Summary Card */}
                                     <div style={{ padding: "0.85rem 1rem", borderRadius: "0.75rem", background: "var(--bg-main)", border: "1px solid var(--border)" }}>
                                         <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: "700", textTransform: "uppercase" }}>
-                                            OFFICER DOSSIER SUMMARY
+                                            OFFICER PROFILE SUMMARY
                                         </div>
                                         <div style={{ fontSize: "0.9rem", fontWeight: "700", color: "var(--text-main)", marginTop: "0.2rem" }}>
                                             {profileData.username} ({profileData.serviceId})
