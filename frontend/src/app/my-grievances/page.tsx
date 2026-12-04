@@ -312,12 +312,17 @@ export default function MyGrievancesPage() {
                                                     style={{
                                                         display: "inline-flex",
                                                         alignItems: "center",
-                                                        gap: "0.25rem",
+                                                        gap: "0.3rem",
+                                                        padding: "0.35rem 0.85rem",
+                                                        borderRadius: "0.55rem",
+                                                        background: "rgba(236, 72, 153, 0.14)",
+                                                        border: "1px solid rgba(236, 72, 153, 0.35)",
                                                         fontSize: "0.78rem",
-                                                        color: "#ec4899",
+                                                        color: "#f472b6",
                                                         fontWeight: "700",
                                                         textDecoration: "none",
-                                                        transition: "opacity 0.2s ease",
+                                                        transition: "all 0.2s ease",
+                                                        whiteSpace: "nowrap",
                                                     }}
                                                 >
                                                     <span>{t("profile_track_btn")}</span>

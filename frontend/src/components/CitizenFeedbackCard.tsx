@@ -164,20 +164,20 @@ export default function CitizenFeedbackCard({
                 )}
             </div>
 
-            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", alignItems: "center" }}>
                 <button
                     type="button"
                     onClick={() => setSatisfied(true)}
                     style={{
-                        flex: "1 1 140px",
-                        padding: "0.55rem 0.9rem",
-                        borderRadius: "0.6rem",
+                        padding: "0.4rem 0.95rem",
+                        borderRadius: "99px",
                         background: satisfied ? "rgba(16, 185, 129, 0.22)" : "rgba(255, 255, 255, 0.04)",
                         border: satisfied ? "1.5px solid #10b981" : "1px solid rgba(255, 255, 255, 0.12)",
                         color: satisfied ? "#6ee7b7" : "var(--text-muted)",
-                        fontWeight: "800",
-                        fontSize: "0.82rem",
+                        fontWeight: "700",
+                        fontSize: "0.78rem",
                         cursor: "pointer",
+                        whiteSpace: "nowrap",
                     }}
                 >
                     👍 Satisfied
@@ -186,15 +186,15 @@ export default function CitizenFeedbackCard({
                     type="button"
                     onClick={() => setSatisfied(false)}
                     style={{
-                        flex: "1 1 140px",
-                        padding: "0.55rem 0.9rem",
-                        borderRadius: "0.6rem",
+                        padding: "0.4rem 0.95rem",
+                        borderRadius: "99px",
                         background: !satisfied ? "rgba(239, 68, 68, 0.22)" : "rgba(255, 255, 255, 0.04)",
                         border: !satisfied ? "1.5px solid #ef4444" : "1px solid rgba(255, 255, 255, 0.12)",
                         color: !satisfied ? "#fca5a5" : "var(--text-muted)",
-                        fontWeight: "800",
-                        fontSize: "0.82rem",
+                        fontWeight: "700",
+                        fontSize: "0.78rem",
                         cursor: "pointer",
+                        whiteSpace: "nowrap",
                     }}
                 >
                     👎 Still Not Fixed
