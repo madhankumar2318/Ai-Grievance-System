@@ -23,7 +23,7 @@ import {
     EmbeddedDirective,
     CitizenFeedbackData,
 } from "@/lib/grievanceUtils";
-import { getTamilNaduRegionForLocation, TamilNaduZone } from "@/lib/indiaGeoData";
+import { DISTRICTS_BY_STATE, getTamilNaduRegionForLocation, getTamilNaduDistrictForLocation, TamilNaduZone } from "@/lib/indiaGeoData";
 import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -174,6 +174,7 @@ export default function ChiefDashboard() {
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved" | "unclaimed" | "disputed">("all");
     const [tableSearch, setTableSearch] = useState("");
+    const [tableDistrict, setTableDistrict] = useState<string>("All");
     const [tableSort, setTableSort] = useState<"urgency" | "newest" | "oldest_unresolved">("urgency");
     const roleDefaultAppliedRef = useRef<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
@@ -461,7 +462,19 @@ export default function ChiefDashboard() {
 
     const actionNeededCount = useMemo(() => roleScopedComplaints.filter(c => isActiveStatus(c.status)).length, [roleScopedComplaints]);
     const unclaimedCount = useMemo(() => roleScopedComplaints.filter(c => isActiveStatus(c.status) && !getClaimInfo(c)).length, [roleScopedComplaints]);
+    const satisfiedCount = useMemo(() => roleScopedComplaints.filter(c => c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === true).length, [roleScopedComplaints]);
     const disputedCount = useMemo(() => roleScopedComplaints.filter(c => c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === false).length, [roleScopedComplaints]);
+
+    const districtOptions = useMemo(() => {
+        const counts: Record<string, number> = {};
+        roleScopedComplaints.forEach(c => {
+            const d = getTamilNaduDistrictForLocation(c.location);
+            if (d) counts[d] = (counts[d] || 0) + 1;
+        });
+        const allTn = DISTRICTS_BY_STATE["Tamil Nadu"] || [];
+        return allTn.map(d => ({ name: d, count: counts[d] || 0 }))
+            .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
+    }, [roleScopedComplaints]);
 
     const filteredComplaints = useMemo(() => {
         const q = tableSearch.trim().toLowerCase();
@@ -471,6 +484,7 @@ export default function ChiefDashboard() {
             if (tableTab === "resolved" && c.status !== "Resolved") return false;
             if (tableTab === "unclaimed" && !(isActiveStatus(c.status) && !getClaimInfo(c))) return false;
             if (tableTab === "disputed" && !(c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === false)) return false;
+            if (tableDistrict !== "All" && getTamilNaduDistrictForLocation(c.location) !== tableDistrict) return false;
             if (!q) return true;
             return (
                 c.id.toLowerCase().includes(q) ||
@@ -500,7 +514,7 @@ export default function ChiefDashboard() {
             if (aPri !== bPri) return aPri - bPri;
             return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         });
-    }, [roleScopedComplaints, tableTab, tableSearch, tableSort]);
+    }, [roleScopedComplaints, tableTab, tableDistrict, tableSearch, tableSort]);
 
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
@@ -753,6 +767,76 @@ export default function ChiefDashboard() {
                         </>
                     )}
                 </div>
+
+                {/* ── CMO Public Satisfaction Pulse (CMO only) ── */}
+                {!loading && chiefRoleKind === "cmo" && total > 0 && (() => {
+                    const totalReviewed = satisfiedCount + disputedCount;
+                    const satPct = totalReviewed > 0 ? Math.round((satisfiedCount / totalReviewed) * 100) : null;
+                    return (
+                        <div className="no-print glass" style={{
+                            padding: "1rem 1.5rem",
+                            borderRadius: "1.15rem",
+                            marginBottom: "2rem",
+                            border: "1px solid rgba(236, 72, 153, 0.28)",
+                            background: "linear-gradient(135deg, rgba(236,72,153,0.08), rgba(99,102,241,0.06))",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            flexWrap: "wrap",
+                            gap: "1rem",
+                        }}>
+                            <div>
+                                <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "#f9a8d4" }}>
+                                    CMO Public Satisfaction Pulse
+                                </div>
+                                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
+                                    Live citizen feedback on resolved grievances across Tamil Nadu
+                                </div>
+                            </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+                                <span style={{
+                                    padding: "0.35rem 0.75rem",
+                                    borderRadius: "99px",
+                                    fontSize: "0.76rem",
+                                    fontWeight: "800",
+                                    background: "rgba(16,185,129,0.16)",
+                                    color: "#34d399",
+                                    border: "1px solid rgba(16,185,129,0.3)",
+                                }}>
+                                    👍 {satisfiedCount} Satisfied
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setTableTab("disputed")}
+                                    style={{
+                                        padding: "0.35rem 0.75rem",
+                                        borderRadius: "99px",
+                                        fontSize: "0.76rem",
+                                        fontWeight: "800",
+                                        background: "rgba(239,68,68,0.16)",
+                                        color: "#fca5a5",
+                                        border: "1px solid rgba(239,68,68,0.35)",
+                                        cursor: "pointer",
+                                    }}
+                                    title="Filter table to Not Fixed / Disputed reviews"
+                                >
+                                    👎 {disputedCount} Not Fixed
+                                </button>
+                                <span style={{
+                                    padding: "0.35rem 0.75rem",
+                                    borderRadius: "99px",
+                                    fontSize: "0.76rem",
+                                    fontWeight: "800",
+                                    background: "rgba(99,102,241,0.16)",
+                                    color: "#a5b4fc",
+                                    border: "1px solid rgba(99,102,241,0.3)",
+                                }}>
+                                    {satPct !== null ? `${satPct}% Approval` : "No reviews yet"}
+                                </span>
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 {/* ── Analytics Charts (Space Pre-allocated & Skeleton Supported) ── */}
                 {loading && complaints.length === 0 ? (
@@ -1085,6 +1169,29 @@ export default function ChiefDashboard() {
                                         />
                                     </div>
                                     <select
+                                        value={tableDistrict}
+                                        onChange={e => setTableDistrict(e.target.value)}
+                                        aria-label="Filter by Tamil Nadu district"
+                                        style={{
+                                            padding: "0.45rem 0.75rem",
+                                            borderRadius: "0.6rem",
+                                            border: tableDistrict !== "All" ? "1px solid #6366f1" : "1px solid var(--border)",
+                                            background: "rgba(15, 23, 42, 0.75)",
+                                            color: tableDistrict !== "All" ? "#a5b4fc" : "var(--text-main)",
+                                            fontSize: "0.78rem",
+                                            fontWeight: "600",
+                                            cursor: "pointer",
+                                            maxWidth: "185px",
+                                        }}
+                                    >
+                                        <option value="All">All Districts</option>
+                                        {districtOptions.map(d => (
+                                            <option key={d.name} value={d.name}>
+                                                {d.count > 0 ? `${d.name} (${d.count})` : d.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select
                                         value={tableSort}
                                         onChange={e => setTableSort(e.target.value as "urgency" | "newest" | "oldest_unresolved")}
                                         aria-label="Sort complaints"
@@ -1129,7 +1236,7 @@ export default function ChiefDashboard() {
                             </p>
                             <button
                                 type="button"
-                                onClick={() => { setTableTab("all"); setTableSearch(""); }}
+                                onClick={() => { setTableTab("all"); setTableDistrict("All"); setTableSearch(""); }}
                                 style={{
                                     padding: "0.45rem 1rem",
                                     borderRadius: "0.6rem",
