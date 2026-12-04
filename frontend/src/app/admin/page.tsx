@@ -130,7 +130,7 @@ export default function AdminDashboard() {
     const [transferSuccessId, setTransferSuccessId] = useState<string | null>(null);
 
     const handleTransferDepartment = async (id: string, newDept: string) => {
-        if (!newDept || transferringId) return;
+        if (isRetiredViewOnly || !newDept || transferringId) return;
         setTransferringId(id);
         try {
             const res = await transferComplaintDepartmentServerAction(id, newDept as any);
@@ -190,6 +190,7 @@ export default function AdminDashboard() {
                 deadlineHours: finalHours,
             };
 
+            if (isRetiredViewOnly) return;
             const res = await issueCollectorDirectiveServerAction(directingComplaint.id, directiveData);
             if (res.success) {
                 setComplaints(prev => prev.map(c => {
@@ -512,6 +513,7 @@ export default function AdminDashboard() {
 
     const handleAssignOfficer = async (complaintId: string, officerEmail: string) => {
         if (!officerEmail || assigningComplaintId) return;
+        if (isRetiredViewOnly) return;
         const target = districtOfficers.find(o => o.email.toLowerCase() === officerEmail.toLowerCase());
         if (!target) return;
 
