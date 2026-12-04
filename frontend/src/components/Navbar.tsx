@@ -510,8 +510,8 @@ function NavbarContent() {
                         </div>
                     )}
 
-                    {/* Language Selector — shown on Citizen/public pages; executive portals use Official English */}
-                    {!isExecutiveRoute && (
+                    {/* Language Selector — shown only for Citizens/public pages; Chief & Authority/Collector portals use Official English */}
+                    {!(isExecutiveRoute || (isLoggedIn && (user?.role === "authority" || user?.role === "chief"))) && (
                     <div style={{ position: "relative" }}>
                         <button
                             onClick={() => {
