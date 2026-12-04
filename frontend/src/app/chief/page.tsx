@@ -7,7 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconShield, IconAward } from "@/components/UiIcons";
+import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconAward } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -175,7 +175,6 @@ export default function ChiefDashboard() {
     const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved" | "unclaimed" | "disputed">("all");
     const [tableSearch, setTableSearch] = useState("");
     const [tableSort, setTableSort] = useState<"urgency" | "newest" | "oldest_unresolved">("urgency");
-    const [dgpSafetyFocus, setDgpSafetyFocus] = useState<boolean>(true);
     const roleDefaultAppliedRef = useRef<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
 
@@ -200,7 +199,6 @@ export default function ChiefDashboard() {
         } else if (chiefRoleKind === "dgp") {
             setTableTab("all");
             setTableSort("urgency");
-            setDgpSafetyFocus(true);
         }
     }, [chiefRoleKind, user?.authorityRole]);
     const toggleRow = (id: string) => setExpandedId(prev => prev === id ? null : id);
@@ -468,11 +466,11 @@ export default function ChiefDashboard() {
     const getFeedbackInfo = (c: ChiefComplaint) => parseEmbeddedTag<CitizenFeedbackData>(c.description || "", "CITIZEN_FEEDBACK");
 
     const roleScopedComplaints = useMemo(() => {
-        if (chiefRoleKind === "dgp" && dgpSafetyFocus) {
+        if (chiefRoleKind === "dgp") {
             return complaints.filter(c => c.category === "Safety" || c.priority === "Critical");
         }
         return complaints;
-    }, [complaints, chiefRoleKind, dgpSafetyFocus]);
+    }, [complaints, chiefRoleKind]);
 
     const actionNeededCount = useMemo(() => roleScopedComplaints.filter(c => isActiveStatus(c.status)).length, [roleScopedComplaints]);
     const unclaimedCount = useMemo(() => roleScopedComplaints.filter(c => isActiveStatus(c.status) && !getClaimInfo(c)).length, [roleScopedComplaints]);
@@ -780,41 +778,6 @@ export default function ChiefDashboard() {
                         </>
                     )}
                 </div>
-
-                {/* ── DGP Safety Focus Banner ── */}
-                {!loading && chiefRoleKind === "dgp" && total > 0 && (
-                    <div className="no-print glass" style={{ padding: "1rem 1.5rem", borderRadius: "1.1rem", marginBottom: "2rem", border: "1px solid rgba(245, 158, 11, 0.35)", background: "linear-gradient(135deg, rgba(245,158,11,0.1), rgba(239,68,68,0.06))", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-                            <IconShield size={20} color="#f59e0b" />
-                            <div>
-                                <div style={{ fontWeight: "800", fontSize: "0.92rem", color: "#fbbf24" }}>
-                                    {dgpSafetyFocus ? "Safety & Emergency Focus Active" : "Showing All State Grievances"}
-                                </div>
-                                <div style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
-                                    {dgpSafetyFocus
-                                        ? `Filtering table to ${roleScopedComplaints.length} Safety & Critical emergency complaints`
-                                        : `Viewing all ${complaints.length} complaints across all departments`}
-                                </div>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => setDgpSafetyFocus(prev => !prev)}
-                            style={{
-                                padding: "0.5rem 1rem",
-                                borderRadius: "0.65rem",
-                                border: "1px solid rgba(245,158,11,0.45)",
-                                background: dgpSafetyFocus ? "rgba(245,158,11,0.2)" : "rgba(255,255,255,0.06)",
-                                color: "#fde68a",
-                                fontSize: "0.78rem",
-                                fontWeight: "800",
-                                cursor: "pointer",
-                            }}
-                        >
-                            {dgpSafetyFocus ? "Show All State Cases" : "Switch to Safety & Emergency Focus"}
-                        </button>
-                    </div>
-                )}
 
                 {/* ── Analytics Charts (Space Pre-allocated & Skeleton Supported) ── */}
                 {loading && complaints.length === 0 ? (
