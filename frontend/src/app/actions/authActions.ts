@@ -1107,6 +1107,31 @@ export async function submitRetirementNoticeServerAction(data: {
     activeRetirementNotices.push(newNotice);
     officerDutyStatusMap.set(email, "pending");
 
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=minimal",
+        },
+        body: JSON.stringify({
+          id: newNotice.id,
+          officer_email: newNotice.officerEmail,
+          officer_name: newNotice.officerName,
+          department: newNotice.department,
+          authority_role: newNotice.authorityRole,
+          service_id: newNotice.serviceId,
+          district: newNotice.district,
+          requested_at: newNotice.requestedAt,
+          effective_date: newNotice.effectiveDate,
+          reason: newNotice.reason,
+          status: newNotice.status,
+        }),
+      });
+    } catch {}
+
     console.log(
       `SECURITY_AUDIT: timestamp=${new Date().toISOString()} event=OFFICER_RETIREMENT_SUBMITTED officer=${email} id=${newNotice.id} effectiveDate=${effectiveDate}`
     );
@@ -1131,6 +1156,37 @@ export async function getRetirementNoticesServerAction(): Promise<{
       return { success: false, notices: [] };
     }
 
+    let allNotices: RetirementNotice[] = [...activeRetirementNotices];
+    try {
+      const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices?select=*&order=requested_at.desc`, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      });
+      if (dbRes.ok) {
+        const dbRows = await dbRes.json();
+        if (Array.isArray(dbRows)) {
+          const mapped: RetirementNotice[] = dbRows.map((r: any) => ({
+            id: r.id,
+            officerEmail: r.officer_email,
+            officerName: r.officer_name,
+            department: r.department,
+            authorityRole: r.authority_role,
+            serviceId: r.service_id,
+            district: r.district,
+            requestedAt: r.requested_at,
+            effectiveDate: r.effective_date,
+            reason: r.reason,
+            status: r.status,
+          }));
+          const seen = new Set(mapped.map(m => m.id));
+          allNotices = [...mapped, ...allNotices.filter(n => !seen.has(n.id))];
+        }
+      }
+    } catch {}
+
     // Chief sees all permitted; authority only sees their own notice
     if (session.user.role === "chief") {
       const chiefRole = (session.user.authorityRole || "").toLowerCase();
@@ -1140,7 +1196,7 @@ export async function getRetirementNoticesServerAction(): Promise<{
         (chiefRole.includes("ias") && !chiefRole.includes("p&ar") && !chiefRole.includes("personnel"));
 
       // Only Chief Secretary (IAS) can access IAS District Collector retirement requests
-      const filtered = activeRetirementNotices.filter(n => {
+      const filtered = allNotices.filter(n => {
         const isCollector = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
         if (isCollector && !isIasChief) return false;
         return true;
@@ -1150,7 +1206,7 @@ export async function getRetirementNoticesServerAction(): Promise<{
     }
 
     const officerEmail = session.user.email.toLowerCase();
-    const ownNotices = activeRetirementNotices.filter(n => n.officerEmail.toLowerCase() === officerEmail);
+    const ownNotices = allNotices.filter(n => n.officerEmail.toLowerCase() === officerEmail);
     return { success: true, notices: ownNotices };
   } catch (err) {
     console.error("Error fetching retirement notices:", err);
@@ -1218,6 +1274,17 @@ export async function processRetirementNoticeServerAction(data: {
     }
 
     notice.status = data.decision;
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices?id=eq.${encodeURIComponent(data.noticeId)}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({ status: data.decision }),
+      });
+    } catch {}
     notice.decisionDate = new Date().toISOString();
     notice.decisionBy = session.user.role === "chief"
       ? `${session.user.username} (Chief Secretary to Government)`
