@@ -72,7 +72,6 @@ const selectStyle = (error?: boolean): React.CSSProperties => ({
 const CHIEF_DESIGNATIONS = [
     { id: "cs", title: "Chief Secretary to Government (IAS)", icon: "🏛️" },
     { id: "cmo", title: "Special Secretary — Chief Minister's Grievance Cell (CMO)", icon: "⭐" },
-    { id: "par", title: "Principal Secretary — Personnel & Administrative Reforms (P&AR)", icon: "📜" },
     { id: "dgp", title: "Director General of Police / State Command (DGP)", icon: "🛡️" },
     { id: "vig", title: "State Grievance Redressal / Vigilance Commissioner", icon: "⚖️" },
 ];
