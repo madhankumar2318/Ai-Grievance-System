@@ -7,7 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconShield, IconUsers, IconAward } from "@/components/UiIcons";
+import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconShield, IconAward } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -179,10 +179,9 @@ export default function ChiefDashboard() {
     const roleDefaultAppliedRef = useRef<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
 
-    type ChiefRoleKind = "cs" | "cmo" | "par" | "dgp" | "vig";
+    type ChiefRoleKind = "cs" | "cmo" | "dgp" | "vig";
     const chiefRoleKind: ChiefRoleKind = useMemo(() => {
         const r = (user?.authorityRole || "").toLowerCase();
-        if (r.includes("p&ar") || r.includes("personnel")) return "par";
         if (r.includes("dgp") || r.includes("police")) return "dgp";
         if (r.includes("vigilance") || r.includes("ombudsman")) return "vig";
         if (r.includes("cmo") || r.includes("chief minister")) return "cmo";
@@ -192,10 +191,7 @@ export default function ChiefDashboard() {
     useEffect(() => {
         if (!user?.authorityRole || roleDefaultAppliedRef.current === chiefRoleKind) return;
         roleDefaultAppliedRef.current = chiefRoleKind;
-        if (chiefRoleKind === "par") {
-            setTableTab("unclaimed");
-            setTableSort("urgency");
-        } else if (chiefRoleKind === "vig") {
+        if (chiefRoleKind === "vig") {
             setTableTab("all");
             setTableSort("oldest_unresolved");
         } else if (chiefRoleKind === "cmo") {
@@ -482,35 +478,6 @@ export default function ChiefDashboard() {
     const unclaimedCount = useMemo(() => roleScopedComplaints.filter(c => isActiveStatus(c.status) && !getClaimInfo(c)).length, [roleScopedComplaints]);
     const disputedCount = useMemo(() => roleScopedComplaints.filter(c => c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === false).length, [roleScopedComplaints]);
 
-    // P&AR live staffing telemetry: unassigned backlog by department + active officer workload
-    const parStaffingData = useMemo(() => {
-        const deptUnclaimed: Record<string, number> = {};
-        const officerLoad: Record<string, { name: string; department: string; count: number }> = {};
-
-        complaints.forEach(c => {
-            if (!isActiveStatus(c.status)) return;
-            const claim = getClaimInfo(c);
-            if (!claim) {
-                deptUnclaimed[c.category] = (deptUnclaimed[c.category] || 0) + 1;
-            } else {
-                const key = claim.officerEmail || claim.officerName;
-                if (!officerLoad[key]) {
-                    officerLoad[key] = {
-                        name: claim.officerName || claim.officerEmail || "Assigned Officer",
-                        department: c.category,
-                        count: 0,
-                    };
-                }
-                officerLoad[key].count += 1;
-            }
-        });
-
-        return {
-            unclaimedByDept: Object.entries(deptUnclaimed).sort(([, a], [, b]) => b - a),
-            activeOfficers: Object.values(officerLoad).sort((a, b) => b.count - a.count),
-        };
-    }, [complaints]);
-
     const filteredComplaints = useMemo(() => {
         const q = tableSearch.trim().toLowerCase();
         const list = roleScopedComplaints.filter(c => {
@@ -579,9 +546,7 @@ export default function ChiefDashboard() {
                             <div>
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.74rem", fontWeight: "800" }}>
                                     <span>
-                                        {chiefRoleKind === "par"
-                                            ? "Government of Tamil Nadu · P&AR Staffing & Administrative Command"
-                                            : chiefRoleKind === "dgp"
+                                        {chiefRoleKind === "dgp"
                                             ? "Government of Tamil Nadu · DGP Law & Order Command"
                                             : chiefRoleKind === "vig"
                                             ? "Government of Tamil Nadu · Vigilance & Redressal Audit"
@@ -594,9 +559,7 @@ export default function ChiefDashboard() {
                                 </div>
                             </div>
                             <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0, lineHeight: 1.15, fontWeight: "900" }}>
-                                {chiefRoleKind === "par"
-                                    ? "P&AR Staffing & Allocation Hub"
-                                    : chiefRoleKind === "dgp"
+                                {chiefRoleKind === "dgp"
                                     ? "Police & Public Safety Command"
                                     : chiefRoleKind === "vig"
                                     ? "Vigilance & Redressal Audit"
@@ -620,9 +583,7 @@ export default function ChiefDashboard() {
                                 )}
                             </div>
                             <p style={{ color: "var(--text-muted)", fontSize: "0.84rem", margin: 0, lineHeight: 1.5 }}>
-                                {chiefRoleKind === "par"
-                                    ? "Spot unassigned complaints, department staffing gaps, and active officer workloads across Tamil Nadu"
-                                    : chiefRoleKind === "dgp"
+                                {chiefRoleKind === "dgp"
                                     ? "Focused on Safety, Law & Order, and Critical emergency grievances across Tamil Nadu"
                                     : chiefRoleKind === "vig"
                                     ? "Monitoring longest-delayed complaints and citizen dissatisfaction across Tamil Nadu"
@@ -820,75 +781,7 @@ export default function ChiefDashboard() {
                     )}
                 </div>
 
-                {/* ── Role-Specific Spotlight Panels (P&AR / DGP) ── */}
-                {!loading && chiefRoleKind === "par" && total > 0 && (
-                    <div className="no-print" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem", marginBottom: "2.5rem" }}>
-                        {/* Left: Short-Staffed / Unclaimed Backlog by Department */}
-                        <div className="glass" style={{ padding: "1.5rem", borderRadius: "1.25rem", border: "1px solid rgba(245, 158, 11, 0.3)", background: "linear-gradient(135deg, rgba(245,158,11,0.06), rgba(15,23,42,0.5))" }}>
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.9rem" }}>
-                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "800", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                    <IconUsers size={17} color="#f59e0b" />
-                                    <span>Unclaimed Backlog by Department</span>
-                                </h3>
-                                <span style={{ fontSize: "0.74rem", fontWeight: "800", padding: "0.2rem 0.6rem", borderRadius: "99px", background: "rgba(245,158,11,0.16)", color: "#fbbf24" }}>
-                                    {unclaimedCount} unassigned
-                                </span>
-                            </div>
-                            {parStaffingData.unclaimedByDept.length > 0 ? (
-                                <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-                                    {parStaffingData.unclaimedByDept.map(([dept, cnt]) => (
-                                        <div key={dept} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.55rem 0.8rem", borderRadius: "0.65rem", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)" }}>
-                                            <span style={{ fontSize: "0.84rem", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
-                                                <span style={{ width: 8, height: 8, borderRadius: "50%", background: CATEGORY_COLORS[dept] || "#f59e0b" }} />
-                                                {dept}
-                                            </span>
-                                            <span style={{ fontSize: "0.78rem", fontWeight: "800", color: "#fbbf24" }}>
-                                                {cnt} unassigned {cnt === 1 ? "complaint" : "complaints"}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p style={{ margin: 0, fontSize: "0.82rem", color: "#34d399", fontWeight: "600" }}>
-                                    All active complaints are currently claimed by officers.
-                                </p>
-                            )}
-                        </div>
-
-                        {/* Right: Active Officer Workload */}
-                        <div className="glass" style={{ padding: "1.5rem", borderRadius: "1.25rem", border: "1px solid rgba(99, 102, 241, 0.3)", background: "linear-gradient(135deg, rgba(99,102,241,0.06), rgba(15,23,42,0.5))" }}>
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "0.9rem" }}>
-                                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "800", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                    <IconAward size={17} color="#818cf8" />
-                                    <span>Who Is Working On What</span>
-                                </h3>
-                                <span style={{ fontSize: "0.74rem", fontWeight: "800", padding: "0.2rem 0.6rem", borderRadius: "99px", background: "rgba(99,102,241,0.16)", color: "#a5b4fc" }}>
-                                    {parStaffingData.activeOfficers.length} active officers
-                                </span>
-                            </div>
-                            {parStaffingData.activeOfficers.length > 0 ? (
-                                <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", maxHeight: "210px", overflowY: "auto" }}>
-                                    {parStaffingData.activeOfficers.map((off) => (
-                                        <div key={off.name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0.55rem 0.8rem", borderRadius: "0.65rem", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)" }}>
-                                            <div>
-                                                <div style={{ fontSize: "0.84rem", fontWeight: "700", color: "var(--text-main)" }}>{off.name}</div>
-                                                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{off.department}</div>
-                                            </div>
-                                            <span style={{ fontSize: "0.78rem", fontWeight: "800", color: "#a5b4fc", whiteSpace: "nowrap" }}>
-                                                {off.count} active {off.count === 1 ? "case" : "cases"}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                                    No officers currently have active claimed complaints.
-                                </p>
-                            )}
-                        </div>
-                    </div>
-                )}
-
+                {/* ── DGP Safety Focus Banner ── */}
                 {!loading && chiefRoleKind === "dgp" && total > 0 && (
                     <div className="no-print glass" style={{ padding: "1rem 1.5rem", borderRadius: "1.1rem", marginBottom: "2rem", border: "1px solid rgba(245, 158, 11, 0.35)", background: "linear-gradient(135deg, rgba(245,158,11,0.1), rgba(239,68,68,0.06))", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
@@ -1199,7 +1092,7 @@ export default function ChiefDashboard() {
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
                                     {([
                                         { key: "all", label: `All (${roleScopedComplaints.length})`, accent: "#6366f1", show: true },
-                                        { key: "unclaimed", label: `Unclaimed (${unclaimedCount})`, accent: "#f59e0b", show: chiefRoleKind === "par" || unclaimedCount > 0 },
+                                        { key: "unclaimed", label: `Unclaimed (${unclaimedCount})`, accent: "#f59e0b", show: unclaimedCount > 0 },
                                         { key: "action", label: `Action Needed (${actionNeededCount})`, accent: "#f59e0b", show: true },
                                         { key: "critical", label: `Critical (${roleScopedComplaints.filter(c => c.priority === "Critical").length})`, accent: "#ef4444", show: true },
                                         { key: "disputed", label: `Unhappy / Disputed (${disputedCount})`, accent: "#ef4444", show: chiefRoleKind === "vig" || disputedCount > 0 },
@@ -1374,25 +1267,6 @@ export default function ChiefDashboard() {
                                                                     <CitizenReviewPill description={c.description} status={c.status} />
                                                                 </div>
                                                             )}
-                                                            {chiefRoleKind === "par" && isActiveStatus(c.status) && (() => {
-                                                                const rowClaim = getClaimInfo(c);
-                                                                return (
-                                                                    <div style={{ marginTop: "0.28rem" }}>
-                                                                        <span style={{
-                                                                            fontSize: "0.68rem",
-                                                                            fontWeight: "700",
-                                                                            padding: "0.14rem 0.5rem",
-                                                                            borderRadius: "99px",
-                                                                            background: rowClaim ? "rgba(99,102,241,0.16)" : "rgba(245,158,11,0.16)",
-                                                                            color: rowClaim ? "#a5b4fc" : "#fbbf24",
-                                                                            border: rowClaim ? "1px solid rgba(99,102,241,0.35)" : "1px solid rgba(245,158,11,0.35)",
-                                                                            whiteSpace: "nowrap",
-                                                                        }}>
-                                                                            {rowClaim ? `Officer: ${rowClaim.officerName}` : "Unassigned"}
-                                                                        </span>
-                                                                    </div>
-                                                                );
-                                                            })()}
                                                         </td>
                                                         <td style={{ padding: "1rem 1.25rem", fontSize: "0.8rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>{c.date}</td>
                                                     </tr>
