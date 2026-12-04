@@ -424,6 +424,7 @@ function ProfileContent() {
                                 <span>{t("profile_change_pw")}</span>
                             </button>
 
+                            {dutyStatus !== "retired" && (
                             <button
                                 onClick={handleOpenEdit}
                                 style={{
@@ -443,6 +444,7 @@ function ProfileContent() {
                             >
                                 <span>{t("profile_edit_btn")}</span>
                             </button>
+                            )}
                         </div>
                     </div>
 
@@ -505,9 +507,11 @@ function ProfileContent() {
                                     <h1 style={{ fontWeight: "800", fontSize: "1.5rem", margin: 0 }}>
                                         {profileData.username || (user.role === "user" ? "Citizen" : "Authority Officer")}
                                     </h1>
+                                    {dutyStatus !== "retired" && (
                                     <button onClick={handleOpenEdit} title="Edit details" style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: "0.9rem", color: "var(--text-muted)" }}>
                                         ✏️
                                     </button>
+                                    )}
                                 </div>
                                 <div style={{ fontSize: "0.9rem", color: cfg.color, fontWeight: "700", marginTop: "0.2rem" }}>
                                     {user.role === "user" ? t("profile_resident_title") : profileData.authorityRole}
