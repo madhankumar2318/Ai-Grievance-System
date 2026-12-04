@@ -1209,13 +1209,18 @@ export async function getRetirementNoticesServerAction(): Promise<{
     const isCollector = session.user.role === "authority" && (authRoleLower.includes("collector") || authRoleLower.includes("magistrate"));
     if (isCollector) {
       const collectorDistrict = (session.user.district || "").toLowerCase().trim();
+      const seenEmails = new Set<string>();
       const subordinateNotices = allNotices.filter(n => {
+        if (n.status !== "pending") return false;
         const nRole = (n.authorityRole || "").toLowerCase();
         if (nRole.includes("collector") || nRole.includes("magistrate")) return false;
         if (collectorDistrict && n.district) {
           const nDist = n.district.toLowerCase();
-          return nDist.includes(collectorDistrict) || collectorDistrict.includes(nDist);
+          if (!(nDist.includes(collectorDistrict) || collectorDistrict.includes(nDist))) return false;
         }
+        const emailKey = n.officerEmail.toLowerCase();
+        if (seenEmails.has(emailKey)) return false;
+        seenEmails.add(emailKey);
         return true;
       });
       return { success: true, notices: subordinateNotices };
@@ -1255,6 +1260,37 @@ export async function processRetirementNoticeServerAction(data: {
     }
 
     let notice = activeRetirementNotices.find(n => n.id === data.noticeId);
+    if (!notice) {
+      try {
+        const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices?id=eq.${encodeURIComponent(data.noticeId)}&limit=1`, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          cache: "no-store",
+        });
+        if (dbRes.ok) {
+          const rows = await dbRes.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const r = rows[0];
+            notice = {
+              id: r.id,
+              officerEmail: r.officer_email,
+              officerName: r.officer_name,
+              department: r.department,
+              authorityRole: r.authority_role,
+              serviceId: r.service_id,
+              district: r.district,
+              requestedAt: r.requested_at,
+              effectiveDate: r.effective_date,
+              reason: r.reason,
+              status: r.status,
+            };
+            activeRetirementNotices.push(notice);
+          }
+        }
+      } catch {}
+    }
     if (!notice && data.officerEmail) {
       notice = {
         id: data.noticeId,
