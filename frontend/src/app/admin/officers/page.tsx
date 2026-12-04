@@ -317,8 +317,24 @@ export default function DistrictOfficersPage() {
     const [retirementNotices, setRetirementNotices] = useState<RetirementNotice[]>([]);
     const [processingNoticeId, setProcessingNoticeId] = useState<string | null>(null);
     const [sanctionSuccessMsg, setSanctionSuccessMsg] = useState<string | null>(null);
+    const [isRetiredViewOnly, setIsRetiredViewOnly] = useState(false);
+
+    useEffect(() => {
+        if (!user?.email) return;
+        const emailLower = user.email.toLowerCase();
+        if (typeof window !== "undefined" && localStorage.getItem(`gs_officer_duty_${emailLower}`) === "retired") {
+            setIsRetiredViewOnly(true);
+            return;
+        }
+        getRetirementNoticesServerAction().then(res => {
+            if (res.success && res.notices?.some(n => n.officerEmail.toLowerCase() === emailLower && n.status === "approved")) {
+                setIsRetiredViewOnly(true);
+            }
+        }).catch(() => {});
+    }, [user?.email]);
 
     const handleProcessRetirement = async (noticeId: string, decision: "approved" | "rejected") => {
+        if (isRetiredViewOnly) return;
         setProcessingNoticeId(noticeId);
         try {
             const targetNotice = retirementNotices.find(n => n.id === noticeId);
@@ -376,6 +392,10 @@ export default function DistrictOfficersPage() {
     };
 
     const handleExecuteTransfer = async (e: React.FormEvent) => {
+        if (isRetiredViewOnly) {
+            e.preventDefault();
+            return;
+        }
         e.preventDefault();
         if (!selectedOfficerForTransfer) return;
         setTransferLoading(true);
@@ -663,6 +683,30 @@ export default function DistrictOfficersPage() {
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
             <div className="container officers-container" style={{ padding: "2rem 1.25rem 4rem", maxWidth: "1250px", width: "100%", margin: "0 auto", overflowX: "hidden", boxSizing: "border-box" }}>
+
+                {/* ── Retired View-Only Banner ── */}
+                {isRetiredViewOnly && (
+                    <div style={{
+                        background: "linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1))",
+                        border: "1px solid rgba(245, 158, 11, 0.45)",
+                        borderRadius: "0.9rem",
+                        padding: "0.95rem 1.25rem",
+                        marginBottom: "1.5rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.75rem",
+                    }}>
+                        <span style={{ fontSize: "1.3rem" }}>🎖️</span>
+                        <div>
+                            <div style={{ fontWeight: "800", fontSize: "0.9rem", color: "#fbbf24" }}>
+                                Retired — View-Only Mode
+                            </div>
+                            <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
+                                Your official retirement has been approved. You can review the officer roster, while transfers and retirement approvals are disabled.
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* ── Security Isolation Check: Only Collector / Chief ── */}
                 {!isDistrictHead ? (

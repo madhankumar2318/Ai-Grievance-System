@@ -10,6 +10,7 @@ import {
     getOfficerTransferRecordServerAction,
     acknowledgeTransferNoticeServerAction,
     getChiefDirectivesServerAction,
+    getRetirementNoticesServerAction,
     RegisteredOfficer,
     OfficerTransferRecord,
     ChiefDirective,
@@ -94,6 +95,21 @@ export default function AdminDashboard() {
     const { user } = useAuth();
     const [complaints, setComplaints] = useState<AdminComplaint[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isRetiredViewOnly, setIsRetiredViewOnly] = useState(false);
+
+    useEffect(() => {
+        if (!user?.email) return;
+        const emailLower = user.email.toLowerCase();
+        if (typeof window !== "undefined" && localStorage.getItem(`gs_officer_duty_${emailLower}`) === "retired") {
+            setIsRetiredViewOnly(true);
+            return;
+        }
+        getRetirementNoticesServerAction().then(res => {
+            if (res.success && res.notices?.some(n => n.officerEmail.toLowerCase() === emailLower && n.status === "approved")) {
+                setIsRetiredViewOnly(true);
+            }
+        }).catch(() => {});
+    }, [user?.email]);
     const [filter, setFilter] = useState("All");
     const [departmentFilter, setDepartmentFilter] = useState("All");
     const [priorityFilter, setPriorityFilter] = useState("All");
@@ -466,7 +482,7 @@ export default function AdminDashboard() {
     };
 
     const handleClaimComplaint = async (id: string) => {
-        if (claimingId) return;
+        if (isRetiredViewOnly || claimingId) return;
         setClaimingId(id);
         try {
             const res = await claimComplaintServerAction(id);
@@ -779,6 +795,30 @@ export default function AdminDashboard() {
     return (
         <ProtectedRoute allowedRoles={["authority", "chief"]}>
             <main className="container section admin-main-container">
+
+                {/* ── Retired View-Only Banner ── */}
+                {isRetiredViewOnly && (
+                    <div style={{
+                        background: "linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(16, 185, 129, 0.1))",
+                        border: "1px solid rgba(245, 158, 11, 0.45)",
+                        borderRadius: "0.9rem",
+                        padding: "0.95rem 1.25rem",
+                        marginBottom: "1.5rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.75rem",
+                    }}>
+                        <span style={{ fontSize: "1.3rem" }}>🎖️</span>
+                        <div>
+                            <div style={{ fontWeight: "800", fontSize: "0.9rem", color: "#fbbf24" }}>
+                                Retired — View-Only Mode
+                            </div>
+                            <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
+                                Your official retirement has been approved. You can review district records, while case actions are disabled.
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* ── Official Inter-District Transfer Notification ── */}
                 {transferNotice && !isTransferDismissed && (
