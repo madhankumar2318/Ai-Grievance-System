@@ -1205,6 +1205,22 @@ export async function getRetirementNoticesServerAction(): Promise<{
       return { success: true, notices: filtered };
     }
 
+    const authRoleLower = (session.user.authorityRole || "").toLowerCase();
+    const isCollector = session.user.role === "authority" && (authRoleLower.includes("collector") || authRoleLower.includes("magistrate"));
+    if (isCollector) {
+      const collectorDistrict = (session.user.district || "").toLowerCase().trim();
+      const subordinateNotices = allNotices.filter(n => {
+        const nRole = (n.authorityRole || "").toLowerCase();
+        if (nRole.includes("collector") || nRole.includes("magistrate")) return false;
+        if (collectorDistrict && n.district) {
+          const nDist = n.district.toLowerCase();
+          return nDist.includes(collectorDistrict) || collectorDistrict.includes(nDist);
+        }
+        return true;
+      });
+      return { success: true, notices: subordinateNotices };
+    }
+
     const officerEmail = session.user.email.toLowerCase();
     const ownNotices = allNotices.filter(n => n.officerEmail.toLowerCase() === officerEmail);
     return { success: true, notices: ownNotices };
