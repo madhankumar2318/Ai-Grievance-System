@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
+import { IconLandmark, IconFileText, IconAward, IconSearch, IconBarChart, IconPhone } from "@/components/UiIcons";
 import { getComplaintsServerAction, DbComplaintRecord } from "@/app/actions/complaintActions";
 import {
     getAllCollectorsServerAction,
@@ -595,7 +596,7 @@ export default function ChiefCollectorsRosterPage() {
                                     transition: "all 0.2s ease",
                                 }}
                             >
-                                <span>📜</span>
+                                <IconFileText size={15} color="#f9a8d4" />
                                 <span>{`Sent Directives (${sentDirectives.length})`}</span>
                             </button>
 
@@ -673,12 +674,13 @@ export default function ChiefCollectorsRosterPage() {
                                 boxShadow: "0 8px 24px rgba(236, 72, 153, 0.25)",
                                 flexShrink: 0,
                             }}>
-                                🏛️
+                                <IconLandmark size={30} color="#f472b6" />
                             </div>
                             <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.85rem", borderRadius: "99px", background: "rgba(236, 72, 153, 0.12)", border: "1px solid rgba(236, 72, 153, 0.3)", color: "#f472b6", fontSize: "0.75rem", fontWeight: "800", width: "fit-content" }}>
-                                    <span>
-                                        🏛️ Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)
+                                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                                        <IconLandmark size={13} color="#f472b6" />
+                                        Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)
                                     </span>
                                     <span style={{ color: "rgba(236, 72, 153, 0.4)" }}>|</span>
                                     <span style={{ color: "#fca5a5" }}>
@@ -689,8 +691,9 @@ export default function ChiefCollectorsRosterPage() {
                                     Tamil Nadu 38 District Collectors Directory
                                 </h1>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.86rem", marginTop: "0.15rem" }}>
-                                    <span style={{ color: "var(--text-main)", fontWeight: "800" }}>
-                                        🎖️ {user?.username || "Chief Secretary to Government"}
+                                    <span style={{ color: "var(--text-main)", fontWeight: "800", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                                        <IconAward size={15} color="#ec4899" />
+                                        {user?.username || "Chief Secretary to Government"}
                                     </span>
                                     <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>·</span>
                                     <span style={{ color: "#ec4899", fontWeight: "700", fontSize: "0.8rem", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.25)", padding: "0.15rem 0.6rem", borderRadius: "6px" }}>
@@ -867,8 +870,8 @@ export default function ChiefCollectorsRosterPage() {
                                         boxSizing: "border-box",
                                     }}
                                 />
-                                <span style={{ position: "absolute", left: "0.95rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-faint)", fontSize: "0.95rem" }}>
-                                    🔍
+                                <span style={{ position: "absolute", left: "0.95rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-faint)", display: "inline-flex" }}>
+                                    <IconSearch size={15} />
                                 </span>
                             </div>
 
@@ -964,7 +967,7 @@ export default function ChiefCollectorsRosterPage() {
                                         {/* District & Region Bar */}
                                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem" }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                                <span style={{ fontSize: "1.2rem" }}>🏛️</span>
+                                                <IconLandmark size={18} color="#94a3b8" />
                                                 <h3 style={{ margin: 0, fontSize: "1.25rem", fontWeight: "900", color: "#ffffff" }}>
                                                     {card.district}
                                                 </h3>
@@ -1266,7 +1269,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
                                             >
-                                                <span>📊</span>
+                                                <IconBarChart size={14} color="#a5b4fc" />
                                                 <span>{`Grievances (${card.stats.total})`}</span>
                                             </button>
 
@@ -1291,7 +1294,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.25)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.15)"; }}
                                             >
-                                                <span>📜</span>
+                                                <IconFileText size={14} color="#f472b6" />
                                                 <span>Directive</span>
                                             </button>
 
@@ -1317,7 +1320,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.25)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.14)"; }}
                                             >
-                                                <span>📞</span>
+                                                <IconPhone size={13} color="#34d399" />
                                                 <span>Call</span>
                                             </a>
                                         </div>

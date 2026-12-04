@@ -7,6 +7,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useLang, LANGUAGE_NAMES, Language } from "@/context/LanguageContext";
 import { useState, useEffect, Suspense } from "react";
 import { getOfficerNotificationsServerAction } from "@/app/actions/complaintActions";
+import { IconScale, IconShield, IconUsers, IconLandmark, IconBell, IconGlobe } from "@/components/UiIcons";
 
 const ROLE_BADGE = {
     user: { label: "Citizen", labelKey: "role_citizen" as const, color: "#6366f1", bg: "#6366f115" },
@@ -264,7 +265,7 @@ function NavbarContent() {
                     }}
                         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.12) rotate(-5deg)"; }}
                         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1) rotate(0deg)"; }}
-                    >⚖</div>
+                    ><IconScale size={18} color="#ffffff" /></div>
                     <span className="brand-name">
                         AI Grievance <span className="gradient-text">System</span>
                     </span>
@@ -278,9 +279,9 @@ function NavbarContent() {
                         <div className="desktop-nav-links" style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
                             {user?.role === "authority" && (
                                 <>
-                                    <NavLink href="/admin" active={isActive("/admin")}>🛡️ {t("nav_authority_portal")}</NavLink>
+                                    <NavLink href="/admin" active={isActive("/admin")}><span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><IconShield size={15} /> {t("nav_authority_portal")}</span></NavLink>
                                     {isDistrictHead && (
-                                        <NavLink href="/admin/officers" active={isActive("/admin/officers")}>👥 {t("nav_district_officers")}</NavLink>
+                                        <NavLink href="/admin/officers" active={isActive("/admin/officers")}><span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><IconUsers size={15} /> {t("nav_district_officers")}</span></NavLink>
                                     )}
                                 </>
                             )}
@@ -289,7 +290,7 @@ function NavbarContent() {
                                     <NavLink href="/chief" active={isActive("/chief")}>⭐ {t("nav_chief")}</NavLink>
                                     {canViewCollectors && (
                                         <NavLink href="/chief/collectors" active={isActive("/chief/collectors")}>
-                                            🏛️ {lang === "ta" ? "38 மாவட்ட ஆட்சியர்கள்" : "38 District Collectors"}
+                                            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><IconLandmark size={15} /> {lang === "ta" ? "38 மாவட்ட ஆட்சியர்கள்" : "38 District Collectors"}</span>
                                         </NavLink>
                                     )}
                                 </>
@@ -321,7 +322,7 @@ function NavbarContent() {
                                 onMouseLeave={e => { if (!showNotifMenu) { (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; (e.currentTarget as HTMLElement).style.color = "var(--text-muted)"; } }}
                             >
                                 <span style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", lineHeight: 1 }}>
-                                    🔔
+                                    <IconBell size={17} />
                                     {/* Badge */}
                                     {hasUnread && (
                                         <span style={{
@@ -529,7 +530,7 @@ function NavbarContent() {
                             }}
                             title="Change Language"
                         >
-                            🌐 <span className="lang-btn-text">{LANGUAGE_NAMES[lang]}</span>
+                            <IconGlobe size={15} /> <span className="lang-btn-text">{LANGUAGE_NAMES[lang]}</span>
                             <span style={{ fontSize: "0.6rem", color: "var(--text-muted)" }}>▾</span>
                         </button>
                         {showLangMenu && (

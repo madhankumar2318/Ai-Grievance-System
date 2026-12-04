@@ -11,6 +11,7 @@ import { analyzePhotoServerAction } from "@/app/actions/analyzePhoto";
 import { submitComplaintServerAction } from "@/app/actions/submitComplaint";
 import { reverseGeocodeServerAction } from "@/app/actions/geoActions";
 import { DISTRICTS_BY_STATE, getTownsForDistrict } from "@/lib/indiaGeoData";
+import { IconMail, IconMapPin, IconCamera, IconPaperclip } from "@/components/UiIcons";
 
 interface MediaFile { name: string; type: string; url: string; size: number; file?: File; }
 interface GpsCoords { lat: number; lng: number; accuracy: number; }
@@ -886,8 +887,9 @@ export default function Home() {
 
                 {/* Email (optional) */}
                 <div>
-                  <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: "600", fontSize: "0.9rem" }}>
-                    📧 {lang === "ta" ? "மின்னஞ்சல்" : "Email"}{" "}
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.5rem", fontWeight: "600", fontSize: "0.9rem" }}>
+                    <IconMail size={15} color="#818cf8" />
+                    <span>{lang === "ta" ? "மின்னஞ்சல்" : "Email"}</span>{" "}
                     <span style={{ color: "var(--text-muted)", fontWeight: "400", fontSize: "0.8rem" }}>
                       {lang === "ta" ? "(விருப்பம் — நிலை அறிவிப்புகளுக்கு)" : "(optional — for status notifications)"}
                     </span>
@@ -949,7 +951,7 @@ export default function Home() {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", background: "rgba(255, 255, 255, 0.02)", padding: "1.1rem", borderRadius: "1rem", border: "1px solid var(--border)" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                     <label style={{ fontWeight: "700", fontSize: "0.95rem", display: "flex", alignItems: "center", gap: "0.45rem", margin: 0 }}>
-                      <span>📍</span>
+                      <IconMapPin size={16} color="#ec4899" />
                       <span>{t("form_location")}</span>
                     </label>
                   </div>
@@ -1066,7 +1068,7 @@ export default function Home() {
                   <button type="button" disabled={mediaFiles.length >= 5} onClick={() => setShowGpsCamera(true)}
                     style={{ marginTop: "0.75rem", width: "100%", padding: "0.85rem 1rem", borderRadius: "0.75rem", border: "none", background: "linear-gradient(135deg, #6366f1, #ec4899)", color: "white", fontWeight: "700", fontSize: "0.85rem", cursor: mediaFiles.length >= 5 ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", opacity: mediaFiles.length >= 5 ? 0.5 : 1, transition: "var(--transition)", boxShadow: "0 4px 15px rgba(99,102,241,0.3)", whiteSpace: "nowrap", overflow: "hidden" }}
                   >
-                    <span>📍📷</span>
+                    <IconCamera size={16} color="#ffffff" />
                     <span>{lang === "ta" ? "GPS கேமரா திறக்கவும்" : "Open GPS Camera"}</span>
                     <span className="gps-btn-long">&mdash; {lang === "ta" ? "இடக் குறியீட்டுடன் புகைப்படம் எடுக்கவும்" : "Capture Photo with Location Tag"}</span>
                   </button>
@@ -1082,7 +1084,7 @@ export default function Home() {
                     onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--primary)")}
                     onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
                   >
-                    <div style={{ fontSize: "1.5rem", marginBottom: "0.35rem" }}>📎</div>
+                    <div style={{ marginBottom: "0.45rem", display: "flex", justifyContent: "center" }}><IconPaperclip size={22} color="#818cf8" /></div>
                     <p style={{ margin: 0, fontWeight: "600", fontSize: "0.8rem", color: "var(--text-main)" }}>{lang === "ta" ? "புகைப்படங்கள் / வீடியோக்களை கிளிக் செய்து அல்லது இழுத்து விடவும்" : "Click or drag & drop photos / videos"}</p>
                     <p style={{ margin: "0.2rem 0 0", fontSize: "0.7rem" }}>{lang === "ta" ? "JPG, PNG, WEBP, MP4, MOV — 25MB வரை (அதிகபட்சம் 5 கோப்புகள்)" : "JPG, PNG, WEBP, MP4, MOV — up to 25MB (Max 5 files)"}</p>
                   </div>

@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getUserComplaintsServerAction } from "@/app/actions/complaintActions";
 import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
-import { IconTotal, IconResolved, IconPending } from "@/components/KpiVectorIcons";
+import { IconTotal, IconResolved, IconPending, IconInProgress } from "@/components/KpiVectorIcons";
+import { IconFileText, IconInbox, IconCalendar } from "@/components/UiIcons";
 
 function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
     return (
@@ -135,7 +136,7 @@ export default function MyGrievancesPage() {
                     {/* Dedicated Page Header: Standalone Grievance Redressal Dashboard */}
                     <div style={{ marginBottom: "1.5rem" }}>
                         <h1 style={{ fontWeight: "800", fontSize: "1.6rem", margin: "0 0 0.35rem 0", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                            <span>📋</span>
+                            <IconFileText size={22} color="#818cf8" />
                             <span>{t("tab_grievances")}</span>
                         </h1>
                         <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", margin: 0 }}>
@@ -159,10 +160,10 @@ export default function MyGrievancesPage() {
                         flexWrap: "wrap",
                     }}>
                         {[
-                            { key: "All", label: t("filter_all"), count: complaints.length, icon: "📋" },
-                            { key: "Pending", label: t("admin_pending"), count: pending, icon: "⏳" },
-                            { key: "In Progress", label: t("admin_in_progress"), count: inProgress, icon: "⚙️" },
-                            { key: "Resolved", label: t("admin_resolved"), count: resolved, icon: "✅" },
+                            { key: "All", label: t("filter_all"), count: complaints.length, icon: <IconTotal size={14} color="currentColor" /> },
+                            { key: "Pending", label: t("admin_pending"), count: pending, icon: <IconPending size={14} color="currentColor" /> },
+                            { key: "In Progress", label: t("admin_in_progress"), count: inProgress, icon: <IconInProgress size={14} color="currentColor" /> },
+                            { key: "Resolved", label: t("admin_resolved"), count: resolved, icon: <IconResolved size={14} color="currentColor" /> },
                         ].map(filter => {
                             const isSelected = statusFilter === filter.key;
                             return (
@@ -215,12 +216,12 @@ export default function MyGrievancesPage() {
 
                         {loadingComplaints ? (
                             <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "var(--text-muted)" }}>
-                                <div style={{ fontSize: "1.75rem", marginBottom: "0.5rem" }}>⏳</div>
+                                <div style={{ marginBottom: "0.5rem", display: "flex", justifyContent: "center" }}><IconPending size={26} color="#818cf8" /></div>
                                 <p style={{ fontSize: "0.875rem" }}>{t("profile_loading_complaints")}</p>
                             </div>
                         ) : filteredComplaints.length === 0 ? (
                             <div style={{ textAlign: "center", padding: "2.5rem 1rem", color: "var(--text-muted)" }}>
-                                <div style={{ fontSize: "2.5rem", marginBottom: "0.5rem" }}>📭</div>
+                                <div style={{ marginBottom: "0.6rem", display: "flex", justifyContent: "center" }}><IconInbox size={36} color="#64748b" /></div>
                                 <p style={{ fontSize: "0.9rem", fontWeight: "600", marginBottom: "0.75rem" }}>
                                     {statusFilter === "All" ? t("profile_no_complaints") : (lang === "ta" ? "இந்த நிலையில் புகார்கள் எதுவும் இல்லை" : `No grievances found under ${statusFilter} status.`)}
                                 </p>
@@ -300,8 +301,8 @@ export default function MyGrievancesPage() {
                                                         <span style={{ fontFamily: "monospace", color: "var(--text-main)", fontWeight: "700" }}>{c.id}</span>
                                                     </span>
                                                     <span style={{ opacity: 0.5 }}>•</span>
-                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", whiteSpace: "nowrap" }}>
-                                                        <span>📅</span>
+                                                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", whiteSpace: "nowrap" }}>
+                                                        <IconCalendar size={13} color="currentColor" />
                                                         <span>{c.date}</span>
                                                     </span>
                                                 </div>

@@ -7,6 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
+import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -698,14 +699,16 @@ export default function ChiefDashboard() {
                     </div>
                 ) : total > 0 ? (
                     <div className="chief-analytics-section" style={{ marginBottom: "3rem" }}>
-                        <h2 className="no-print" style={{ fontSize: "1.5rem", fontWeight: "800", marginBottom: "1.5rem" }}>
-                            📊 <span className="gradient-text">Analytics Overview</span>
+                        <h2 className="no-print" style={{ fontSize: "1.5rem", fontWeight: "800", marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "0.55rem" }}>
+                            <IconBarChart size={20} color="#818cf8" />
+                            <span className="gradient-text">Analytics Overview</span>
                         </h2>
 
                         {/* Area Chart — Real 7-day Trend (Full Width in Print) */}
                         <div className="glass card-hover chief-trend-card" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", marginBottom: "1.5rem" }}>
-                            <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
-                                📈 Complaints Over Time
+                            <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                <IconTrendingUp size={16} color="#6366f1" />
+                                <span>Complaints Over Time</span>
                             </div>
                             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
                                 Last 7 days — filed vs resolved velocity (live data)
@@ -739,8 +742,9 @@ export default function ChiefDashboard() {
                             {/* Bar Chart — Priority Distribution */}
                             <div className="glass card-hover" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
-                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
-                                        📊 Priority Distribution
+                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                        <IconBarChart size={16} color="#f59e0b" />
+                                        <span>Priority Distribution</span>
                                     </div>
                                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
                                         Complaints grouped by urgency level (live)
@@ -766,8 +770,9 @@ export default function ChiefDashboard() {
                             {/* Pie Chart — Category Breakdown */}
                             <div className="glass card-hover" style={{ padding: isPrinting ? "0.6rem 0.85rem" : "1.75rem", borderRadius: "1.25rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                                 <div>
-                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem" }}>
-                                        🍩 {t("chief_category_breakdown")}
+                                    <div style={{ fontWeight: "700", marginBottom: "0.2rem", fontSize: isPrinting ? "0.82rem" : "1rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                                        <IconPieChart size={16} color="#ec4899" />
+                                        <span>{t("chief_category_breakdown")}</span>
                                     </div>
                                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1rem" }}>
                                         Distribution by complaint type
@@ -821,7 +826,7 @@ export default function ChiefDashboard() {
                 {/* ── Empty state (no complaints yet) ── */}
                 {!loading && total === 0 && (
                     <div className="glass animate-fade-in" style={{ padding: "4rem 2rem", borderRadius: "1.5rem", textAlign: "center", marginBottom: "3rem" }}>
-                        <div style={{ fontSize: "3.5rem", marginBottom: "1rem" }}>📭</div>
+                        <div style={{ marginBottom: "1rem", display: "flex", justifyContent: "center" }}><IconInbox size={44} color="#64748b" /></div>
                         <h2 style={{ marginBottom: "0.75rem" }}>No Complaints Yet</h2>
                         <p style={{ color: "var(--text-muted)" }}>When citizens submit grievances, live stats and charts will appear here.</p>
                     </div>
@@ -831,7 +836,7 @@ export default function ChiefDashboard() {
                 <div className="glass no-print" style={{ padding: "2rem", borderRadius: "1.5rem", marginBottom: "3rem" }}>
                     {loading && complaints.length === 0 ? (
                         <div style={{ height: "460px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "rgba(99,102,241,0.02)", borderRadius: "1rem" }}>
-                            <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem", animation: "bounce 1.5s infinite" }}>🗺️</div>
+                            <div style={{ marginBottom: "0.75rem", animation: "bounce 1.5s infinite", display: "flex", justifyContent: "center" }}><IconMap size={36} color="#818cf8" /></div>
                             <div style={{ fontWeight: "700", color: "#a5b4fc", fontSize: "1rem" }}>Initializing Geographic Surveillance Map...</div>
                             <div style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: "0.25rem" }}>Plotting verified complaint locations across Tamil Nadu</div>
                         </div>
@@ -877,7 +882,7 @@ export default function ChiefDashboard() {
                         {/* Regional Breakdown (4 Zones of Tamil Nadu) */}
                         <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                <span>🗺️</span>
+                                <IconMap size={18} color="#818cf8" />
                                 <span>Regional Breakdown</span>
                             </h3>
                             <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", marginBottom: "1.35rem" }}>
