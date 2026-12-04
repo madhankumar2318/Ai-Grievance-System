@@ -7,7 +7,7 @@ import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
 import { CitizenReviewPill, CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
-import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox } from "@/components/UiIcons";
+import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import { getComplaintsServerAction, ActionTakenReportData } from "@/app/actions/complaintActions";
@@ -171,6 +171,9 @@ export default function ChiefDashboard() {
     const { user } = useAuth();
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved">("all");
+    const [tableSearch, setTableSearch] = useState("");
+    const [tableSort, setTableSort] = useState<"urgency" | "newest">("urgency");
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
     const toggleRow = (id: string) => setExpandedId(prev => prev === id ? null : id);
 
@@ -430,6 +433,39 @@ export default function ChiefDashboard() {
         s === "Pending" ? t("status_pending") : s === "In Progress" ? t("status_in_progress") : s === "Resolved" ? t("status_resolved") : s;
     const priorityLabel = (p: string) =>
         p === "Critical" ? t("priority_critical") : p === "High" ? t("priority_high") : p === "Medium" ? t("priority_medium") : t("priority_low");
+
+    const PRIORITY_RANK: Record<string, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+    const isActiveStatus = (s: string) => s === "Pending" || s === "In Progress";
+    const actionNeededCount = useMemo(() => complaints.filter(c => isActiveStatus(c.status)).length, [complaints]);
+
+    const filteredComplaints = useMemo(() => {
+        const q = tableSearch.trim().toLowerCase();
+        const list = complaints.filter(c => {
+            if (tableTab === "action" && !isActiveStatus(c.status)) return false;
+            if (tableTab === "critical" && c.priority !== "Critical") return false;
+            if (tableTab === "resolved" && c.status !== "Resolved") return false;
+            if (!q) return true;
+            return (
+                c.id.toLowerCase().includes(q) ||
+                c.subject.toLowerCase().includes(q) ||
+                c.category.toLowerCase().includes(q) ||
+                c.location.toLowerCase().includes(q) ||
+                c.user.toLowerCase().includes(q)
+            );
+        });
+        if (tableSort === "newest") {
+            return [...list].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        }
+        return [...list].sort((a, b) => {
+            const aActive = isActiveStatus(a.status) ? 0 : 1;
+            const bActive = isActiveStatus(b.status) ? 0 : 1;
+            if (aActive !== bActive) return aActive - bActive;
+            const aPri = PRIORITY_RANK[a.priority] ?? 4;
+            const bPri = PRIORITY_RANK[b.priority] ?? 4;
+            if (aPri !== bPri) return aPri - bPri;
+            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+    }, [complaints, tableTab, tableSearch, tableSort]);
 
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
@@ -928,16 +964,102 @@ export default function ChiefDashboard() {
 
                 {/* ── All Complaints Table ── */}
                 <div className="glass chief-table-card" style={{ borderRadius: "1.5rem", overflow: "hidden", border: "1px solid var(--border)" }}>
-                    <div className="chief-table-header-block" style={{ padding: "1.25rem 2rem", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-                        <div>
-                            <h3 style={{ margin: 0 }}>🗂️ All System Grievances</h3>
-                            <p style={{ margin: "0.3rem 0 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                                👆 Click any grievance row to view full case details &amp; Action Taken Reports
-                            </p>
+                    <div className="chief-table-header-block" style={{ padding: "1.25rem 2rem", borderBottom: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "1rem" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+                            <div>
+                                <h3 style={{ margin: 0 }}>🗂️ All System Grievances</h3>
+                                <p style={{ margin: "0.3rem 0 0 0", fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                                    Click any grievance row to view full case details &amp; Action Taken Reports
+                                </p>
+                            </div>
+                            <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: "600" }}>
+                                {loading
+                                    ? "Loading..."
+                                    : filteredComplaints.length === total
+                                    ? `${total} complaints`
+                                    : `Showing ${filteredComplaints.length} of ${total} complaints`}
+                            </span>
                         </div>
-                        <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                            {loading ? "Loading..." : `${total} complaints`}
-                        </span>
+
+                        {!loading && total > 0 && (
+                            <div className="no-print" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
+                                {/* Quick Focus Tabs */}
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+                                    {([
+                                        { key: "all", label: `All (${total})`, accent: "#6366f1" },
+                                        { key: "action", label: `Action Needed (${actionNeededCount})`, accent: "#f59e0b" },
+                                        { key: "critical", label: `Critical (${critical})`, accent: "#ef4444" },
+                                        { key: "resolved", label: `Resolved (${resolved})`, accent: "#10b981" },
+                                    ] as const).map(tab => {
+                                        const active = tableTab === tab.key;
+                                        return (
+                                            <button
+                                                key={tab.key}
+                                                type="button"
+                                                onClick={() => setTableTab(tab.key)}
+                                                style={{
+                                                    padding: "0.42rem 0.85rem",
+                                                    borderRadius: "99px",
+                                                    fontSize: "0.76rem",
+                                                    fontWeight: "700",
+                                                    cursor: "pointer",
+                                                    transition: "all 0.15s ease",
+                                                    border: active ? `1px solid ${tab.accent}` : "1px solid var(--border)",
+                                                    background: active ? `${tab.accent}22` : "rgba(255,255,255,0.03)",
+                                                    color: active ? "#ffffff" : "var(--text-muted)",
+                                                    whiteSpace: "nowrap",
+                                                }}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Search & Sort */}
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", flex: "1 1 280px", justifyContent: "flex-end" }}>
+                                    <div style={{ position: "relative", minWidth: "210px", flex: "1 1 220px", maxWidth: "320px" }}>
+                                        <span style={{ position: "absolute", left: "0.75rem", top: "50%", transform: "translateY(-50%)", color: "var(--text-faint)", display: "inline-flex", pointerEvents: "none" }}>
+                                            <IconSearch size={14} />
+                                        </span>
+                                        <input
+                                            type="text"
+                                            value={tableSearch}
+                                            onChange={e => setTableSearch(e.target.value)}
+                                            placeholder="Search ID, subject, location..."
+                                            style={{
+                                                width: "100%",
+                                                padding: "0.45rem 0.75rem 0.45rem 2.15rem",
+                                                borderRadius: "0.6rem",
+                                                border: "1px solid var(--border)",
+                                                background: "rgba(15, 23, 42, 0.55)",
+                                                color: "var(--text-main)",
+                                                fontSize: "0.78rem",
+                                                boxSizing: "border-box",
+                                            }}
+                                        />
+                                    </div>
+                                    <select
+                                        value={tableSort}
+                                        onChange={e => setTableSort(e.target.value as "urgency" | "newest")}
+                                        aria-label="Sort complaints"
+                                        style={{
+                                            padding: "0.45rem 0.75rem",
+                                            borderRadius: "0.6rem",
+                                            border: "1px solid var(--border)",
+                                            background: "rgba(15, 23, 42, 0.75)",
+                                            color: "var(--text-main)",
+                                            fontSize: "0.78rem",
+                                            fontWeight: "600",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        <option value="urgency">Sort: Urgency First</option>
+                                        <option value="newest">Sort: Newest First</option>
+                                    </select>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {loading && (
@@ -954,7 +1076,31 @@ export default function ChiefDashboard() {
                         </div>
                     )}
 
-                    {!loading && total > 0 && (
+                    {!loading && total > 0 && filteredComplaints.length === 0 && (
+                        <div style={{ padding: "3rem 2rem", textAlign: "center" }}>
+                            <p style={{ color: "var(--text-muted)", fontWeight: "600", marginBottom: "0.85rem" }}>
+                                No complaints match your current filter.
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => { setTableTab("all"); setTableSearch(""); }}
+                                style={{
+                                    padding: "0.45rem 1rem",
+                                    borderRadius: "0.6rem",
+                                    border: "1px solid var(--border)",
+                                    background: "rgba(99, 102, 241, 0.15)",
+                                    color: "#a5b4fc",
+                                    fontSize: "0.8rem",
+                                    fontWeight: "700",
+                                    cursor: "pointer",
+                                }}
+                            >
+                                Reset Filters
+                            </button>
+                        </div>
+                    )}
+
+                    {!loading && total > 0 && filteredComplaints.length > 0 && (
                         <>
                             {/* Desktop View (Table) */}
                             <div className="chief-desktop-table" style={{ overflowX: "auto" }}>
@@ -972,7 +1118,7 @@ export default function ChiefDashboard() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {complaints.map((c, idx) => {
+                                        {filteredComplaints.map((c, idx) => {
                                             const isExpanded = expandedId === c.id;
                                             return (
                                                 <React.Fragment key={c.id}>
@@ -1424,7 +1570,7 @@ export default function ChiefDashboard() {
 
                             {/* Mobile View (Cards list with Expandable Audit File) */}
                             <div className="chief-mobile-cards">
-                                {complaints.map((c) => {
+                                {filteredComplaints.map((c) => {
                                     const statusDotColor = STATUS_DOT[c.status] || "#f59e0b";
                                     const isExpanded = expandedId === c.id;
                                     const cleanDesc = stripEmbeddedTags(c.description || "");
