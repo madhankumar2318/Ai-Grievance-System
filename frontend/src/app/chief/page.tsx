@@ -173,7 +173,7 @@ export default function ChiefDashboard() {
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved">("all");
     const [tableSearch, setTableSearch] = useState("");
-    const [tableSort, setTableSort] = useState<"urgency" | "newest">("urgency");
+    const [tableSort, setTableSort] = useState<"urgency" | "newest" | "oldest_unresolved">("urgency");
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
     const toggleRow = (id: string) => setExpandedId(prev => prev === id ? null : id);
 
@@ -455,6 +455,14 @@ export default function ChiefDashboard() {
         });
         if (tableSort === "newest") {
             return [...list].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        }
+        if (tableSort === "oldest_unresolved") {
+            return [...list].sort((a, b) => {
+                const aActive = isActiveStatus(a.status) ? 0 : 1;
+                const bActive = isActiveStatus(b.status) ? 0 : 1;
+                if (aActive !== bActive) return aActive - bActive;
+                return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+            });
         }
         return [...list].sort((a, b) => {
             const aActive = isActiveStatus(a.status) ? 0 : 1;
@@ -1041,7 +1049,7 @@ export default function ChiefDashboard() {
                                     </div>
                                     <select
                                         value={tableSort}
-                                        onChange={e => setTableSort(e.target.value as "urgency" | "newest")}
+                                        onChange={e => setTableSort(e.target.value as "urgency" | "newest" | "oldest_unresolved")}
                                         aria-label="Sort complaints"
                                         style={{
                                             padding: "0.45rem 0.75rem",
@@ -1056,6 +1064,7 @@ export default function ChiefDashboard() {
                                     >
                                         <option value="urgency">Sort: Urgency First</option>
                                         <option value="newest">Sort: Newest First</option>
+                                        <option value="oldest_unresolved">Sort: Oldest Unresolved</option>
                                     </select>
                                 </div>
                             </div>
