@@ -987,6 +987,7 @@ export default function TrackPage() {
                                 complaintId={complaint.id}
                                 subject={complaint.subject}
                                 category={complaint.category}
+                                priority={complaint.priority}
                                 rejectionReason={complaint.ai_reasoning || "Rejected by officer."}
                             />
                         </div>

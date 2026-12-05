@@ -14,6 +14,7 @@ interface Props {
     complaintId: string;
     subject: string;
     category: string;
+    priority?: string;
     rejectionReason?: string;
 }
 
@@ -138,7 +139,11 @@ const LEGAL_ARGS: Record<string, LegalArg[]> = {
 
 const TYPING_TEXT = "Scanning legal database… cross-referencing applicable Indian Acts… identifying Section violations… building legal argument…";
 
-export default function AIAdvocateCard({ complaintId, subject, category, rejectionReason }: Props) {
+export default function AIAdvocateCard({ complaintId, subject, category, priority = "Medium", rejectionReason }: Props) {
+    const reasonLower = (rejectionReason || "").toLowerCase();
+    const isSpamOrInvalid = ["spam", "fake", "prank", "invalid", "joke", "funny", "duplicate"].some(w => reasonLower.includes(w));
+    const isHighEscalation = priority === "Critical" || priority === "High";
+    const appealTargetLabel = isHighEscalation ? "Chief Admin (CMO & IAS)" : "District Collector";
     const [phase, setPhase] = useState<"scanning" | "ready" | "requested">("scanning");
     const [typedText, setTypedText] = useState("");
     const [showArgs, setShowArgs] = useState(false);
@@ -291,12 +296,25 @@ export default function AIAdvocateCard({ complaintId, subject, category, rejecti
                     </div>
 
                     {/* CTA Button */}
-                    {phase !== "requested" ? (
+                    {isSpamOrInvalid ? (
+                        <div style={{
+                            padding: "1rem 1.25rem",
+                            borderRadius: "0.875rem",
+                            background: "rgba(239, 68, 68, 0.1)",
+                            border: "1px solid rgba(239, 68, 68, 0.3)",
+                            color: "#fca5a5",
+                            fontSize: "0.84rem",
+                            fontWeight: "600",
+                            textAlign: "center",
+                        }}>
+                            Appeal Not Available — This complaint was closed as Spam, Invalid, or Duplicate.
+                        </div>
+                    ) : phase !== "requested" ? (
                         <button
                             onClick={() => { setPhase("requested"); }}
                             style={{
                                 width: "100%", padding: "1rem 1.5rem",
-                                background: "linear-gradient(135deg, #7c3aed, #dc2626)",
+                                background: isHighEscalation ? "linear-gradient(135deg, #7c3aed, #dc2626)" : "linear-gradient(135deg, #6366f1, #0ea5e9)",
                                 color: "white", border: "none", borderRadius: "0.875rem",
                                 fontSize: "1rem", fontWeight: "800", cursor: "pointer",
                                 boxShadow: "0 4px 20px rgba(124,58,237,0.4)",
@@ -306,7 +324,7 @@ export default function AIAdvocateCard({ complaintId, subject, category, rejecti
                             onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 8px 32px rgba(124,58,237,0.55)"; }}
                             onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "0 4px 20px rgba(124,58,237,0.4)"; }}
                         >
-                            ⚖️ File Legal Appeal to Chief Admin
+                            ⚖️ File {isHighEscalation ? "Legal " : ""}Appeal to {appealTargetLabel}
                         </button>
                     ) : (
                         <div className="glass animate-fade-in" style={{
@@ -314,9 +332,9 @@ export default function AIAdvocateCard({ complaintId, subject, category, rejecti
                             background: "#10b98115", border: "1px solid #10b98133", textAlign: "center",
                         }}>
                             <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✅</div>
-                            <div style={{ fontWeight: "800", marginBottom: "0.25rem", fontSize: "1rem" }}>Legal Appeal Filed Successfully</div>
+                            <div style={{ fontWeight: "800", marginBottom: "0.25rem", fontSize: "1rem" }}>Appeal Filed Successfully</div>
                             <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-                                Your AI-backed legal arguments ({args.length} Acts cited) have been escalated to the Chief Administrator for mandatory review.
+                                Your AI-backed legal arguments ({args.length} Acts cited) have been {isHighEscalation ? "escalated to the Chief Administrator (CMO & IAS)" : "forwarded to the District Collector"} for mandatory review.
                             </div>
                             <div style={{ marginTop: "1rem", display: "flex", justifyContent: "center", gap: "1.5rem", flexWrap: "wrap", fontSize: "0.75rem" }}>
                                 <span style={{ color: "#10b981", fontWeight: "700" }}>📋 Appeal No: LEGAL-{complaintId}</span>
