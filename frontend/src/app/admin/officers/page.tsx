@@ -1583,6 +1583,9 @@ export default function DistrictOfficersPage() {
                             style={{
                                 width: "100%",
                                 maxWidth: "520px",
+                                maxHeight: "90vh",
+                                overflowY: "auto",
+                                WebkitOverflowScrolling: "touch",
                                 borderRadius: "1.25rem",
                                 padding: "1.75rem",
                                 border: "1px solid rgba(245, 158, 11, 0.4)",
