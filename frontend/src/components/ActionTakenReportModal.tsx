@@ -77,9 +77,70 @@ export default function ActionTakenReportModal({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [showCamera, setShowCamera] = useState(false);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const cameraInputRef = useRef<HTMLInputElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const cameraStreamRef = useRef<MediaStream | null>(null);
+
+    const stopCamera = () => {
+        if (cameraStreamRef.current) {
+            cameraStreamRef.current.getTracks().forEach(t => t.stop());
+            cameraStreamRef.current = null;
+        }
+        setShowCamera(false);
+    };
+
+    const openLiveCamera = async () => {
+        setErrorMessage(null);
+        if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+            cameraInputRef.current?.click();
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false,
+            });
+            cameraStreamRef.current = stream;
+            setShowCamera(true);
+            setTimeout(() => {
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    videoRef.current.play().catch(() => {});
+                }
+            }, 50);
+        } catch {
+            cameraInputRef.current?.click();
+        }
+    };
+
+    const captureFromCamera = () => {
+        const video = videoRef.current;
+        if (!video) return;
+        const maxDim = 1000;
+        let width = video.videoWidth || 800;
+        let height = video.videoHeight || 600;
+        if (width > height && width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+        } else if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+        setResolutionPhoto(dataUrl);
+        setPhotoSizeKb(kb);
+        stopCamera();
+    };
 
     // Reset state when modal opens for a new complaint
     useEffect(() => {
@@ -502,7 +563,7 @@ export default function ActionTakenReportModal({
                                         type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            cameraInputRef.current?.click();
+                                            openLiveCamera();
                                         }}
                                         style={{
                                             padding: "0.35rem 0.85rem",
@@ -538,6 +599,58 @@ export default function ActionTakenReportModal({
                                         }}
                                     >
                                         Browse Files
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {showCamera && (
+                            <div style={{
+                                marginTop: "0.75rem",
+                                borderRadius: "0.75rem",
+                                overflow: "hidden",
+                                border: "1px solid rgba(16, 185, 129, 0.45)",
+                                background: "#020617",
+                                padding: "0.75rem",
+                            }}>
+                                <video
+                                    ref={videoRef}
+                                    autoPlay
+                                    playsInline
+                                    muted
+                                    style={{ width: "100%", maxHeight: "260px", objectFit: "cover", borderRadius: "0.5rem", background: "#000" }}
+                                />
+                                <div style={{ display: "flex", gap: "0.6rem", justifyContent: "center", marginTop: "0.65rem" }}>
+                                    <button
+                                        type="button"
+                                        onClick={captureFromCamera}
+                                        style={{
+                                            padding: "0.45rem 1.1rem",
+                                            borderRadius: "0.5rem",
+                                            border: "none",
+                                            background: "linear-gradient(135deg, #10b981, #059669)",
+                                            color: "#ffffff",
+                                            fontSize: "0.8rem",
+                                            fontWeight: "700",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        📸 Capture Photo
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={stopCamera}
+                                        style={{
+                                            padding: "0.45rem 1rem",
+                                            borderRadius: "0.5rem",
+                                            border: "1px solid var(--border)",
+                                            background: "rgba(255, 255, 255, 0.06)",
+                                            color: "var(--text-muted)",
+                                            fontSize: "0.8rem",
+                                            fontWeight: "600",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        Cancel
                                     </button>
                                 </div>
                             </div>
