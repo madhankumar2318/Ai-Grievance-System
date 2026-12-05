@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
-import AIAdvocateCard from "@/components/AIAdvocateCard";
 import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
 import { getComplaintByIdServerAction } from "@/app/actions/complaintActions";
 import { parseEmbeddedTag, stripEmbeddedTags, computeDirectiveSlaStatus, EmbeddedDirective } from "@/lib/grievanceUtils";
@@ -976,19 +975,6 @@ export default function TrackPage() {
                                 onSubmitted={(updatedDesc) => {
                                     setComplaint(prev => prev ? { ...prev, description: updatedDesc } : prev);
                                 }}
-                            />
-                        </div>
-                    )}
-
-                    {/* AI Advocate Card — only for rejected complaints */}
-                    {complaint.status === "Rejected" && (
-                        <div className="animate-fade-in">
-                            <AIAdvocateCard
-                                complaintId={complaint.id}
-                                subject={complaint.subject}
-                                category={complaint.category}
-                                priority={complaint.priority}
-                                rejectionReason={complaint.ai_reasoning || "Rejected by officer."}
                             />
                         </div>
                     )}
