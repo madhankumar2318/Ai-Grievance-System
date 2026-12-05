@@ -356,10 +356,10 @@ export default function ActionTakenReportModal({
                             {complaint.subject}
                         </div>
                     </div>
-                    <div style={{ display: "flex", gap: "0.5rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                        <span>📂 {complaint.category}</span>
-                        <span>•</span>
-                        <span>📍 {complaint.location || officerDistrict}</span>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.4rem 0.6rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", whiteSpace: "nowrap" }}>📂 {complaint.category}</span>
+                        <span style={{ opacity: 0.5 }}>•</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>📍 {complaint.location || officerDistrict}</span>
                     </div>
                 </div>
 
