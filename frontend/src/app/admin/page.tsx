@@ -2689,23 +2689,99 @@ export default function AdminDashboard() {
 
                                             {/* Actions (Field Officers only) */}
                                             {c.status !== "Resolved" && c.status !== "Rejected" ? (
-                                                !isDistrictHead ? (
-                                                    <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }} onClick={e => e.stopPropagation()}>
-                                                        <button
-                                                            className="btn btn-primary"
-                                                            style={{ flex: 1, padding: "0.65rem 0", fontSize: "0.82rem", borderRadius: "0.5rem" }}
-                                                            onClick={() => handleOpenResolveModal(c)}
-                                                        >
-                                                            {t("admin_resolve")}
-                                                        </button>
-                                                        <button
-                                                            style={{ flex: 1, padding: "0.65rem 0", fontSize: "0.82rem", borderRadius: "0.5rem", background: "#ef444412", color: "#ef4444", border: "1px solid #ef444428", cursor: "pointer", fontWeight: "700" }}
-                                                            onClick={() => updateStatus(c.id, "Rejected")}
-                                                        >
-                                                            ✕ Reject
-                                                        </button>
-                                                    </div>
-                                                ) : (
+                                                !isDistrictHead ? (() => {
+                                                    const claimData = parseEmbeddedTag(c.description || "", "CLAIMED_BY") as { officerEmail?: string; officerName?: string } | null;
+                                                    const claimedByOther = Boolean(
+                                                        claimData &&
+                                                        user?.email &&
+                                                        String(claimData.officerEmail || "").toLowerCase() !== user.email.toLowerCase()
+                                                    );
+
+                                                    if (claimedByOther && claimData) {
+                                                        return (
+                                                            <div onClick={e => e.stopPropagation()} style={{
+                                                                marginTop: "0.5rem",
+                                                                padding: "0.65rem 0.8rem",
+                                                                borderRadius: "0.625rem",
+                                                                background: "rgba(245, 158, 11, 0.08)",
+                                                                border: "1px solid rgba(245, 158, 11, 0.3)",
+                                                                fontSize: "0.75rem",
+                                                                color: "#fbbf24",
+                                                                lineHeight: 1.45,
+                                                            }}>
+                                                                🔒 Claimed by <strong>{claimData.officerName}</strong>. Only the assigned officer can resolve or reject this grievance.
+                                                            </div>
+                                                        );
+                                                    }
+
+                                                    const isUnclaimedPending = c.status === "Pending" && !claimData;
+                                                    const myActiveClaim = user?.email
+                                                        ? findOfficerActiveClaim(user.email, officerDomainComplaints)
+                                                        : null;
+                                                    const hasOtherActiveClaim = Boolean(myActiveClaim && myActiveClaim.id !== c.id);
+
+                                                    if (isUnclaimedPending) {
+                                                        return (
+                                                            <div onClick={e => e.stopPropagation()} style={{ display: "flex", flexDirection: "column", gap: "0.45rem", marginTop: "0.5rem" }}>
+                                                                <div style={{ display: "flex", gap: "0.5rem" }}>
+                                                                    <button
+                                                                        disabled={claimingId === c.id || hasOtherActiveClaim}
+                                                                        onClick={() => handleClaimComplaint(c.id)}
+                                                                        className="btn btn-primary"
+                                                                        style={{
+                                                                            flex: 1.4,
+                                                                            padding: "0.65rem 0.75rem",
+                                                                            fontSize: "0.82rem",
+                                                                            borderRadius: "0.5rem",
+                                                                            cursor: hasOtherActiveClaim ? "not-allowed" : claimingId === c.id ? "wait" : "pointer",
+                                                                            opacity: hasOtherActiveClaim ? 0.45 : 1,
+                                                                            fontWeight: "800",
+                                                                        }}
+                                                                    >
+                                                                        {claimingId === c.id ? "Claiming..." : hasOtherActiveClaim ? "🔒 Finish Active First" : "🙋 Claim & Start Work"}
+                                                                    </button>
+                                                                    <button
+                                                                        style={{
+                                                                            flex: 0.75,
+                                                                            padding: "0.65rem 0.5rem",
+                                                                            fontSize: "0.82rem",
+                                                                            borderRadius: "0.5rem",
+                                                                            background: "#ef444412",
+                                                                            color: "#ef4444",
+                                                                            border: "1px solid #ef444428",
+                                                                            cursor: "pointer",
+                                                                            fontWeight: "700",
+                                                                        }}
+                                                                        onClick={() => updateStatus(c.id, "Rejected")}
+                                                                    >✕ Reject</button>
+                                                                </div>
+                                                                <div style={{ fontSize: "0.7rem", color: hasOtherActiveClaim ? "#fbbf24" : "var(--text-muted)", textAlign: "center", fontWeight: hasOtherActiveClaim ? "700" : "400" }}>
+                                                                    {hasOtherActiveClaim && myActiveClaim
+                                                                        ? `⏳ Finish your active grievance (#${myActiveClaim.id}) first before claiming another.`
+                                                                        : "Claim this grievance first to lock it to your name and unlock resolution."}
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    }
+
+                                                    return (
+                                                        <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }} onClick={e => e.stopPropagation()}>
+                                                            <button
+                                                                className="btn btn-primary"
+                                                                style={{ flex: 1, padding: "0.65rem 0", fontSize: "0.82rem", borderRadius: "0.5rem" }}
+                                                                onClick={() => handleOpenResolveModal(c)}
+                                                            >
+                                                                {t("admin_resolve")}
+                                                            </button>
+                                                            <button
+                                                                style={{ flex: 1, padding: "0.65rem 0", fontSize: "0.82rem", borderRadius: "0.5rem", background: "#ef444412", color: "#ef4444", border: "1px solid #ef444428", cursor: "pointer", fontWeight: "700" }}
+                                                                onClick={() => updateStatus(c.id, "Rejected")}
+                                                            >
+                                                                ✕ Reject
+                                                            </button>
+                                                        </div>
+                                                    );
+                                                })() : (
                                                     <div onClick={e => e.stopPropagation()} style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.4rem", padding: "0.6rem 0.75rem", borderRadius: "0.625rem", background: "rgba(168, 85, 247, 0.08)", border: "1px solid rgba(168, 85, 247, 0.25)" }}>
                                                         <div style={{ fontSize: "0.7rem", fontWeight: "800", color: "#c084fc", textTransform: "uppercase" }}>🔄 Transfer Department</div>
                                                         <div style={{ display: "flex", gap: "0.4rem" }}>
