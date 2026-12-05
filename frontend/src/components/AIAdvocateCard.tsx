@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { fileCitizenAppealServerAction } from "@/app/actions/complaintActions";
 
 interface LegalArg {
     icon: string;
@@ -311,7 +312,10 @@ export default function AIAdvocateCard({ complaintId, subject, category, priorit
                         </div>
                     ) : phase !== "requested" ? (
                         <button
-                            onClick={() => { setPhase("requested"); }}
+                            onClick={async () => {
+                                await fileCitizenAppealServerAction(complaintId, isHighEscalation ? "Chief Admin" : "District Collector");
+                                setPhase("requested");
+                            }}
                             style={{
                                 width: "100%", padding: "1rem 1.5rem",
                                 background: isHighEscalation ? "linear-gradient(135deg, #7c3aed, #dc2626)" : "linear-gradient(135deg, #6366f1, #0ea5e9)",

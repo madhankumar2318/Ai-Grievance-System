@@ -1290,7 +1290,14 @@ export default function ChiefDashboard() {
                                                     >
                                                         <td style={{ padding: "1rem 1.25rem", fontWeight: "700", fontFamily: "monospace", fontSize: "0.82rem", color: "#6366f1", whiteSpace: "nowrap" }}>{c.id}</td>
                                                         <td style={{ padding: "1rem 1.25rem" }}>
-                                                            <div style={{ fontWeight: "600", marginBottom: "0.2rem", fontSize: "0.9rem" }}>{c.subject}</div>
+                                                            <div style={{ fontWeight: "600", marginBottom: "0.2rem", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                                                                <span>{c.subject}</span>
+                                                                {(c.description || "").includes("[APPEAL_TARGET:Chief Admin]") && (
+                                                                    <span style={{ fontSize: "0.68rem", padding: "0.14rem 0.5rem", borderRadius: "99px", background: "rgba(168,85,247,0.18)", color: "#d8b4fe", border: "1px solid rgba(168,85,247,0.4)", fontWeight: "800", whiteSpace: "nowrap" }}>
+                                                                        ⚖️ Appealed
+                                                                    </span>
+                                                                )}
+                                                            </div>
                                                             <span style={{ fontSize: "0.7rem", padding: "0.15rem 0.5rem", borderRadius: "99px", background: `${CATEGORY_COLORS[c.category] || "#6366f1"}22`, color: CATEGORY_COLORS[c.category] || "#6366f1", fontWeight: "700" }}>
                                                                 {c.category}
                                                             </span>
