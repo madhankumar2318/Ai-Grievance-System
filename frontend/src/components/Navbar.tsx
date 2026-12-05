@@ -300,7 +300,7 @@ function NavbarContent() {
 
                     {/* Notification bell & Interactive Panel */}
                     {isLoggedIn && (
-                        <div style={{ position: "relative" }}>
+                        <div className="sm:relative">
                             <button
                                 onClick={() => {
                                     setShowNotifMenu(p => !p);
@@ -344,7 +344,7 @@ function NavbarContent() {
                             {/* Notification Dropdown Panel */}
                             {showNotifMenu && (
                                 <div
-                                    className="glass animate-fade-in fixed inset-x-3 top-[68px] sm:inset-x-auto sm:absolute sm:top-[calc(100%+0.6rem)] sm:right-[-20px] sm:w-[340px]"
+                                    className="glass animate-fade-in absolute left-3 right-3 top-full mt-2 sm:left-auto sm:right-[-20px] sm:w-[340px] sm:mt-2.5"
                                     style={{
                                         borderRadius: "1rem",
                                         border: "1px solid var(--border)",
