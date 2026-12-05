@@ -344,12 +344,8 @@ function NavbarContent() {
                             {/* Notification Dropdown Panel */}
                             {showNotifMenu && (
                                 <div
-                                    className="glass animate-fade-in"
+                                    className="glass animate-fade-in fixed inset-x-3 top-[68px] sm:inset-x-auto sm:absolute sm:top-[calc(100%+0.6rem)] sm:right-[-20px] sm:w-[340px]"
                                     style={{
-                                        position: "absolute",
-                                        top: "calc(100% + 0.6rem)",
-                                        right: "-20px",
-                                        width: "min(340px, 90vw)",
                                         borderRadius: "1rem",
                                         border: "1px solid var(--border)",
                                         background: "var(--bg-card, #1e293b)",

@@ -95,7 +95,7 @@ function Field({ label, icon, error, children }: { label: string; icon: string; 
 export default function LoginPage() {
     const { login, isLoggedIn, user } = useAuth();
     const router = useRouter();
-    const { t } = useLang();
+    const { t, setLang } = useLang();
 
     useEffect(() => {
         if (isLoggedIn && user) {
@@ -460,6 +460,9 @@ export default function LoginPage() {
                             target = redirectParam;
                         }
                     }
+                }
+                if (res.user.role === "authority" || res.user.role === "chief") {
+                    setLang("en");
                 }
                 router.push(target);
             } else {
