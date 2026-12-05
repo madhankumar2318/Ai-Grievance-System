@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useLang } from "@/context/LanguageContext";
-import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import { getComplaintByIdServerAction } from "@/app/actions/complaintActions";
 import { parseEmbeddedTag, stripEmbeddedTags, computeDirectiveSlaStatus, EmbeddedDirective } from "@/lib/grievanceUtils";
 
@@ -951,17 +950,7 @@ export default function TrackPage() {
                             );
                         }
 
-                        // Fallback to slider if legacy complaint without ATR
-                        return (
-                            <div className="glass animate-fade-in" style={{ padding: "1.25rem 1.15rem", borderRadius: "1rem", boxSizing: "border-box", width: "100%", overflow: "hidden" }}>
-                                <BeforeAfterSlider
-                                    complaintCategory={complaint.category}
-                                    title="📸 Resolution Evidence"
-                                    beforeLabel="BEFORE"
-                                    afterLabel="AFTER ✓"
-                                />
-                            </div>
-                        );
+                        return null;
                     })()}
 
                     {/* Back button */}
