@@ -118,6 +118,7 @@ export function stripEmbeddedTags(description: string): string {
     .replace(/\[COLLECTOR_DIRECTIVE:[\s\S]*?\]/g, "")
     .replace(/\[CLAIMED_BY:[\s\S]*?\]/g, "")
     .replace(/\[CITIZEN_FEEDBACK:[\s\S]*?\]/g, "")
+    .replace(/\[APPEAL_TARGET:[^\]]+\]/g, "")
     .trim();
 }
 
