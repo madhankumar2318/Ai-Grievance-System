@@ -674,33 +674,6 @@ export default function ActionTakenReportModal({
                         />
                     </div>
 
-                    {/* Optional Reference: Citizen's Before Photo */}
-                    {complaint.citizenEvidencePhoto && (
-                        <div style={{
-                            padding: "0.75rem",
-                            borderRadius: "0.6rem",
-                            background: "rgba(255, 255, 255, 0.02)",
-                            border: "1px solid var(--border)",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "0.75rem",
-                        }}>
-                            <img
-                                src={complaint.citizenEvidencePhoto}
-                                alt="Citizen Original Evidence"
-                                style={{ width: "48px", height: "48px", borderRadius: "0.4rem", objectFit: "cover", flexShrink: 0 }}
-                            />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ fontSize: "0.72rem", fontWeight: "700", color: "#a5b4fc" }}>
-                                    Citizen's Original Problem Photo (Reference)
-                                </div>
-                                <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: "0.1rem" }}>
-                                    Ensure your resolution photo captures the same spot to verify completion.
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
                     {/* Footer Actions */}
                     <div style={{
                         marginTop: "0.5rem",
