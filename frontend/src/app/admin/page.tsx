@@ -1697,22 +1697,6 @@ export default function AdminDashboard() {
                                                         <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: sCfg.dot, flexShrink: 0 }} />
                                                         <span style={{ fontSize: "0.875rem", fontWeight: "600" }}>{c.status}</span>
                                                     </div>
-                                                    {c.status === "In Progress" && (() => {
-                                                        const claim = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");
-                                                        if (!claim) return null;
-                                                        const isMine = claim.officerEmail?.toLowerCase() === (user?.email || "").toLowerCase();
-                                                        return (
-                                                            <div style={{
-                                                                marginTop: "0.25rem",
-                                                                fontSize: "0.68rem",
-                                                                fontWeight: "700",
-                                                                color: isMine ? "#a5b4fc" : "#fbbf24",
-                                                                whiteSpace: "nowrap",
-                                                            }}>
-                                                                {isMine ? "✓ Claimed by You" : `🔒 ${claim.officerName}`}
-                                                            </div>
-                                                        );
-                                                    })()}
                                                 </td>
                                                 {/* Attachments */}
                                                 <td style={{ padding: "0.95rem 1rem", whiteSpace: "nowrap" }}>
