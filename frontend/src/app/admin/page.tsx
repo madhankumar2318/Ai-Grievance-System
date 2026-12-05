@@ -1999,7 +1999,7 @@ export default function AdminDashboard() {
                                                                                 );
                                                                             }
 
-                                                                            const isUnclaimedPending = c.status === "Pending" && !claimData;
+                                                                            const isUnclaimedPending = !claimData;
                                                                             const myActiveClaim = !isDistrictHead && user?.email
                                                                                 ? findOfficerActiveClaim(user.email, officerDomainComplaints)
                                                                                 : null;
@@ -2716,7 +2716,7 @@ export default function AdminDashboard() {
                                                         );
                                                     }
 
-                                                    const isUnclaimedPending = c.status === "Pending" && !claimData;
+                                                    const isUnclaimedPending = !claimData;
                                                     const myActiveClaim = user?.email
                                                         ? findOfficerActiveClaim(user.email, officerDomainComplaints)
                                                         : null;
