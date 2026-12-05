@@ -6,7 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useLang, LANGUAGE_NAMES, Language } from "@/context/LanguageContext";
 import { useState, useEffect, Suspense } from "react";
-import { getOfficerNotificationsServerAction } from "@/app/actions/complaintActions";
+import { getOfficerNotificationsServerAction, getCitizenNotificationsServerAction } from "@/app/actions/complaintActions";
 import { IconScale, IconShield, IconUsers, IconLandmark, IconBell, IconGlobe } from "@/components/UiIcons";
 
 const ROLE_BADGE = {
@@ -89,6 +89,13 @@ function NavbarContent() {
                     setNotifications(notifs);
                     setHasUnread(unreadFound);
                 }
+                try {
+                    const cRes = await getCitizenNotificationsServerAction();
+                    if (isMounted && cRes.success && cRes.notifications.length > 0) {
+                        setNotifications([...cRes.notifications, ...notifs]);
+                        setHasUnread(true);
+                    }
+                } catch {}
             } else if (user.role === "authority") {
                 const officerEmail = (user.email || "").toLowerCase().trim();
                 const officerKey = `officer_notifications_${officerEmail}`;
@@ -178,6 +185,13 @@ function NavbarContent() {
                     setNotifications(notifs);
                     setHasUnread(true);
                 }
+                try {
+                    const chiefRes = await getOfficerNotificationsServerAction();
+                    if (isMounted && chiefRes.success && chiefRes.notifications.length > 0) {
+                        setNotifications([...chiefRes.notifications, ...notifs]);
+                        setHasUnread(true);
+                    }
+                } catch {}
             }
         };
 

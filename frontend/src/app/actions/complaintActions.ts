@@ -1405,6 +1405,40 @@ export async function getOfficerNotificationsServerAction(): Promise<{
         }
       }
     }
+
+    // Check retirement notice decisions (approved/rejected) for this officer/collector
+    try {
+      const retRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/retirement_notices?officer_email=eq.${encodeURIComponent(officerEmail)}&status=in.(approved,rejected)&order=requested_at.desc&limit=3`,
+        {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          cache: "no-store",
+        }
+      );
+      if (retRes.ok) {
+        const retRows = await retRes.json();
+        if (Array.isArray(retRows)) {
+          for (const r of retRows) {
+            const isApproved = r.status === "approved";
+            notifications.unshift({
+              id: `ret-${r.id}-${r.status}`,
+              complaintId: r.id,
+              title: isApproved ? "🏛️ Retirement Approved" : "⚠️ Retirement Request Declined",
+              message: isApproved
+                ? `Your retirement request (${r.id}) has been officially sanctioned.`
+                : `Your retirement request (${r.id}) was declined. You may submit a new notice if needed.`,
+              time: r.reviewed_at ? formatRelativeTime(r.reviewed_at) : (r.requested_at ? formatRelativeTime(r.requested_at) : "Recent"),
+              icon: isApproved ? "✅" : "❌",
+              link: "/profile",
+              unread: true,
+            });
+          }
+        }
+      }
+    } catch {}
   } catch (err) {
     console.error("Error fetching officer notifications:", err);
   }
@@ -1419,6 +1453,76 @@ export async function getOfficerNotificationsServerAction(): Promise<{
 
   const hasUnread = uniqueNotifs.some(n => n.unread);
   return { success: true, notifications: uniqueNotifs, hasUnread };
+}
+
+/**
+ * Fetch live notifications for the currently logged-in Citizen (Resolved / Rejected grievances).
+ */
+export async function getCitizenNotificationsServerAction(): Promise<{
+  success: boolean;
+  notifications: Array<{
+    id: string;
+    title: string;
+    message: string;
+    time: string;
+    icon: string;
+    link?: string;
+    unread: boolean;
+  }>;
+  hasUnread: boolean;
+}> {
+  const session = await getVerifiedSessionServerAction();
+  if (!session.authenticated || !session.user?.email) {
+    return { success: false, notifications: [], hasUnread: false };
+  }
+
+  const citizenEmail = session.user.email.toLowerCase().trim();
+  const notifications: Array<{
+    id: string;
+    title: string;
+    message: string;
+    time: string;
+    icon: string;
+    link?: string;
+    unread: boolean;
+  }> = [];
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/complaints?citizen_email=eq.${encodeURIComponent(citizenEmail)}&status=in.(Resolved,Rejected)&order=created_at.desc&limit=5&select=id,subject,status,created_at`,
+      {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        for (const c of rows) {
+          const isResolved = c.status === "Resolved";
+          notifications.push({
+            id: `citizen-${c.id}-${c.status}`,
+            title: isResolved ? `✅ Grievance Resolved: #${c.id}` : `❌ Grievance Rejected: #${c.id}`,
+            message: isResolved
+              ? `Your complaint "${c.subject}" has been resolved.`
+              : `Your complaint "${c.subject}" was marked as rejected.`,
+            time: c.created_at ? formatRelativeTime(c.created_at) : "Recent",
+            icon: isResolved ? "✅" : "❌",
+            link: `/track?id=${c.id}`,
+            unread: true,
+          });
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Error fetching citizen notifications:", err);
+  }
+
+  return { success: true, notifications, hasUnread: notifications.some(n => n.unread) };
 }
 
 /**
