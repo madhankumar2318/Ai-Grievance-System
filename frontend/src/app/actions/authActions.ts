@@ -1441,6 +1441,51 @@ export async function getOfficerDutyStatusServerAction(email: string): Promise<{
     return { dutyStatus: memStatus, notice };
   }
 
+  // Check persisted retirement_notices in Supabase (survives serverless cold starts, refreshes, and cross-device logins)
+  try {
+    const noticeRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/retirement_notices?officer_email=eq.${encodeURIComponent(cleanEmail)}&order=requested_at.desc&limit=1`,
+      {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+    if (noticeRes.ok) {
+      const noticeRows = await noticeRes.json();
+      if (Array.isArray(noticeRows) && noticeRows.length > 0) {
+        const row = noticeRows[0];
+        const mappedNotice: RetirementNotice = {
+          id: row.id,
+          officerEmail: row.officer_email,
+          officerName: row.officer_name,
+          department: row.department,
+          authorityRole: row.authority_role,
+          serviceId: row.service_id,
+          district: row.district,
+          requestedAt: row.requested_at,
+          effectiveDate: row.effective_date,
+          reason: row.reason,
+          status: row.status,
+        };
+        if (row.status === "pending") {
+          officerDutyStatusMap.set(cleanEmail, "pending");
+          return { dutyStatus: "pending", notice: mappedNotice };
+        }
+        if (row.status === "approved") {
+          officerDutyStatusMap.set(cleanEmail, "retired");
+          return { dutyStatus: "retired", notice: mappedNotice };
+        }
+        if (row.status === "rejected") {
+          officerDutyStatusMap.set(cleanEmail, "active");
+          return { dutyStatus: "active", notice: mappedNotice };
+        }
+      }
+    }
+  } catch {}
+
   // Fallback: check persisted retired status in Supabase users table
   try {
     const res = await fetch(
