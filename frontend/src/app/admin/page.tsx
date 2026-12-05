@@ -16,7 +16,6 @@ import {
     ChiefDirective,
 } from "@/app/actions/authActions";
 import ActionTakenReportModal from "@/components/ActionTakenReportModal";
-import { CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconRejected } from "@/components/KpiVectorIcons";
 import { parseEmbeddedTag, computeDirectiveSlaStatus, findOfficerActiveClaim, mapRoleToDepartment, stripEmbeddedTags, EmbeddedDirective, EmbeddedClaim } from "@/lib/grievanceUtils";
 
@@ -1974,9 +1973,6 @@ export default function AdminDashboard() {
                                                                         <div style={{ background: "rgba(99,102,241,0.08)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: "0.75rem", padding: "0.75rem 1rem", fontSize: "0.82rem", lineHeight: "1.6", color: "var(--text-main)", wordBreak: "break-word" }}>
                                                                             {c.aiNote}
                                                                         </div>
-                                                                        {c.status === "Resolved" && (
-                                                                            <CitizenReviewBox description={c.description} />
-                                                                        )}
                                                                         {/* Detail actions (Field Officers only) */}
                                                                         {c.status !== "Resolved" && c.status !== "Rejected" && !isDistrictHead && (() => {
                                                                             const claimData = parseEmbeddedTag<EmbeddedClaim>(c.description || "", "CLAIMED_BY");

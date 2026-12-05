@@ -6,7 +6,6 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getUserComplaintsServerAction } from "@/app/actions/complaintActions";
-import CitizenFeedbackCard from "@/components/CitizenFeedbackCard";
 import { IconTotal, IconResolved, IconPending, IconInProgress } from "@/components/KpiVectorIcons";
 import { IconFileText, IconInbox, IconCalendar } from "@/components/UiIcons";
 
@@ -329,18 +328,6 @@ export default function MyGrievancesPage() {
                                                 </Link>
                                             </div>
 
-                                            {c.status === "Resolved" && (
-                                                <CitizenFeedbackCard
-                                                    complaintId={c.id}
-                                                    status={c.status}
-                                                    description={c.description || ""}
-                                                    onSubmitted={(updatedDesc) => {
-                                                        setComplaints(prev => prev.map(item =>
-                                                            item.id === c.id ? { ...item, description: updatedDesc } : item
-                                                        ));
-                                                    }}
-                                                />
-                                            )}
                                         </div>
                                     );
                                 })}

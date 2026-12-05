@@ -5,7 +5,6 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ComplaintMap from "@/components/ComplaintMap";
 import ChiefPrintReport from "@/components/ChiefPrintReport";
 import ExecutiveReportModal from "@/components/ExecutiveReportModal";
-import { CitizenReviewBox } from "@/components/CitizenReviewDisplay";
 import { IconTotal, IconPending, IconInProgress, IconResolved, IconCritical, IconRate } from "@/components/KpiVectorIcons";
 import { IconBarChart, IconTrendingUp, IconPieChart, IconMap, IconInbox, IconSearch, IconAward } from "@/components/UiIcons";
 import { useLang } from "@/context/LanguageContext";
@@ -767,76 +766,6 @@ export default function ChiefDashboard() {
                         </>
                     )}
                 </div>
-
-                {/* ── CMO Public Satisfaction Pulse (CMO only) ── */}
-                {!loading && chiefRoleKind === "cmo" && total > 0 && (() => {
-                    const totalReviewed = satisfiedCount + disputedCount;
-                    const satPct = totalReviewed > 0 ? Math.round((satisfiedCount / totalReviewed) * 100) : null;
-                    return (
-                        <div className="no-print glass" style={{
-                            padding: "1rem 1.5rem",
-                            borderRadius: "1.15rem",
-                            marginBottom: "2rem",
-                            border: "1px solid rgba(236, 72, 153, 0.28)",
-                            background: "linear-gradient(135deg, rgba(236,72,153,0.08), rgba(99,102,241,0.06))",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            flexWrap: "wrap",
-                            gap: "1rem",
-                        }}>
-                            <div>
-                                <div style={{ fontSize: "0.88rem", fontWeight: "800", color: "#f9a8d4" }}>
-                                    CMO Public Satisfaction Pulse
-                                </div>
-                                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.15rem" }}>
-                                    Live citizen feedback on resolved grievances across Tamil Nadu
-                                </div>
-                            </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-                                <span style={{
-                                    padding: "0.35rem 0.75rem",
-                                    borderRadius: "99px",
-                                    fontSize: "0.76rem",
-                                    fontWeight: "800",
-                                    background: "rgba(16,185,129,0.16)",
-                                    color: "#34d399",
-                                    border: "1px solid rgba(16,185,129,0.3)",
-                                }}>
-                                    👍 {satisfiedCount} Satisfied
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={() => setTableTab("disputed")}
-                                    style={{
-                                        padding: "0.35rem 0.75rem",
-                                        borderRadius: "99px",
-                                        fontSize: "0.76rem",
-                                        fontWeight: "800",
-                                        background: "rgba(239,68,68,0.16)",
-                                        color: "#fca5a5",
-                                        border: "1px solid rgba(239,68,68,0.35)",
-                                        cursor: "pointer",
-                                    }}
-                                    title="Filter table to Not Fixed / Disputed reviews"
-                                >
-                                    👎 {disputedCount} Not Fixed
-                                </button>
-                                <span style={{
-                                    padding: "0.35rem 0.75rem",
-                                    borderRadius: "99px",
-                                    fontSize: "0.76rem",
-                                    fontWeight: "800",
-                                    background: "rgba(99,102,241,0.16)",
-                                    color: "#a5b4fc",
-                                    border: "1px solid rgba(99,102,241,0.3)",
-                                }}>
-                                    {satPct !== null ? `${satPct}% Approval` : "No reviews yet"}
-                                </span>
-                            </div>
-                        </div>
-                    );
-                })()}
 
                 {/* ── Analytics Charts (Space Pre-allocated & Skeleton Supported) ── */}
                 {loading && complaints.length === 0 ? (
@@ -1701,9 +1630,6 @@ export default function ChiefDashboard() {
                                                                             </div>
                                                                         )}
 
-                                                                        {c.status === "Resolved" && (
-                                                                            <CitizenReviewBox description={c.description} />
-                                                                        )}
                                                                     </div>
                                                                 </td>
                                                             </tr>
