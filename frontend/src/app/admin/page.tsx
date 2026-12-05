@@ -2026,6 +2026,7 @@ export default function AdminDashboard() {
                                                                                                 {claimingId === c.id ? "Claiming..." : hasOtherActiveClaim ? "🔒 Finish Active First" : "🙋 Claim & Start Work"}
                                                                                             </button>
                                                                                             <button
+                                                                                                disabled={hasOtherActiveClaim}
                                                                                                 style={{
                                                                                                     flex: 0.75,
                                                                                                     padding: "0.58rem 0.5rem",
@@ -2034,12 +2035,13 @@ export default function AdminDashboard() {
                                                                                                     background: "#ef444412",
                                                                                                     color: "#ef4444",
                                                                                                     border: "1px solid #ef444428",
-                                                                                                    cursor: "pointer",
+                                                                                                    cursor: hasOtherActiveClaim ? "not-allowed" : "pointer",
+                                                                                                    opacity: hasOtherActiveClaim ? 0.45 : 1,
                                                                                                     fontWeight: "700",
                                                                                                     transition: "var(--transition)",
                                                                                                 }}
-                                                                                                onClick={() => updateStatus(c.id, "Rejected")}
-                                                                                                onMouseEnter={e => { e.currentTarget.style.background = "#ef444422"; }}
+                                                                                                onClick={() => { if (!hasOtherActiveClaim) updateStatus(c.id, "Rejected"); }}
+                                                                                                onMouseEnter={e => { if (!hasOtherActiveClaim) e.currentTarget.style.background = "#ef444422"; }}
                                                                                                 onMouseLeave={e => { e.currentTarget.style.background = "#ef444412"; }}
                                                                                             >✕ Reject</button>
                                                                                         </div>
@@ -2741,6 +2743,7 @@ export default function AdminDashboard() {
                                                                         {claimingId === c.id ? "Claiming..." : hasOtherActiveClaim ? "🔒 Finish Active First" : "🙋 Claim & Start Work"}
                                                                     </button>
                                                                     <button
+                                                                        disabled={hasOtherActiveClaim}
                                                                         style={{
                                                                             flex: 0.75,
                                                                             padding: "0.65rem 0.5rem",
@@ -2749,10 +2752,11 @@ export default function AdminDashboard() {
                                                                             background: "#ef444412",
                                                                             color: "#ef4444",
                                                                             border: "1px solid #ef444428",
-                                                                            cursor: "pointer",
+                                                                            cursor: hasOtherActiveClaim ? "not-allowed" : "pointer",
+                                                                            opacity: hasOtherActiveClaim ? 0.45 : 1,
                                                                             fontWeight: "700",
                                                                         }}
-                                                                        onClick={() => updateStatus(c.id, "Rejected")}
+                                                                        onClick={() => { if (!hasOtherActiveClaim) updateStatus(c.id, "Rejected"); }}
                                                                     >✕ Reject</button>
                                                                 </div>
                                                                 <div style={{ fontSize: "0.7rem", color: hasOtherActiveClaim ? "#fbbf24" : "var(--text-muted)", textAlign: "center", fontWeight: hasOtherActiveClaim ? "700" : "400" }}>
