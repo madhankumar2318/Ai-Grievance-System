@@ -776,7 +776,7 @@ export default function Home() {
         subject: formData.subject,
         description: formData.description,
         location: formData.location,
-        email: formData.email,
+        email: user?.email || formData.email || "",
         attachmentCount: mediaFiles.length,
         evidencePhoto,
       });
@@ -884,18 +884,6 @@ export default function Home() {
               <NotificationBanner />
               <h2 style={{ marginBottom: "1.25rem", textAlign: "center", fontSize: "clamp(1.1rem, 5vw, 1.5rem)" }}>{t("home_form_title")}</h2>
               <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
-
-                {/* Email (optional) */}
-                <div>
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.5rem", fontWeight: "600", fontSize: "0.9rem" }}>
-                    <IconMail size={15} color="#818cf8" />
-                    <span>{lang === "ta" ? "மின்னஞ்சல்" : "Email"}</span>{" "}
-                    <span style={{ color: "var(--text-muted)", fontWeight: "400", fontSize: "0.8rem" }}>
-                      {lang === "ta" ? "(விருப்பம் — நிலை அறிவிப்புகளுக்கு)" : "(optional — for status notifications)"}
-                    </span>
-                  </label>
-                  <input type="email" placeholder="your@email.com" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
-                </div>
 
                 {/* Subject */}
                 <div>
