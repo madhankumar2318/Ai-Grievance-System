@@ -1081,6 +1081,42 @@ export async function submitRetirementNoticeServerAction(data: {
       return { success: false, error: "Unauthorized: Only official field authorities can submit retirement." };
     }
 
+    if (!data.password) {
+      return { success: false, error: "Please enter your login password to authorize retirement." };
+    }
+
+    // Verify officer's login password against Supabase
+    const pwRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=password_hash`,
+      {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (!pwRes.ok) {
+      return { success: false, error: "Database error while verifying password." };
+    }
+
+    const users = await pwRes.json();
+    if (!Array.isArray(users) || users.length === 0) {
+      return { success: false, error: "Officer account not found in database." };
+    }
+
+    let isMatch = false;
+    try {
+      isMatch = bcrypt.compareSync(data.password, users[0].password_hash || "");
+    } catch (cmpErr) {
+      console.error("Retirement password compare error:", cmpErr);
+    }
+
+    if (!isMatch) {
+      return { success: false, error: "Incorrect password. Please enter your valid login password." };
+    }
+
     const effectiveDate = data.effectiveDate || new Date().toISOString().slice(0, 10);
     const reason = (data.reason || "Official Retirement (Completed Service Tenure)").slice(0, 300);
 
