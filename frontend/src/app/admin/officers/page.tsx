@@ -1630,7 +1630,7 @@ export default function DistrictOfficersPage() {
                                 </div>
 
                                 {/* Target District & Department Row */}
-                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
                                             📍 {t("transfer_dest_district")}
@@ -1675,7 +1675,7 @@ export default function DistrictOfficersPage() {
                                 </div>
 
                                 {/* Target Role & Working Office */}
-                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <label style={{ display: "block", fontSize: "0.72rem", fontWeight: "800", color: "var(--text-muted)", marginBottom: "0.35rem", textTransform: "uppercase" }}>
                                             🎖️ New Designation
