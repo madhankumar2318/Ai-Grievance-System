@@ -300,7 +300,26 @@ function NavbarContent() {
 
                     {/* Notification bell & Interactive Panel */}
                     {isLoggedIn && (
-                        <div className="sm:relative">
+                        <div className="notif-wrapper">
+                            <style>{`
+                                .notif-wrapper { position: static; }
+                                .notif-dropdown {
+                                    position: absolute;
+                                    top: calc(100% + 0.5rem);
+                                    left: 0.75rem;
+                                    right: 0.75rem;
+                                    width: auto;
+                                }
+                                @media (min-width: 640px) {
+                                    .notif-wrapper { position: relative; }
+                                    .notif-dropdown {
+                                        top: calc(100% + 0.6rem);
+                                        left: auto;
+                                        right: 0;
+                                        width: 340px;
+                                    }
+                                }
+                            `}</style>
                             <button
                                 onClick={() => {
                                     setShowNotifMenu(p => !p);
@@ -344,7 +363,7 @@ function NavbarContent() {
                             {/* Notification Dropdown Panel */}
                             {showNotifMenu && (
                                 <div
-                                    className="glass animate-fade-in absolute left-3 right-3 top-full mt-2 sm:left-auto sm:right-[-20px] sm:w-[340px] sm:mt-2.5"
+                                    className="glass animate-fade-in notif-dropdown"
                                     style={{
                                         borderRadius: "1rem",
                                         border: "1px solid var(--border)",
