@@ -517,7 +517,7 @@ export default function ChiefDashboard() {
 
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
-            <main className="container section">
+            <main className="container section" style={{ overflowX: "hidden", maxWidth: "100%", boxSizing: "border-box" }}>
                 <div className="chief-screen-content">
 
                 {/* ── Header ── */}
@@ -542,7 +542,7 @@ export default function ChiefDashboard() {
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                             <div>
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.74rem", fontWeight: "800" }}>
+                                <div style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "0.25rem 0.5rem", padding: "0.3rem 0.75rem", borderRadius: "12px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.72rem", fontWeight: "800", maxWidth: "100%" }}>
                                     <span>
                                         {chiefRoleKind === "cmo"
                                             ? "Government of Tamil Nadu · CMO Grievance Cell"
@@ -552,7 +552,7 @@ export default function ChiefDashboard() {
                                     <span style={{ color: "#fca5a5" }}>Fort St. George, Chennai</span>
                                 </div>
                             </div>
-                            <h1 className="gradient-text" style={{ fontSize: "2.35rem", margin: 0, lineHeight: 1.15, fontWeight: "900" }}>
+                            <h1 className="gradient-text text-2xl sm:text-4xl" style={{ margin: 0, lineHeight: 1.15, fontWeight: "900" }}>
                                 {t("chief_title")}
                             </h1>
 
