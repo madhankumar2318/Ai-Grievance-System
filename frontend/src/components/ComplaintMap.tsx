@@ -474,9 +474,12 @@ export default function ComplaintMap({
     // Handle Fit All Pins
     const handleFitAll = () => {
         if (!mapInstanceRef.current || filteredPins.length === 0) return;
-        import("leaflet").then((L) => {
-            const coords: [number, number][] = filteredPins.map((p) => [p.lat, p.lng]);
-            mapInstanceRef.current?.fitBounds(L.latLngBounds(coords), { padding: [60, 60], maxZoom: 14 });
+        const coords: [number, number][] = filteredPins.map((p) => [p.lat, p.lng]);
+        mapInstanceRef.current.fitBounds(coords, {
+            padding: [32, 32],
+            maxZoom: 14,
+            animate: true,
+            duration: 0.4,
         });
     };
 
@@ -501,7 +504,8 @@ export default function ComplaintMap({
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                     <style>{`
                         @media (max-width: 639px) {
-                            .map-scroll-zoom-btn { display: none !important; }
+                            .map-scroll-zoom-btn,
+                            .map-expand-btn { display: none !important; }
                         }
                     `}</style>
                     {/* Safe Scroll Indicator & Toggle */}
@@ -554,6 +558,7 @@ export default function ComplaintMap({
                     {/* Expand Height Toggle */}
                     <button
                         type="button"
+                        className="map-expand-btn"
                         onClick={handleToggleExpand}
                         title={isExpanded ? "Collapse map height" : "Expand map height"}
                         style={{
