@@ -521,9 +521,10 @@ export default function ChiefDashboard() {
                 <div className="chief-screen-content">
                 <style>{`
                     @media (max-width: 639px) {
-                        .chief-star-badge { width: 44px !important; height: 44px !important; font-size: 1.55rem !important; }
-                        .chief-command-pill { font-size: 0.68rem !important; padding: 0.25rem 0.6rem !important; }
-                        .chief-header-actions { width: 100%; justify-content: flex-end !important; }
+                        .chief-screen-content { padding: 0 0.35rem; box-sizing: border-box; }
+                        .chief-star-badge { width: 40px !important; height: 40px !important; font-size: 1.4rem !important; }
+                        .chief-command-pill { font-size: 0.66rem !important; padding: 0.25rem 0.55rem !important; border-radius: 12px !important; max-width: 100%; box-sizing: border-box; }
+                        .chief-header-actions { width: 100%; justify-content: center !important; }
                     }
                 `}</style>
 
