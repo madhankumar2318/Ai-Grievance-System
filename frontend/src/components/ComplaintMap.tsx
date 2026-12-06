@@ -499,10 +499,15 @@ export default function ComplaintMap({
 
                 {/* Primary Map Actions Bar */}
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+                    <style>{`
+                        @media (max-width: 639px) {
+                            .map-scroll-zoom-btn { display: none !important; }
+                        }
+                    `}</style>
                     {/* Safe Scroll Indicator & Toggle */}
                     <button
                         type="button"
-                        className="hidden sm:inline-flex"
+                        className="map-scroll-zoom-btn"
                         onClick={handleToggleScrollZoom}
                         title={scrollZoomEnabled ? "Scroll zoom is ACTIVE. Click to lock page scroll." : "Scroll zoom is OFF. Prevents page scroll hijacking. Click to enable mouse wheel zoom."}
                         style={{
