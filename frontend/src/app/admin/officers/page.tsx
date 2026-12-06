@@ -1134,6 +1134,15 @@ export default function DistrictOfficersPage() {
                             </div>
                         </div>
 
+                        {/* Smooth-scroll optimization: disable expensive per-card backdrop blur */}
+                        <style>{`
+                            .officers-grid .glass {
+                                backdrop-filter: none !important;
+                                -webkit-backdrop-filter: none !important;
+                                background: rgba(15, 23, 42, 0.92) !important;
+                            }
+                        `}</style>
+
                         {/* ── Officers Grid / Loading Skeleton ── */}
                         {loading ? (
                             <div className="officers-grid" style={{
