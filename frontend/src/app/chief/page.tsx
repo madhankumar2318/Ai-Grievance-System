@@ -517,7 +517,7 @@ export default function ChiefDashboard() {
 
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
-            <main className="container section" style={{ overflowX: "hidden", maxWidth: "100%", boxSizing: "border-box" }}>
+            <main className="container section">
                 <div className="chief-screen-content">
 
                 {/* ── Header ── */}
