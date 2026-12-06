@@ -2091,3 +2091,14 @@ tbody tr:hover {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+/* Mobile container padding & overflow guard so cards never touch or exceed screen edges */
+@media (max-width: 639px) {
+  .container {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+  }
+}
