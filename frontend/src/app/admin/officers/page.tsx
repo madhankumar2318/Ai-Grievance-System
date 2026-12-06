@@ -1141,6 +1141,13 @@ export default function DistrictOfficersPage() {
                                 -webkit-backdrop-filter: none !important;
                                 background: rgba(15, 23, 42, 0.92) !important;
                             }
+                            @media (max-width: 767px) {
+                                .glass {
+                                    backdrop-filter: none !important;
+                                    -webkit-backdrop-filter: none !important;
+                                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+                                }
+                            }
                         `}</style>
 
                         {/* ── Officers Grid / Loading Skeleton ── */}
