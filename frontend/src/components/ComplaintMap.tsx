@@ -502,6 +502,7 @@ export default function ComplaintMap({
                     {/* Safe Scroll Indicator & Toggle */}
                     <button
                         type="button"
+                        className="hidden sm:inline-flex"
                         onClick={handleToggleScrollZoom}
                         title={scrollZoomEnabled ? "Scroll zoom is ACTIVE. Click to lock page scroll." : "Scroll zoom is OFF. Prevents page scroll hijacking. Click to enable mouse wheel zoom."}
                         style={{
@@ -513,7 +514,6 @@ export default function ComplaintMap({
                             fontSize: "0.78rem",
                             fontWeight: "700",
                             cursor: "pointer",
-                            display: "inline-flex",
                             alignItems: "center",
                             gap: "0.4rem",
                             transition: "var(--transition)",
