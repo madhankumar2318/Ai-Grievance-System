@@ -660,8 +660,16 @@ export default function ChiefCollectorsRosterPage() {
                         boxShadow: "0 12px 36px rgba(0, 0, 0, 0.35)",
                         marginBottom: "2rem",
                     }}>
-                        <div style={{ display: "flex", alignItems: "flex-start", gap: "1.25rem" }}>
-                            <div style={{
+                        <style>{`
+                            @media (max-width: 639px) {
+                                .collectors-hero-row { gap: 0.75rem !important; }
+                                .collectors-hero-icon { width: 44px !important; height: 44px !important; border-radius: 12px !important; }
+                                .collectors-hero-pill { flex-wrap: wrap !important; border-radius: 12px !important; font-size: 0.68rem !important; padding: 0.3rem 0.65rem !important; width: 100% !important; box-sizing: border-box; }
+                                .collectors-hero-title { font-size: 1.4rem !important; }
+                            }
+                        `}</style>
+                        <div className="collectors-hero-row" style={{ display: "flex", alignItems: "flex-start", gap: "1.25rem", minWidth: 0 }}>
+                            <div className="collectors-hero-icon" style={{
                                 width: "62px",
                                 height: "62px",
                                 borderRadius: "16px",
@@ -676,8 +684,8 @@ export default function ChiefCollectorsRosterPage() {
                             }}>
                                 <IconLandmark size={30} color="#f472b6" />
                             </div>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-                                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.85rem", borderRadius: "99px", background: "rgba(236, 72, 153, 0.12)", border: "1px solid rgba(236, 72, 153, 0.3)", color: "#f472b6", fontSize: "0.75rem", fontWeight: "800", width: "fit-content" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", minWidth: 0, flex: 1 }}>
+                                <div className="collectors-hero-pill" style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.25rem 0.85rem", borderRadius: "99px", background: "rgba(236, 72, 153, 0.12)", border: "1px solid rgba(236, 72, 153, 0.3)", color: "#f472b6", fontSize: "0.75rem", fontWeight: "800", width: "fit-content", maxWidth: "100%" }}>
                                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                                         <IconLandmark size={13} color="#f472b6" />
                                         Government of Tamil Nadu · Department of Personnel and Administrative Reforms (P&AR)
@@ -687,7 +695,7 @@ export default function ChiefCollectorsRosterPage() {
                                         Fort St. George, Chennai
                                     </span>
                                 </div>
-                                <h1 style={{ fontSize: "2.1rem", fontWeight: "900", margin: 0, color: "#ffffff", lineHeight: 1.2 }}>
+                                <h1 className="collectors-hero-title" style={{ fontSize: "2.1rem", fontWeight: "900", margin: 0, color: "#ffffff", lineHeight: 1.2 }}>
                                     Tamil Nadu 38 District Collectors Directory
                                 </h1>
                                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", fontSize: "0.86rem", marginTop: "0.15rem" }}>
