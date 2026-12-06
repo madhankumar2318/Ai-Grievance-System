@@ -531,30 +531,6 @@ export default function ComplaintMap({
                         <span>{scrollZoomEnabled ? "🔓 Scroll Zoom: ON" : "🔒 Scroll Zoom: OFF"}</span>
                     </button>
 
-                    {/* Fit All Button */}
-                    <button
-                        type="button"
-                        onClick={handleFitAll}
-                        style={{
-                            padding: "0.45rem 0.85rem",
-                            borderRadius: "0.6rem",
-                            border: "1px solid var(--border)",
-                            background: "var(--bg-card)",
-                            color: "var(--text-main)",
-                            fontSize: "0.78rem",
-                            fontWeight: "700",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.35rem",
-                            transition: "var(--transition)",
-                        }}
-                        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--primary)"; }}
-                        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; }}
-                    >
-                        🎯 Fit All Pins
-                    </button>
-
                     {/* Expand Height Toggle */}
                     <button
                         type="button"
@@ -748,26 +724,6 @@ export default function ComplaintMap({
                             backdropFilter: "blur(6px)",
                         }}
                     >−</button>
-                    <button
-                        type="button"
-                        onClick={handleFitAll}
-                        title="Fit All Markers"
-                        style={{
-                            width: "36px",
-                            height: "36px",
-                            borderRadius: "8px",
-                            background: "rgba(15,15,26,0.9)",
-                            border: "1px solid rgba(255,255,255,0.15)",
-                            color: "#ffffff",
-                            fontSize: "0.9rem",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            cursor: "pointer",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.4)",
-                            backdropFilter: "blur(6px)",
-                        }}
-                    >🎯</button>
                 </div>
 
                 {/* Safe Scroll Notification Pill (Bottom-Right) */}
