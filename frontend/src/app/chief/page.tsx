@@ -519,12 +519,19 @@ export default function ChiefDashboard() {
         <ProtectedRoute allowedRoles={["chief"]}>
             <main className="container section">
                 <div className="chief-screen-content">
+                <style>{`
+                    @media (max-width: 639px) {
+                        .chief-star-badge { width: 44px !important; height: 44px !important; font-size: 1.55rem !important; }
+                        .chief-command-pill { font-size: 0.68rem !important; padding: 0.25rem 0.6rem !important; }
+                        .chief-header-actions { width: 100%; justify-content: flex-end !important; }
+                    }
+                `}</style>
 
                 {/* ── Header ── */}
                 <div className="no-print" style={{ marginBottom: "2.5rem", display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
 
                     <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem", maxWidth: "100%", minWidth: 0 }}>
-                        <div style={{
+                        <div className="chief-star-badge" style={{
                             width: "54px",
                             height: "54px",
                             borderRadius: "14px",
@@ -542,7 +549,7 @@ export default function ChiefDashboard() {
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", minWidth: 0, flex: 1 }}>
                             <div>
-                                <div style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "0.25rem 0.5rem", padding: "0.3rem 0.75rem", borderRadius: "12px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.72rem", fontWeight: "800", maxWidth: "100%" }}>
+                                <div className="chief-command-pill" style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "0.25rem 0.5rem", padding: "0.25rem 0.75rem", borderRadius: "99px", background: "rgba(236,72,153,0.12)", border: "1px solid rgba(236,72,153,0.3)", color: "#ec4899", fontSize: "0.74rem", fontWeight: "800", maxWidth: "100%" }}>
                                     <span>
                                         {chiefRoleKind === "cmo"
                                             ? "Government of Tamil Nadu · CMO Grievance Cell"
@@ -583,7 +590,7 @@ export default function ChiefDashboard() {
                             )}
                         </div>
                     </div>
-                    <div className="w-full sm:w-auto justify-center sm:justify-end" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
+                    <div className="chief-header-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
                         {/* Refresh button */}
                         <button
                             onClick={fetchComplaints}
