@@ -324,7 +324,7 @@ export default function ComplaintMap({
                 zoom: 12,
                 zoomControl: false, // We render clean, custom accessible zoom controls
                 scrollWheelZoom: false, // OFF by default to eliminate page scroll trapping!
-                dragging: true,
+                dragging: !L.Browser.mobile,
                 touchZoom: true,
                 doubleClickZoom: true,
                 boxZoom: true,
