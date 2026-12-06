@@ -177,6 +177,30 @@ export default function ExecutiveReportModal({
                 </div>
             </div>
 
+            {/* Mobile-only responsive styles for PDF preview modal */}
+            <style>{`
+                @media (max-width: 767px) {
+                    .executive-modal-toolbar {
+                        flex-wrap: wrap !important;
+                        gap: 0.5rem !important;
+                        padding: 0.65rem 0.85rem !important;
+                        height: auto !important;
+                    }
+                    .executive-modal-viewport {
+                        padding: 0.75rem 0.4rem !important;
+                        overflow-x: auto !important;
+                    }
+                    .executive-canvas-scaler {
+                        zoom: 0.62;
+                    }
+                }
+                @media (max-width: 480px) {
+                    .executive-canvas-scaler {
+                        zoom: 0.44;
+                    }
+                }
+            `}</style>
+
             {/* ── Top Floating Command Bar ── */}
             <header className="executive-modal-toolbar">
                 {/* Left: Branding & Status */}
