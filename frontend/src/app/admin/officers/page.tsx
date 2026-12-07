@@ -1312,7 +1312,7 @@ export default function DistrictOfficersPage() {
                                                 }}>
                                                     {/* Location */}
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
-                                                        <span style={{ flexShrink: 0 }}>📍</span>
+                                                        <span style={{ flexShrink: 0, marginLeft: "-2px" }}>📍</span>
                                                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.officeLocation}>
                                                             {officer.officeLocation}
                                                         </span>

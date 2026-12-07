@@ -1194,7 +1194,7 @@ export async function getRetirementNoticesServerAction(): Promise<{
 
     let allNotices: RetirementNotice[] = [...activeRetirementNotices];
     try {
-      const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices?select=*&order=requested_at.desc`, {
+      const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/retirement_notices?status=eq.pending&select=*&order=requested_at.desc`, {
         headers: {
           "apikey": SUPABASE_ANON_KEY,
           "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
@@ -1233,6 +1233,7 @@ export async function getRetirementNoticesServerAction(): Promise<{
 
       // Only Chief Secretary (IAS) can access IAS District Collector retirement requests
       const filtered = allNotices.filter(n => {
+        if (n.status !== "pending") return false;
         const isCollector = (n.authorityRole || "").toLowerCase().includes("collector") || (n.authorityRole || "").toLowerCase().includes("magistrate");
         if (isCollector && !isIasChief) return false;
         return true;
