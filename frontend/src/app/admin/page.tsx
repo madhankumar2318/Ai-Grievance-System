@@ -10,7 +10,7 @@ import {
     getOfficerTransferRecordServerAction,
     acknowledgeTransferNoticeServerAction,
     getChiefDirectivesServerAction,
-    getRetirementNoticesServerAction,
+    getOfficerDutyStatusServerAction,
     RegisteredOfficer,
     OfficerTransferRecord,
     ChiefDirective,
@@ -99,13 +99,11 @@ export default function AdminDashboard() {
     useEffect(() => {
         if (!user?.email) return;
         const emailLower = user.email.toLowerCase();
-        if (typeof window !== "undefined" && localStorage.getItem(`gs_officer_duty_${emailLower}`) === "retired") {
-            setIsRetiredViewOnly(true);
-            return;
-        }
-        getRetirementNoticesServerAction().then(res => {
-            if (res.success && res.notices?.some(n => n.officerEmail.toLowerCase() === emailLower && n.status === "approved")) {
-                setIsRetiredViewOnly(true);
+        getOfficerDutyStatusServerAction(emailLower).then(st => {
+            const retired = st.dutyStatus === "retired";
+            setIsRetiredViewOnly(retired);
+            if (typeof window !== "undefined") {
+                localStorage.setItem(`gs_officer_duty_${emailLower}`, st.dutyStatus);
             }
         }).catch(() => {});
     }, [user?.email]);

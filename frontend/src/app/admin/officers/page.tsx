@@ -9,6 +9,7 @@ import { getComplaintsServerAction } from "@/app/actions/complaintActions";
 import {
     getDistrictOfficersServerAction,
     getRetirementNoticesServerAction,
+    getOfficerDutyStatusServerAction,
     processRetirementNoticeServerAction,
     transferOfficerServerAction,
     RegisteredOfficer,
@@ -322,13 +323,10 @@ export default function DistrictOfficersPage() {
     useEffect(() => {
         if (!user?.email) return;
         const emailLower = user.email.toLowerCase();
-        if (typeof window !== "undefined" && localStorage.getItem(`gs_officer_duty_${emailLower}`) === "retired") {
-            setIsRetiredViewOnly(true);
-            return;
-        }
-        getRetirementNoticesServerAction().then(res => {
-            if (res.success && res.notices?.some(n => n.officerEmail.toLowerCase() === emailLower && n.status === "approved")) {
-                setIsRetiredViewOnly(true);
+        getOfficerDutyStatusServerAction(emailLower).then(st => {
+            setIsRetiredViewOnly(st.dutyStatus === "retired");
+            if (typeof window !== "undefined") {
+                localStorage.setItem(`gs_officer_duty_${emailLower}`, st.dutyStatus);
             }
         }).catch(() => {});
     }, [user?.email]);
@@ -342,8 +340,12 @@ export default function DistrictOfficersPage() {
             if (res.success) {
                 if (typeof window !== "undefined" && targetNotice) {
                     localStorage.setItem(`gs_officer_duty_${targetNotice.officerEmail}`, decision === "approved" ? "retired" : "active");
-                    const updatedNotice = { ...targetNotice, status: decision };
-                    localStorage.setItem(`gs_retirement_notice_${targetNotice.officerEmail}`, JSON.stringify(updatedNotice));
+                    if (decision === "rejected") {
+                        localStorage.removeItem(`gs_retirement_notice_${targetNotice.officerEmail}`);
+                    } else {
+                        const updatedNotice = { ...targetNotice, status: decision };
+                        localStorage.setItem(`gs_retirement_notice_${targetNotice.officerEmail}`, JSON.stringify(updatedNotice));
+                    }
                 }
                 setRetirementNotices(prev => prev.filter(n => n.id !== noticeId));
                 setSanctionSuccessMsg(decision === "approved"
@@ -473,29 +475,22 @@ export default function DistrictOfficersPage() {
                     setRegisteredOfficers(officersRes.officers);
                 }
 
-                // Fetch retirement notices
+                // Fetch live pending subordinate retirement notices from server (never merge stale localStorage)
                 try {
-                    const localNotices: RetirementNotice[] = [];
-                    if (typeof window !== "undefined") {
-                        const keys = Object.keys(localStorage).filter(k => k.startsWith("gs_retirement_notice_"));
-                        keys.forEach(k => {
-                            try {
-                                const parsed = JSON.parse(localStorage.getItem(k) || "");
-                                if (parsed && parsed.status === "pending") localNotices.push(parsed);
-                            } catch {}
-                        });
-                    }
-
                     const retRes = await getRetirementNoticesServerAction();
                     if (retRes.success && retRes.notices && mounted) {
-                        const combined = [...retRes.notices];
-                        localNotices.forEach(ln => {
-                            if (!combined.some(c => c.id === ln.id)) combined.push(ln);
-                        });
-                        // Subordinate officers only — A Collector's own retirement dossier is forwarded to the Chief Secretary
-                        setRetirementNotices(combined.filter(n => n.status === "pending" && n.officerEmail?.toLowerCase() !== (user?.email || "").toLowerCase()));
-                    } else if (localNotices.length > 0 && mounted) {
-                        setRetirementNotices(localNotices.filter(n => n.officerEmail?.toLowerCase() !== (user?.email || "").toLowerCase()));
+                        const myEmail = (user?.email || "").toLowerCase().trim();
+                        setRetirementNotices(
+                            retRes.notices.filter(n => {
+                                if (n.status !== "pending") return false;
+                                if (myEmail && n.officerEmail?.toLowerCase().trim() === myEmail) return false;
+                                const nRole = (n.authorityRole || "").toLowerCase();
+                                if (nRole.includes("collector") || nRole.includes("magistrate")) return false;
+                                return true;
+                            })
+                        );
+                    } else if (mounted) {
+                        setRetirementNotices([]);
                     }
                 } catch {}
             } catch (err) {
