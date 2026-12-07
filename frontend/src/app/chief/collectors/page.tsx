@@ -152,6 +152,7 @@ export default function ChiefCollectorsRosterPage() {
 
     // Modals
     const [selectedDistrictModal, setSelectedDistrictModal] = useState<string | null>(null);
+    const [expandedCaseloadId, setExpandedCaseloadId] = useState<string | null>(null);
     const [directiveDistrict, setDirectiveDistrict] = useState<string | null>(null);
     const [directiveSubject, setDirectiveSubject] = useState("");
     const [directiveMessage, setDirectiveMessage] = useState("");
@@ -1397,31 +1398,35 @@ export default function ChiefCollectorsRosterPage() {
                                 alignItems: "center",
                                 justifyContent: "space-between",
                             }}>
-                                <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", minWidth: 0, flex: 1 }}>
                                     <div style={{
-                                        width: "44px",
-                                        height: "44px",
+                                        width: "42px",
+                                        height: "42px",
+                                        minWidth: "42px",
+                                        flexShrink: 0,
                                         borderRadius: "12px",
                                         background: activeDistrictData.avatarGrad,
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
-                                        fontSize: "1.4rem",
+                                        fontSize: "1.35rem",
                                     }}>
                                         🏛️
                                     </div>
-                                    <div>
-                                        <h2 style={{ fontSize: "1.35rem", fontWeight: "900", color: "#ffffff", margin: 0 }}>
+                                    <div style={{ minWidth: 0, flex: 1 }}>
+                                        <h2 style={{ fontSize: "1.1rem", fontWeight: "900", color: "#ffffff", margin: 0, lineHeight: 1.25 }}>
                                             {activeDistrictData.district} District Collectorate Caseload
                                         </h2>
-                                        <div style={{ color: "#a5b4fc", fontSize: "0.82rem", fontWeight: "700" }}>
+                                        <div style={{ color: "#a5b4fc", fontSize: "0.78rem", fontWeight: "700", marginTop: "0.15rem" }}>
                                             {activeDistrictData.collectorName} · {activeDistrictData.batch}
                                         </div>
                                     </div>
                                 </div>
                                 <button
-                                    onClick={() => setSelectedDistrictModal(null)}
+                                    onClick={() => { setSelectedDistrictModal(null); setExpandedCaseloadId(null); }}
                                     style={{
+                                        flexShrink: 0,
+                                        marginLeft: "0.5rem",
                                         background: "rgba(255, 255, 255, 0.08)",
                                         border: "none",
                                         color: "#cbd5e1",
@@ -1447,17 +1452,22 @@ export default function ChiefCollectorsRosterPage() {
                                     </div>
                                 ) : (
                                     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                                        {activeDistrictData.stats.items.map(item => (
+                                        {activeDistrictData.stats.items.map(item => {
+                                            const isExpanded = expandedCaseloadId === item.id;
+                                            return (
                                             <div
                                                 key={item.id}
+                                                onClick={() => setExpandedCaseloadId(prev => prev === item.id ? null : item.id)}
                                                 style={{
                                                     padding: "1rem 1.25rem",
                                                     borderRadius: "0.85rem",
-                                                    background: "rgba(255, 255, 255, 0.03)",
-                                                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                                                    background: isExpanded ? "rgba(99, 102, 241, 0.08)" : "rgba(255, 255, 255, 0.03)",
+                                                    border: isExpanded ? "1px solid rgba(99, 102, 241, 0.4)" : "1px solid rgba(255, 255, 255, 0.08)",
                                                     display: "flex",
                                                     flexDirection: "column",
                                                     gap: "0.5rem",
+                                                    cursor: "pointer",
+                                                    transition: "all 0.15s ease",
                                                 }}
                                             >
                                                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
@@ -1481,6 +1491,7 @@ export default function ChiefCollectorsRosterPage() {
                                                             background: item.status === "Resolved" ? "rgba(16, 185, 129, 0.2)" : "rgba(99, 102, 241, 0.2)",
                                                             color: item.status === "Resolved" ? "#34d399" : "#a5b4fc",
                                                             border: item.status === "Resolved" ? "1px solid rgba(16, 185, 129, 0.4)" : "1px solid rgba(99, 102, 241, 0.4)",
+                                                            whiteSpace: "nowrap",
                                                         }}>
                                                             {item.status}
                                                         </span>
@@ -1503,15 +1514,36 @@ export default function ChiefCollectorsRosterPage() {
                                                     if (!cleanDesc) return null;
                                                     return (
                                                         <div style={{ color: "var(--text-muted)", fontSize: "0.82rem", lineHeight: 1.45, wordBreak: "break-word" }}>
-                                                            {cleanDesc.length > 220 ? `${cleanDesc.slice(0, 220)}...` : cleanDesc}
+                                                            {isExpanded ? cleanDesc : (cleanDesc.length > 220 ? `${cleanDesc.slice(0, 220)}...` : cleanDesc)}
                                                         </div>
                                                     );
                                                 })()}
-                                                <div style={{ color: "var(--text-faint)", fontSize: "0.75rem" }}>
-                                                    📍 Location: {item.location || activeDistrictData.district}
+                                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem", color: "var(--text-faint)", fontSize: "0.75rem" }}>
+                                                    <span>📍 Location: {item.location || activeDistrictData.district}</span>
+                                                    <span style={{ color: "#a5b4fc", fontWeight: "700", fontSize: "0.72rem" }}>
+                                                        {isExpanded ? "▲ Hide Details" : "▼ Tap for Full Details"}
+                                                    </span>
                                                 </div>
+                                                {isExpanded && (
+                                                    <div style={{
+                                                        marginTop: "0.4rem",
+                                                        paddingTop: "0.65rem",
+                                                        borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+                                                        display: "flex",
+                                                        flexDirection: "column",
+                                                        gap: "0.35rem",
+                                                        fontSize: "0.76rem",
+                                                        color: "var(--text-muted)",
+                                                    }}>
+                                                        <div><strong style={{ color: "#e2e8f0" }}>Grievance ID:</strong> <span style={{ fontFamily: "monospace", color: "#a5b4fc" }}>{item.id}</span></div>
+                                                        {item.ai_reasoning && (
+                                                            <div><strong style={{ color: "#e2e8f0" }}>AI Triage Note:</strong> {item.ai_reasoning}</div>
+                                                        )}
+                                                    </div>
+                                                )}
                                             </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 )}
                             </div>
