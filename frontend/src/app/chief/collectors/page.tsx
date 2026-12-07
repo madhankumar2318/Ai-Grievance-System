@@ -1496,11 +1496,17 @@ export default function ChiefCollectorsRosterPage() {
                                                 <div style={{ fontWeight: "800", color: "#f8fafc", fontSize: "0.95rem" }}>
                                                     {item.subject}
                                                 </div>
-                                                {item.description && (
-                                                    <div style={{ color: "var(--text-muted)", fontSize: "0.82rem", lineHeight: 1.45 }}>
-                                                        {item.description.slice(0, 220)}...
-                                                    </div>
-                                                )}
+                                                {item.description && (() => {
+                                                    const cleanDesc = item.description
+                                                        .replace(/\[(?:EVIDENCE_PHOTO|CLAIMED_BY|ATR_REPORT|DIRECTIVE|TRANSFER|SYSTEM_AUDIT)[\s\S]*?\]/g, "")
+                                                        .trim();
+                                                    if (!cleanDesc) return null;
+                                                    return (
+                                                        <div style={{ color: "var(--text-muted)", fontSize: "0.82rem", lineHeight: 1.45, wordBreak: "break-word" }}>
+                                                            {cleanDesc.length > 220 ? `${cleanDesc.slice(0, 220)}...` : cleanDesc}
+                                                        </div>
+                                                    );
+                                                })()}
                                                 <div style={{ color: "var(--text-faint)", fontSize: "0.75rem" }}>
                                                     📍 Location: {item.location || activeDistrictData.district}
                                                 </div>
