@@ -1254,34 +1254,7 @@ export default function ChiefCollectorsRosterPage() {
                                         )}
 
                                         {/* Standard Actions */}
-                                        <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexWrap: "wrap" }}>
-                                            <button
-                                                onClick={() => setSelectedDistrictModal(card.district)}
-                                                style={{
-                                                    flex: 1,
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    justifyContent: "center",
-                                                    gap: "0.35rem",
-                                                    padding: "0.55rem 0.55rem",
-                                                    borderRadius: "0.65rem",
-                                                    background: "rgba(255, 255, 255, 0.05)",
-                                                    border: "1px solid rgba(255, 255, 255, 0.12)",
-                                                    color: "#ffffff",
-                                                    fontSize: "0.72rem",
-                                                    fontWeight: "700",
-                                                    cursor: "pointer",
-                                                    transition: "all 0.15s ease",
-                                                    whiteSpace: "nowrap",
-                                                    minWidth: "fit-content",
-                                                }}
-                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
-                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
-                                            >
-                                                <IconBarChart size={14} color="#a5b4fc" />
-                                                <span>{`Grievances (${card.stats.total})`}</span>
-                                            </button>
-
+                                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
                                             <button
                                                 onClick={() => setDirectiveDistrict(card.district)}
                                                 style={{
@@ -1299,6 +1272,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     cursor: "pointer",
                                                     transition: "all 0.15s ease",
                                                     whiteSpace: "nowrap",
+                                                    width: "100%",
                                                 }}
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.25)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(236, 72, 153, 0.15)"; }}
@@ -1325,6 +1299,7 @@ export default function ChiefCollectorsRosterPage() {
                                                     textDecoration: "none",
                                                     transition: "all 0.15s ease",
                                                     whiteSpace: "nowrap",
+                                                    width: "100%",
                                                 }}
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.25)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(16, 185, 129, 0.14)"; }}
@@ -1332,6 +1307,33 @@ export default function ChiefCollectorsRosterPage() {
                                                 <IconPhone size={13} color="#34d399" />
                                                 <span>Call</span>
                                             </a>
+
+                                            <button
+                                                onClick={() => setSelectedDistrictModal(card.district)}
+                                                style={{
+                                                    gridColumn: "1 / -1",
+                                                    width: "100%",
+                                                    display: "inline-flex",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    gap: "0.35rem",
+                                                    padding: "0.6rem 0.75rem",
+                                                    borderRadius: "0.65rem",
+                                                    background: "rgba(255, 255, 255, 0.05)",
+                                                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                                                    color: "#ffffff",
+                                                    fontSize: "0.76rem",
+                                                    fontWeight: "700",
+                                                    cursor: "pointer",
+                                                    transition: "all 0.15s ease",
+                                                    whiteSpace: "nowrap",
+                                                }}
+                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
+                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
+                                            >
+                                                <IconBarChart size={14} color="#a5b4fc" />
+                                                <span>{`Grievances (${card.stats.total})`}</span>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

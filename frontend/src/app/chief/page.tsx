@@ -520,6 +520,7 @@ export default function ChiefDashboard() {
             <main className="container section">
                 <div className="chief-screen-content">
                 <style>{`
+                    .chief-chart-wrap *:focus { outline: none !important; }
                     @media (max-width: 639px) {
                         .chief-screen-content { padding: 0 0.35rem; box-sizing: border-box; }
                         .chief-star-badge { width: 40px !important; height: 40px !important; font-size: 1.4rem !important; }
@@ -813,7 +814,7 @@ export default function ChiefDashboard() {
                             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: isPrinting ? "0.35rem" : "1.25rem" }}>
                                 Last 7 days — filed vs resolved velocity (live data)
                             </div>
-                            <div style={{ width: "100%", height: isPrinting ? 120 : 220 }}>
+                            <div className="chief-chart-wrap" style={{ width: "100%", height: isPrinting ? 120 : 220, touchAction: "pan-y", outline: "none" }}>
                                 <ResponsiveContainer key={isPrinting ? "p-area" : "s-area"} width="100%" height="100%">
                                     <AreaChart data={trendData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                                         <defs>
