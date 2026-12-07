@@ -524,7 +524,10 @@ export default function ChiefDashboard() {
                         .chief-screen-content { padding: 0 0.35rem; box-sizing: border-box; }
                         .chief-star-badge { width: 40px !important; height: 40px !important; font-size: 1.4rem !important; }
                         .chief-command-pill { font-size: 0.66rem !important; padding: 0.25rem 0.55rem !important; border-radius: 12px !important; max-width: 100%; box-sizing: border-box; }
-                        .chief-header-actions { width: 100%; justify-content: center !important; }
+                        .chief-header-actions { width: 100%; justify-content: space-between !important; flex-wrap: nowrap !important; gap: 0.5rem !important; }
+                        .chief-header-actions button { flex: 1; justify-content: center; padding: 0.55rem 0.6rem !important; font-size: 0.78rem !important; white-space: nowrap; }
+                        .chief-filter-selects { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.5rem !important; }
+                        .chief-filter-selects select { width: 100% !important; max-width: 100% !important; min-width: 0; font-size: 0.75rem !important; padding: 0.45rem 0.5rem !important; }
                     }
                 `}</style>
 
@@ -1105,6 +1108,7 @@ export default function ChiefDashboard() {
                                             }}
                                         />
                                     </div>
+                                    <div className="chief-filter-selects" style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
                                     <select
                                         value={tableDistrict}
                                         onChange={e => setTableDistrict(e.target.value)}
@@ -1147,6 +1151,7 @@ export default function ChiefDashboard() {
                                         <option value="newest">Sort: Newest First</option>
                                         <option value="oldest_unresolved">Sort: Oldest Unresolved</option>
                                     </select>
+                                    </div>
                                 </div>
                             </div>
                         )}
