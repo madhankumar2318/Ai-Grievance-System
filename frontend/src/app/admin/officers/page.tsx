@@ -1318,124 +1318,59 @@ export default function DistrictOfficersPage() {
                                                         </span>
                                                     </div>
 
-                                                    {/* Phone */}
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", width: "100%", minWidth: 0 }}>
-                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>📞</span>
-                                                        <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "600", fontSize: "0.75rem" }}>
+                                                    {/* Official Desk & Secretariat Email */}
+                                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", width: "100%", fontSize: "0.75rem" }}>
+                                                        <span style={{ color: "var(--text-muted)" }}>Official Desk:</span>
+                                                        <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "700", fontFamily: "monospace" }}>
                                                             {officer.phone}
                                                         </a>
                                                     </div>
-
-                                                    {/* Email (Left-aligned & vertically stacked for laser-straight alignment) */}
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", fontSize: "0.74rem", width: "100%", minWidth: 0 }}>
-                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>✉️</span>
-                                                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.email}>
+                                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", width: "100%", fontSize: "0.74rem" }}>
+                                                        <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>Secretariat Email:</span>
+                                                        <span style={{ color: "#93c5fd", fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={officer.email}>
                                                             {officer.email}
                                                         </span>
                                                     </div>
                                                 </div>
 
-                                                {/* Workload Meter & Metrics */}
-                                                <div style={{ marginBottom: "0.85rem" }}>
-                                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", marginBottom: "0.35rem" }}>
-                                                        <span style={{ color: "var(--text-muted)", fontWeight: "600" }}>{t("officers_workload_title")}</span>
-                                                        <strong style={{ color: officer.statusColor }}>
-                                                            {officer.activeCount === 0 
-                                                                ? t("officers_workload_free") 
-                                                                : `${officer.activeCount} ${officer.activeCount === 1 ? t("officers_workload_active_singular") : t("officers_workload_active_plural")}`}
-                                                        </strong>
-                                                    </div>
-                                                    {/* Mini Bar */}
-                                                    <div style={{
-                                                        width: "100%",
-                                                        height: "6px",
-                                                        borderRadius: "99px",
-                                                        background: "rgba(255, 255, 255, 0.08)",
-                                                        overflow: "hidden",
-                                                    }}>
-                                                        <div style={{
-                                                            width: `${Math.min(100, Math.max(8, officer.activeCount * 33))}%`,
-                                                            height: "100%",
-                                                            borderRadius: "99px",
-                                                            background: officer.statusColor,
-                                                            transition: "width 0.4s ease",
-                                                        }} />
-                                                    </div>
-                                                </div>
+                                                {/* Caseload Clearance Rate */}
+                                                {(() => {
+                                                    const totalCases = officer.totalAssigned || 0;
+                                                    const resolvedCases = officer.resolvedCount || 0;
+                                                    const clearanceRate = totalCases === 0 ? 100 : Math.round((resolvedCases / totalCases) * 100);
+                                                    const criticalCount = officer.activeGrievances.filter((g: any) => g.priority === "Critical").length;
+                                                    return (
+                                                        <>
+                                                            <div style={{ marginBottom: "0.85rem" }}>
+                                                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.72rem", marginBottom: "0.4rem" }}>
+                                                                    <span style={{ color: "var(--text-muted)", fontWeight: "700", letterSpacing: "0.03em", textTransform: "uppercase" }}>CASELOAD CLEARANCE RATE</span>
+                                                                    <strong style={{ color: "#34d399", fontWeight: "800" }}>
+                                                                        {clearanceRate}% ({resolvedCases}/{totalCases})
+                                                                    </strong>
+                                                                </div>
+                                                                <div style={{ width: "100%", height: "6px", borderRadius: "99px", background: "rgba(255, 255, 255, 0.08)", overflow: "hidden" }}>
+                                                                    <div style={{ width: `${clearanceRate}%`, height: "100%", borderRadius: "99px", background: "#10b981", transition: "width 0.4s ease" }} />
+                                                                </div>
+                                                            </div>
 
-                                                {/* Current Tasks Preview */}
-                                                <div style={{
-                                                    padding: "0.65rem 0.85rem",
-                                                    borderRadius: "0.65rem",
-                                                    background: officer.activeCount > 0 ? "rgba(255, 255, 255, 0.03)" : "rgba(16, 185, 129, 0.04)",
-                                                    border: `1px dashed ${officer.activeCount > 0 ? "rgba(255, 255, 255, 0.12)" : "rgba(16, 185, 129, 0.25)"}`,
-                                                    fontSize: "0.74rem",
-                                                }}>
-                                                    {officer.activeCount === 0 ? (
-                                                        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "#10b981" }}>
-                                                            <span>✅</span>
-                                                            <span>{t("officers_ready_desc")}</span>
-                                                        </div>
-                                                    ) : (
-                                                        <div>
-                                                            <div style={{ fontWeight: "700", color: "#f1f5f9", marginBottom: "0.3rem", display: "flex", justifyContent: "space-between" }}>
-                                                                <span>{t("officers_active_cases_title")}</span>
-                                                                <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>{officer.resolvedCount} {t("officers_resolved_count")}</span>
+                                                            {/* 3-Column Mini Stat Boxes: Total / Pending / Critical */}
+                                                            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
+                                                                <div style={{ padding: "0.55rem 0.4rem", borderRadius: "0.6rem", background: "rgba(255, 255, 255, 0.03)", border: "1px solid rgba(255, 255, 255, 0.08)", textAlign: "center" }}>
+                                                                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: "600" }}>Total</div>
+                                                                    <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "#ffffff", marginTop: "0.15rem" }}>{totalCases}</div>
+                                                                </div>
+                                                                <div style={{ padding: "0.55rem 0.4rem", borderRadius: "0.6rem", background: "rgba(245, 158, 11, 0.05)", border: "1px solid rgba(245, 158, 11, 0.2)", textAlign: "center" }}>
+                                                                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: "600" }}>Pending</div>
+                                                                    <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "#fbbf24", marginTop: "0.15rem" }}>{officer.activeCount}</div>
+                                                                </div>
+                                                                <div style={{ padding: "0.55rem 0.4rem", borderRadius: "0.6rem", background: "rgba(239, 68, 68, 0.05)", border: "1px solid rgba(239, 68, 68, 0.2)", textAlign: "center" }}>
+                                                                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: "600" }}>Critical</div>
+                                                                    <div style={{ fontSize: "0.95rem", fontWeight: "800", color: "#f87171", marginTop: "0.15rem" }}>{criticalCount}</div>
+                                                                </div>
                                                             </div>
-                                                            <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
-                                                                {officer.activeGrievances.slice(0, 2).map(g => (
-                                                                    <div key={g.id} style={{
-                                                                        display: "flex",
-                                                                        justifyContent: "space-between",
-                                                                        alignItems: "center",
-                                                                        gap: "0.45rem",
-                                                                        padding: "0.2rem 0",
-                                                                        width: "100%",
-                                                                        maxWidth: "100%",
-                                                                        minWidth: 0,
-                                                                        boxSizing: "border-box",
-                                                                    }}>
-                                                                        <span style={{
-                                                                            color: "#93c5fd",
-                                                                            fontWeight: "700",
-                                                                            fontFamily: "monospace",
-                                                                            fontSize: "0.7rem",
-                                                                            flexShrink: 0,
-                                                                        }}>
-                                                                            {g.id}
-                                                                        </span>
-                                                                        <span style={{
-                                                                            overflow: "hidden",
-                                                                            textOverflow: "ellipsis",
-                                                                            whiteSpace: "nowrap",
-                                                                            color: "var(--text-muted)",
-                                                                            flex: 1,
-                                                                            minWidth: 0,
-                                                                        }}>
-                                                                            {g.subject}
-                                                                        </span>
-                                                                        <span style={{
-                                                                            fontSize: "0.65rem",
-                                                                            padding: "0.1rem 0.35rem",
-                                                                            borderRadius: "4px",
-                                                                            background: g.status === "Pending" ? "rgba(245, 158, 11, 0.15)" : "rgba(99, 102, 241, 0.15)",
-                                                                            color: g.status === "Pending" ? "#fbbf24" : "#a5b4fc",
-                                                                            fontWeight: "700",
-                                                                            flexShrink: 0,
-                                                                        }}>
-                                                                            {g.status === "Pending" ? t("status_pending") : g.status === "In Progress" ? t("status_in_progress") : g.status === "Resolved" ? t("status_resolved") : t("status_rejected")}
-                                                                        </span>
-                                                                    </div>
-                                                                ))}
-                                                                {officer.activeGrievances.length > 2 && (
-                                                                    <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontStyle: "italic", textAlign: "right" }}>
-                                                                        +{officer.activeGrievances.length - 2} {t("officers_more_cases")}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
 
                                             {/* Bottom Action Footer */}
