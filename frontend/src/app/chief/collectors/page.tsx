@@ -1254,7 +1254,7 @@ export default function ChiefCollectorsRosterPage() {
                                         )}
 
                                         {/* Standard Actions */}
-                                        <div style={{ display: "flex", gap: "0.45rem", alignItems: "center" }}>
+                                        <div style={{ display: "flex", gap: "0.45rem", alignItems: "center", flexWrap: "wrap" }}>
                                             <button
                                                 onClick={() => setSelectedDistrictModal(card.district)}
                                                 style={{
@@ -1263,16 +1263,17 @@ export default function ChiefCollectorsRosterPage() {
                                                     alignItems: "center",
                                                     justifyContent: "center",
                                                     gap: "0.35rem",
-                                                    padding: "0.6rem 0.65rem",
+                                                    padding: "0.55rem 0.55rem",
                                                     borderRadius: "0.65rem",
                                                     background: "rgba(255, 255, 255, 0.05)",
                                                     border: "1px solid rgba(255, 255, 255, 0.12)",
                                                     color: "#ffffff",
-                                                    fontSize: "0.76rem",
+                                                    fontSize: "0.72rem",
                                                     fontWeight: "700",
                                                     cursor: "pointer",
                                                     transition: "all 0.15s ease",
                                                     whiteSpace: "nowrap",
+                                                    minWidth: "fit-content",
                                                 }}
                                                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
                                                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}

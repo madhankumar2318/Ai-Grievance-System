@@ -252,8 +252,8 @@ export default function ChiefDashboard() {
     };
 
     /* ── Fetch from Supabase / Spring Boot ────────────────────────────────────────────── */
-    const fetchComplaints = async () => {
-        if (complaints.length === 0) setLoading(true);
+    const fetchComplaints = async (forceRefresh = false) => {
+        if (complaints.length === 0 || forceRefresh) setLoading(true);
         try {
             const res = await getComplaintsServerAction();
             if (res.success && res.complaints) {
@@ -597,7 +597,7 @@ export default function ChiefDashboard() {
                     <div className="chief-header-actions" style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
                         {/* Refresh button */}
                         <button
-                            onClick={fetchComplaints}
+                            onClick={() => fetchComplaints(true)}
                             disabled={loading}
                             style={{
                                 display: "inline-flex",
