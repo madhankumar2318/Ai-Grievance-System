@@ -1450,31 +1450,7 @@ export default function DistrictOfficersPage() {
                                                     width: "100%",
                                                 }}
                                             >
-                                                {/* Row 1: Full-width Primary Inspect Action */}
-                                                <Link
-                                                    href={`/admin?dept=${encodeURIComponent(officer.category)}`}
-                                                    className="btn btn-primary"
-                                                    style={{
-                                                        width: "100%",
-                                                        padding: "0.6rem 0.85rem",
-                                                        fontSize: "0.82rem",
-                                                        fontWeight: "700",
-                                                        textAlign: "center",
-                                                        textDecoration: "none",
-                                                        borderRadius: "0.65rem",
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        gap: "0.45rem",
-                                                        boxSizing: "border-box",
-                                                        letterSpacing: "0.01em",
-                                                    }}
-                                                >
-                                                    <span>🔍</span>
-                                                    <span>{t("officers_btn_inspect")} ({officer.totalAssigned})</span>
-                                                </Link>
-
-                                                {/* Row 2: Secondary Actions (Call & Transfer split 50/50, or Call full-width) */}
+                                                {/* Actions (Call & Transfer split 50/50, or Call full-width) */}
                                                 {isDistrictHead && officer.email.toLowerCase() !== user?.email?.toLowerCase() ? (
                                                     <div
                                                         style={{
