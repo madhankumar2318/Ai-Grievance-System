@@ -1308,33 +1308,6 @@ export default function ChiefCollectorsRosterPage() {
                                                 <IconPhone size={13} color="#34d399" />
                                                 <span>Call</span>
                                             </a>
-
-                                            <button
-                                                onClick={() => setSelectedDistrictModal(card.district)}
-                                                style={{
-                                                    gridColumn: "1 / -1",
-                                                    width: "100%",
-                                                    display: "inline-flex",
-                                                    alignItems: "center",
-                                                    justifyContent: "center",
-                                                    gap: "0.35rem",
-                                                    padding: "0.6rem 0.75rem",
-                                                    borderRadius: "0.65rem",
-                                                    background: "rgba(255, 255, 255, 0.05)",
-                                                    border: "1px solid rgba(255, 255, 255, 0.12)",
-                                                    color: "#ffffff",
-                                                    fontSize: "0.76rem",
-                                                    fontWeight: "700",
-                                                    cursor: "pointer",
-                                                    transition: "all 0.15s ease",
-                                                    whiteSpace: "nowrap",
-                                                }}
-                                                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "rgba(99, 102, 241, 0.2)"; }}
-                                                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "rgba(255, 255, 255, 0.05)"; }}
-                                            >
-                                                <IconBarChart size={14} color="#a5b4fc" />
-                                                <span>{`Grievances (${card.stats.total})`}</span>
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -1509,7 +1482,7 @@ export default function ChiefCollectorsRosterPage() {
                                                 </div>
                                                 {item.description && (() => {
                                                     const cleanDesc = item.description
-                                                        .replace(/\[(?:EVIDENCE_PHOTO|CLAIMED_BY|ATR_REPORT|DIRECTIVE|TRANSFER|SYSTEM_AUDIT)[\s\S]*?\]/g, "")
+                                                        .replace(/\[[A-Z0-9_]+:[\s\S]*?\]/g, "")
                                                         .trim();
                                                     if (!cleanDesc) return null;
                                                     return (
