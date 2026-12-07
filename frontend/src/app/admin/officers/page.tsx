@@ -1154,7 +1154,7 @@ export default function DistrictOfficersPage() {
                         {loading ? (
                             <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
                                 gap: "1.25rem",
                                 width: "100%",
                                 maxWidth: "100%",
@@ -1193,7 +1193,7 @@ export default function DistrictOfficersPage() {
                         ) : (
                             <div className="officers-grid" style={{
                                 display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+                                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
                                 gap: "1.25rem",
                                 width: "100%",
                                 maxWidth: "100%",
@@ -1312,21 +1312,19 @@ export default function DistrictOfficersPage() {
                                                 }}>
                                                     {/* Location */}
                                                     <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
-                                                        <span style={{ flexShrink: 0, width: "16px", textAlign: "center" }}>📍</span>
+                                                        <span style={{ flexShrink: 0 }}>📍</span>
                                                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.officeLocation}>
                                                             {officer.officeLocation}
                                                         </span>
                                                     </div>
 
-                                                    {/* Official Desk & Secretariat Email */}
-                                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", width: "100%", fontSize: "0.75rem" }}>
-                                                        <span style={{ color: "var(--text-muted)" }}>Official Desk:</span>
-                                                        <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "700", fontFamily: "monospace" }}>
+                                                    {/* Official Desk & Secretariat Email aligned in a 2-column grid */}
+                                                    <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "0.35rem 0.65rem", alignItems: "center", width: "100%", fontSize: "0.74rem" }}>
+                                                        <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>Official Desk:</span>
+                                                        <a href={`tel:${officer.phone}`} style={{ color: "#93c5fd", textDecoration: "none", fontWeight: "700", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                                                             {officer.phone}
                                                         </a>
-                                                    </div>
-                                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", width: "100%", fontSize: "0.74rem" }}>
-                                                        <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>Secretariat Email:</span>
+                                                        <span style={{ color: "var(--text-muted)", whiteSpace: "nowrap" }}>Secretariat Email:</span>
                                                         <span style={{ color: "#93c5fd", fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }} title={officer.email}>
                                                             {officer.email}
                                                         </span>
