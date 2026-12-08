@@ -1177,7 +1177,7 @@ export default function ChiefDashboard() {
                                         <optgroup label="── Districts ──">
                                             {districtOptions.map(d => (
                                                 <option key={d.name} value={d.name}>
-                                                    {d.count > 0 ? `${d.name} (${d.count})` : d.name}
+                                                    {d.name}
                                                 </option>
                                             ))}
                                         </optgroup>
