@@ -185,7 +185,7 @@ export default function LoginPage() {
         "District Administration": {
             label: "District Administration",
             roles: [
-                { value: "District Collector & District Magistrate", label: "🏛️ District Collector & District Magistrate" },
+                { value: "District Collector", label: "🏛️ District Collector" },
                 { value: "Tahsildar (Revenue Administration)", label: "💼 Tahsildar (Revenue Administration)" },
                 { value: "Agriculture & Farmers Welfare Officer", label: "🌾 Agriculture & Farmers Welfare Officer (JDA)" },
                 { value: "Civil Supplies & Ration Officer", label: "🏪 Civil Supplies & Ration Officer (DSO)" },

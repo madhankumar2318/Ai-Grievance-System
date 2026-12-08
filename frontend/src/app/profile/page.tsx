@@ -966,7 +966,7 @@ function ProfileContent() {
                                     {/* Official Warning Note */}
                                     <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: "1.4", background: "rgba(245, 158, 11, 0.05)", padding: "0.65rem 0.85rem", borderRadius: "0.6rem", border: "1px solid rgba(245, 158, 11, 0.2)" }}>
                                         {isCollector ? (
-                                            <span>🏛️ <strong>Constitutional IAS Protocol:</strong> Notice is logged directly to the <strong>Chief Secretary to Government</strong> at Fort St. George, Chennai. You will remain on duty as District Magistrate until the Chief Secretary issues the official state gazette sanction.</span>
+                                            <span>🏛️ <strong>Constitutional IAS Protocol:</strong> Notice is logged directly to the <strong>Chief Secretary to Government</strong> at Fort St. George, Chennai. You will remain on duty as District Collector until the Chief Secretary issues the official state gazette sanction.</span>
                                         ) : (
                                             <span>⚠️ <strong>Official Protocol:</strong> Upon submission, notice is logged to the District Collector&apos;s executive dashboard. You will remain on duty until the Collector officially sanctions retirement and transfers active cases.</span>
                                         )}

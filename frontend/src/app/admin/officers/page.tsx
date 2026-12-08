@@ -204,7 +204,7 @@ const ROLE_SPECIFIC_META: Record<string, { icon: string; avatarGrad: string; acc
         category: "Safety",
         defaultOffice: "District Cyber Crime Police Station (DCCPS) & Forensics Wing",
     },
-    "District Collector & District Magistrate": {
+    "District Collector": {
         icon: "🏛️",
         avatarGrad: "linear-gradient(135deg, #f59e0b, #b45309)",
         accentColor: "#fbbf24",

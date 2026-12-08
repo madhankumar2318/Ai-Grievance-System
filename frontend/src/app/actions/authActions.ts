@@ -417,7 +417,7 @@ export async function loginUserServerAction(credentials: {
       role: "authority",
       state: "Tamil Nadu",
       district: "Tiruchirappalli",
-      authorityRole: "District Collector & District Magistrate",
+      authorityRole: "District Collector",
       serviceId: "TN-IAS-2024-0012",
       workingPlace: "Tiruchirappalli District Collectorate",
       phone: "+91 98401 55555",

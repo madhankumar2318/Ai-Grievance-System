@@ -181,7 +181,7 @@ export default function AdminDashboard() {
                 orderId: `DIR-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
                 directiveNote: directiveForm.note.trim(),
                 priorityTarget: finalTarget,
-                officerTitle: user?.authorityRole || "District Collector & District Magistrate",
+                officerTitle: user?.authorityRole || "District Collector",
                 officerName: user?.username || "District Magistrate",
                 issuedAt: new Date().toISOString(),
                 deadlineHours: finalHours,
@@ -915,7 +915,7 @@ export default function AdminDashboard() {
                                 whiteSpace: "normal",
                             }}>
                                 <span>{isDistrictHead ? "🏛️" : (CATEGORY_ICONS[assignedDepartment || ""] || "🎖️")}</span>
-                                <span>{user?.authorityRole || (isDistrictHead ? "District Collector & District Magistrate" : "Department Authority Officer")}</span>
+                                <span>{user?.authorityRole || (isDistrictHead ? "District Collector" : "Department Authority Officer")}</span>
                             </div>
                         </div>
                         <p className="admin-header-desc" style={{ margin: "0.25rem 0 0 0", color: "var(--text-muted)", fontSize: "0.85rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", wordBreak: "break-word" }}>
