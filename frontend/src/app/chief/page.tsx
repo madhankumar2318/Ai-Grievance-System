@@ -483,7 +483,14 @@ export default function ChiefDashboard() {
             if (tableTab === "resolved" && c.status !== "Resolved") return false;
             if (tableTab === "unclaimed" && !(isActiveStatus(c.status) && !getClaimInfo(c))) return false;
             if (tableTab === "disputed" && !(c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === false)) return false;
-            if (tableDistrict !== "All" && getTamilNaduDistrictForLocation(c.location) !== tableDistrict) return false;
+            if (tableDistrict !== "All") {
+                if (tableDistrict.startsWith("region:")) {
+                    const targetRegion = tableDistrict.replace("region:", "");
+                    if (getTamilNaduRegionForLocation(c.location) !== targetRegion) return false;
+                } else if (getTamilNaduDistrictForLocation(c.location) !== tableDistrict) {
+                    return false;
+                }
+            }
             if (!q) return true;
             return (
                 c.id.toLowerCase().includes(q) ||
@@ -950,7 +957,7 @@ export default function ChiefDashboard() {
                 {total > 0 && (
                     <div className="chief-info-grid">
                         {/* Category Breakdown progress bars */}
-                        <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
+                        <div id="chief-grievances-section" className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "1.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <IconBarChart size={18} color="#ec4899" />
                                 <span>{t("chief_category_breakdown")}</span>
@@ -960,7 +967,15 @@ export default function ChiefDashboard() {
                                     Object.entries(categoryCounts)
                                         .sort(([, a], [, b]) => b - a)
                                         .map(([cat, count]) => (
-                                            <div key={cat}>
+                                            <div
+                                                key={cat}
+                                                onClick={() => {
+                                                    setTableSearch(cat);
+                                                    document.getElementById("chief-grievances-section")?.scrollIntoView({ behavior: "smooth" });
+                                                }}
+                                                style={{ cursor: "pointer" }}
+                                                title={`Filter grievances by ${cat}`}
+                                            >
                                                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
                                                     <span style={{ fontWeight: "600", fontSize: "0.875rem" }}>{cat}</span>
                                                     <span style={{ fontWeight: "700", color: CATEGORY_COLORS[cat] || "#6366f1" }}>
@@ -984,7 +999,7 @@ export default function ChiefDashboard() {
                         </div>
 
                         {/* Regional Breakdown (4 Zones of Tamil Nadu) */}
-                        <div className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
+                        <div id="chief-grievances-section" className="glass" style={{ padding: "2rem", borderRadius: "var(--radius)" }}>
                             <h3 style={{ marginBottom: "0.4rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                 <IconMap size={18} color="#818cf8" />
                                 <span>Regional Breakdown</span>
@@ -996,7 +1011,15 @@ export default function ChiefDashboard() {
                                 {regionalBreakdown.map(reg => {
                                     const pct = total > 0 ? Math.round((reg.total / total) * 100) : 0;
                                     return (
-                                        <div key={reg.zone}>
+                                        <div
+                                            key={reg.zone}
+                                            onClick={() => {
+                                                setTableDistrict(`region:${reg.zone}`);
+                                                document.getElementById("chief-grievances-section")?.scrollIntoView({ behavior: "smooth" });
+                                            }}
+                                            style={{ cursor: "pointer" }}
+                                            title={`Filter grievances by ${reg.zone} Region`}
+                                        >
                                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.4rem", gap: "0.5rem" }}>
                                                 <div>
                                                     <span style={{ fontWeight: "700", fontSize: "0.875rem", color: "var(--text-main)" }}>
@@ -1127,11 +1150,19 @@ export default function ChiefDashboard() {
                                         }}
                                     >
                                         <option value="All">All Districts</option>
-                                        {districtOptions.map(d => (
-                                            <option key={d.name} value={d.name}>
-                                                {d.count > 0 ? `${d.name} (${d.count})` : d.name}
-                                            </option>
-                                        ))}
+                                        <optgroup label="── Regions ──">
+                                            <option value="region:Northern">Northern Region</option>
+                                            <option value="region:Western">Western Region</option>
+                                            <option value="region:Central">Central Region</option>
+                                            <option value="region:Southern">Southern Region</option>
+                                        </optgroup>
+                                        <optgroup label="── Districts ──">
+                                            {districtOptions.map(d => (
+                                                <option key={d.name} value={d.name}>
+                                                    {d.count > 0 ? `${d.name} (${d.count})` : d.name}
+                                                </option>
+                                            ))}
+                                        </optgroup>
                                     </select>
                                     <select
                                         value={tableSort}
