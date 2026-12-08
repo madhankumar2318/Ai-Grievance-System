@@ -599,26 +599,6 @@ function NavbarContent() {
                     </div>
                     )}
 
-                    {/* Theme Toggle — visible on both desktop & mobile */}
-                    <div style={{ display: "flex", alignItems: "center" }}>
-                        <button
-                            onClick={toggleTheme}
-                            style={{
-                                width: "38px", height: "38px", borderRadius: "50%",
-                                border: "1px solid var(--border)",
-                                background: "var(--bg-card)",
-                                cursor: "pointer", fontSize: "1rem",
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                transition: "var(--transition)",
-                            }}
-                            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-                            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--primary)"; }}
-                            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; }}
-                        >
-                            {theme === "light" ? "🌙" : "☀️"}
-                        </button>
-                    </div>
-
                     {/* User Avatar + Unified Navigation Dropdown */}
                     {isLoggedIn && user ? (
                         <div style={{ position: "relative" }}>
