@@ -296,7 +296,7 @@ export default function MyGrievancesPage() {
                                             >
                                                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text-muted)", flexWrap: "wrap" }}>
                                                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", whiteSpace: "nowrap" }}>
-                                                        <span>🆔</span>
+                                                        <span style={{ fontSize: "0.62rem", fontWeight: "800", padding: "0.08rem 0.32rem", borderRadius: "4px", background: "rgba(99, 102, 241, 0.16)", color: "#a5b4fc", border: "1px solid rgba(99, 102, 241, 0.35)", letterSpacing: "0.04em" }}>ID</span>
                                                         <span style={{ fontFamily: "monospace", color: "var(--text-main)", fontWeight: "700" }}>{c.id}</span>
                                                     </span>
                                                     <span style={{ opacity: 0.5 }}>•</span>
