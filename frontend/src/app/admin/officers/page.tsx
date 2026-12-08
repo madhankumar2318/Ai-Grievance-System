@@ -14,7 +14,6 @@ import {
     transferOfficerServerAction,
     RegisteredOfficer,
     RetirementNotice,
-    OfficerTransferRecord,
 } from "@/app/actions/authActions";
 import { TAMIL_NADU_DISTRICTS } from "@/lib/indiaGeoData";
 
