@@ -528,6 +528,21 @@ export default function ChiefDashboard() {
                 <div className="chief-screen-content">
                 <style>{`
                     .chief-chart-wrap *:focus { outline: none !important; }
+                    .chief-interactive-row {
+                        padding: 0.4rem 0.55rem;
+                        margin: 0 -0.55rem;
+                        border-radius: 0.55rem;
+                        transition: transform 0.18s ease, background 0.18s ease;
+                    }
+                    @media (hover: hover) {
+                        .chief-interactive-row:hover {
+                            transform: translateX(4px) scale(1.01);
+                            background: rgba(255, 255, 255, 0.04);
+                        }
+                    }
+                    @media (min-width: 640px) {
+                        .chief-regions-optgroup { display: none; }
+                    }
                     @media (max-width: 639px) {
                         .chief-screen-content { padding: 0 0.35rem; box-sizing: border-box; }
                         .chief-star-badge { width: 40px !important; height: 40px !important; font-size: 1.4rem !important; }
@@ -969,7 +984,9 @@ export default function ChiefDashboard() {
                                         .map(([cat, count]) => (
                                             <div
                                                 key={cat}
+                                                className="chief-interactive-row"
                                                 onClick={() => {
+                                                    if (typeof window !== "undefined" && window.innerWidth < 640) return;
                                                     setTableSearch(cat);
                                                     document.getElementById("chief-grievances-section")?.scrollIntoView({ behavior: "smooth" });
                                                 }}
@@ -1013,6 +1030,7 @@ export default function ChiefDashboard() {
                                     return (
                                         <div
                                             key={reg.zone}
+                                            className="chief-interactive-row"
                                             onClick={() => {
                                                 setTableDistrict(`region:${reg.zone}`);
                                                 document.getElementById("chief-grievances-section")?.scrollIntoView({ behavior: "smooth" });
@@ -1150,7 +1168,7 @@ export default function ChiefDashboard() {
                                         }}
                                     >
                                         <option value="All">All Districts</option>
-                                        <optgroup label="── Regions ──">
+                                        <optgroup label="── Regions ──" className="chief-regions-optgroup">
                                             <option value="region:Northern">Northern Region</option>
                                             <option value="region:Western">Western Region</option>
                                             <option value="region:Central">Central Region</option>
@@ -1184,6 +1202,32 @@ export default function ChiefDashboard() {
                                         <option value="oldest_unresolved">Sort: Oldest Unresolved</option>
                                     </select>
                                     </div>
+                                    {(tableTab !== "all" || tableDistrict !== "All" || tableSearch.trim() !== "" || tableSort !== "urgency") && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setTableTab("all");
+                                                setTableDistrict("All");
+                                                setTableSearch("");
+                                                setTableSort("urgency");
+                                            }}
+                                            style={{
+                                                padding: "0.45rem 0.75rem",
+                                                borderRadius: "0.6rem",
+                                                border: "1px solid rgba(239, 68, 68, 0.35)",
+                                                background: "rgba(239, 68, 68, 0.12)",
+                                                color: "#f87171",
+                                                fontSize: "0.78rem",
+                                                fontWeight: "700",
+                                                cursor: "pointer",
+                                                whiteSpace: "nowrap",
+                                                transition: "all 0.15s ease",
+                                            }}
+                                            title="Reset all filters and sorting"
+                                        >
+                                            ✕ Reset
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         )}
