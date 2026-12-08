@@ -174,6 +174,7 @@ export default function ChiefDashboard() {
     const [tableTab, setTableTab] = useState<"all" | "action" | "critical" | "resolved" | "unclaimed" | "disputed">("all");
     const [tableSearch, setTableSearch] = useState("");
     const [tableDistrict, setTableDistrict] = useState<string>("All");
+    const [tableDepartment, setTableDepartment] = useState<string>("All");
     const [tableSort, setTableSort] = useState<"urgency" | "newest" | "oldest_unresolved">("urgency");
     const roleDefaultAppliedRef = useRef<string | null>(null);
     const [viewingPhoto, setViewingPhoto] = useState<{ url: string | null; title: string; location: string; category?: string; } | null>(null);
@@ -483,6 +484,7 @@ export default function ChiefDashboard() {
             if (tableTab === "resolved" && c.status !== "Resolved") return false;
             if (tableTab === "unclaimed" && !(isActiveStatus(c.status) && !getClaimInfo(c))) return false;
             if (tableTab === "disputed" && !(c.status === "Resolved" && getFeedbackInfo(c)?.satisfied === false)) return false;
+            if (tableDepartment !== "All" && c.category !== tableDepartment) return false;
             if (tableDistrict !== "All") {
                 if (tableDistrict.startsWith("region:")) {
                     const targetRegion = tableDistrict.replace("region:", "");
@@ -520,7 +522,7 @@ export default function ChiefDashboard() {
             if (aPri !== bPri) return aPri - bPri;
             return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         });
-    }, [roleScopedComplaints, tableTab, tableDistrict, tableSearch, tableSort]);
+    }, [roleScopedComplaints, tableTab, tableDistrict, tableDepartment, tableSearch, tableSort]);
 
     return (
         <ProtectedRoute allowedRoles={["chief"]}>
@@ -542,6 +544,7 @@ export default function ChiefDashboard() {
                     }
                     @media (min-width: 640px) {
                         .chief-regions-optgroup { display: none; }
+                        .chief-mobile-dept-select { display: none !important; }
                     }
                     @media (max-width: 639px) {
                         .chief-screen-content { padding: 0 0.35rem; box-sizing: border-box; }
@@ -551,6 +554,7 @@ export default function ChiefDashboard() {
                         .chief-header-actions button { flex: 1; justify-content: center; padding: 0.55rem 0.6rem !important; font-size: 0.78rem !important; white-space: nowrap; }
                         .chief-filter-selects { width: 100%; display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.5rem !important; }
                         .chief-filter-selects select { width: 100% !important; max-width: 100% !important; min-width: 0; font-size: 0.75rem !important; padding: 0.45rem 0.5rem !important; }
+                        .chief-reset-btn { width: 100% !important; text-align: center; }
                     }
                 `}</style>
 
@@ -1032,6 +1036,7 @@ export default function ChiefDashboard() {
                                             key={reg.zone}
                                             className="chief-interactive-row"
                                             onClick={() => {
+                                                if (typeof window !== "undefined" && window.innerWidth < 640) return;
                                                 setTableDistrict(`region:${reg.zone}`);
                                                 document.getElementById("chief-grievances-section")?.scrollIntoView({ behavior: "smooth" });
                                             }}
@@ -1202,12 +1207,38 @@ export default function ChiefDashboard() {
                                         <option value="oldest_unresolved">Sort: Oldest Unresolved</option>
                                     </select>
                                     </div>
-                                    {(tableTab !== "all" || tableDistrict !== "All" || tableSearch.trim() !== "" || tableSort !== "urgency") && (
+                                    <select
+                                        className="chief-mobile-dept-select"
+                                        value={tableDepartment}
+                                        onChange={e => setTableDepartment(e.target.value)}
+                                        aria-label="Filter by department"
+                                        style={{
+                                            width: "100%",
+                                            padding: "0.45rem 0.65rem",
+                                            borderRadius: "0.6rem",
+                                            border: tableDepartment !== "All" ? "1px solid #6366f1" : "1px solid var(--border)",
+                                            background: "rgba(15, 23, 42, 0.75)",
+                                            color: tableDepartment !== "All" ? "#a5b4fc" : "var(--text-main)",
+                                            fontSize: "0.78rem",
+                                            fontWeight: "600",
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        <option value="All">All Departments</option>
+                                        <option value="Infrastructure">Infrastructure</option>
+                                        <option value="Environment">Environment</option>
+                                        <option value="Public Health">Public Health</option>
+                                        <option value="Safety">Safety</option>
+                                        <option value="Administrative">Administrative</option>
+                                    </select>
+                                    {(tableTab !== "all" || tableDistrict !== "All" || tableDepartment !== "All" || tableSearch.trim() !== "" || tableSort !== "urgency") && (
                                         <button
                                             type="button"
+                                            className="chief-reset-btn"
                                             onClick={() => {
                                                 setTableTab("all");
                                                 setTableDistrict("All");
+                                                setTableDepartment("All");
                                                 setTableSearch("");
                                                 setTableSort("urgency");
                                             }}
