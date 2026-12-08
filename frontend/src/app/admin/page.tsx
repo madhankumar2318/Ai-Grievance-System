@@ -238,6 +238,8 @@ export default function AdminDashboard() {
         });
     };
 
+    const [rejectConfirmComplaint, setRejectConfirmComplaint] = useState<AdminComplaint | null>(null);
+
     const handleResolveSuccess = (id: string, atr: ActionTakenReportData, autoResolvedIds?: string[]) => {
         const autoSet = new Set(autoResolvedIds || []);
         setComplaints(prev => prev.map(c => {
@@ -2038,7 +2040,7 @@ export default function AdminDashboard() {
                                                                                                     fontWeight: "700",
                                                                                                     transition: "var(--transition)",
                                                                                                 }}
-                                                                                                onClick={() => { if (!hasOtherActiveClaim) updateStatus(c.id, "Rejected"); }}
+                                                                                                onClick={() => { if (!hasOtherActiveClaim) setRejectConfirmComplaint(c); }}
                                                                                                 onMouseEnter={e => { if (!hasOtherActiveClaim) e.currentTarget.style.background = "#ef444422"; }}
                                                                                                 onMouseLeave={e => { e.currentTarget.style.background = "#ef444412"; }}
                                                                                             >✕ Reject</button>
@@ -2061,7 +2063,7 @@ export default function AdminDashboard() {
                                                                                     >✓ Mark Resolved</button>
                                                                                     <button
                                                                                         style={{ flex: 1, padding: "0.58rem 0", fontSize: "0.82rem", borderRadius: "0.625rem", background: "#ef444412", color: "#ef4444", border: "1px solid #ef444428", cursor: "pointer", fontWeight: "700", transition: "var(--transition)" }}
-                                                                                        onClick={() => updateStatus(c.id, "Rejected")}
+                                                                                        onClick={() => setRejectConfirmComplaint(c)}
                                                                                         onMouseEnter={e => { e.currentTarget.style.background = "#ef444422"; }}
                                                                                         onMouseLeave={e => { e.currentTarget.style.background = "#ef444412"; }}
                                                                                     >✕ Reject</button>
@@ -2754,7 +2756,7 @@ export default function AdminDashboard() {
                                                                             opacity: hasOtherActiveClaim ? 0.45 : 1,
                                                                             fontWeight: "700",
                                                                         }}
-                                                                        onClick={() => { if (!hasOtherActiveClaim) updateStatus(c.id, "Rejected"); }}
+                                                                        onClick={() => { if (!hasOtherActiveClaim) setRejectConfirmComplaint(c); }}
                                                                     >✕ Reject</button>
                                                                 </div>
                                                                 <div style={{ fontSize: "0.7rem", color: hasOtherActiveClaim ? "#fbbf24" : "var(--text-muted)", textAlign: "center", fontWeight: hasOtherActiveClaim ? "700" : "400" }}>
@@ -2777,7 +2779,7 @@ export default function AdminDashboard() {
                                                             </button>
                                                             <button
                                                                 style={{ flex: 1, padding: "0.65rem 0", fontSize: "0.82rem", borderRadius: "0.5rem", background: "#ef444412", color: "#ef4444", border: "1px solid #ef444428", cursor: "pointer", fontWeight: "700" }}
-                                                                onClick={() => updateStatus(c.id, "Rejected")}
+                                                                onClick={() => setRejectConfirmComplaint(c)}
                                                             >
                                                                 ✕ Reject
                                                             </button>
@@ -2957,6 +2959,107 @@ export default function AdminDashboard() {
             )}
 
             {/* Action Taken Report (ATR) & Proof of Resolution Modal */}
+            {/* Reject Grievance Confirmation Modal */}
+            {rejectConfirmComplaint && (
+                <div
+                    style={{
+                        position: "fixed",
+                        inset: 0,
+                        zIndex: 1200,
+                        background: "rgba(2, 6, 23, 0.78)",
+                        backdropFilter: "blur(6px)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "1rem",
+                    }}
+                    onClick={() => setRejectConfirmComplaint(null)}
+                >
+                    <div
+                        className="glass animate-slide-up"
+                        style={{
+                            width: "100%",
+                            maxWidth: "440px",
+                            borderRadius: "1.1rem",
+                            padding: "1.5rem",
+                            border: "1px solid rgba(239, 68, 68, 0.4)",
+                            background: "var(--bg-card, #0f172a)",
+                            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.65)",
+                        }}
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.85rem" }}>
+                            <div style={{
+                                width: "40px",
+                                height: "40px",
+                                borderRadius: "10px",
+                                background: "rgba(239, 68, 68, 0.15)",
+                                border: "1px solid rgba(239, 68, 68, 0.35)",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "1.25rem",
+                                flexShrink: 0,
+                            }}>
+                                ⚠️
+                            </div>
+                            <div>
+                                <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: "800", color: "#f8fafc" }}>
+                                    Confirm Grievance Rejection
+                                </h3>
+                                <div style={{ fontSize: "0.74rem", color: "#f87171", fontWeight: "600" }}>
+                                    Grievance #{rejectConfirmComplaint.id}
+                                </div>
+                            </div>
+                        </div>
+
+                        <p style={{ margin: "0 0 1.25rem", fontSize: "0.86rem", color: "var(--text-muted)", lineHeight: 1.55 }}>
+                            Are you sure you want to reject <strong style={{ color: "#f8fafc" }}>&ldquo;{rejectConfirmComplaint.subject}&rdquo;</strong>? This action will mark the grievance as <strong style={{ color: "#f87171" }}>Rejected</strong> and notify the citizen.
+                        </p>
+
+                        <div style={{ display: "flex", gap: "0.65rem", justifyContent: "flex-end" }}>
+                            <button
+                                type="button"
+                                onClick={() => setRejectConfirmComplaint(null)}
+                                style={{
+                                    padding: "0.6rem 1.1rem",
+                                    borderRadius: "0.6rem",
+                                    border: "1px solid var(--border)",
+                                    background: "rgba(255, 255, 255, 0.05)",
+                                    color: "var(--text-main)",
+                                    fontSize: "0.82rem",
+                                    fontWeight: "700",
+                                    cursor: "pointer",
+                                }}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const targetId = rejectConfirmComplaint.id;
+                                    setRejectConfirmComplaint(null);
+                                    updateStatus(targetId, "Rejected");
+                                }}
+                                style={{
+                                    padding: "0.6rem 1.15rem",
+                                    borderRadius: "0.6rem",
+                                    border: "none",
+                                    background: "linear-gradient(135deg, #ef4444, #dc2626)",
+                                    color: "#ffffff",
+                                    fontSize: "0.82rem",
+                                    fontWeight: "700",
+                                    cursor: "pointer",
+                                    boxShadow: "0 4px 14px rgba(239, 68, 68, 0.35)",
+                                }}
+                            >
+                                ✕ Yes, Reject Grievance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <ActionTakenReportModal
                 isOpen={!!resolvingComplaint}
                 onClose={() => setResolvingComplaint(null)}
