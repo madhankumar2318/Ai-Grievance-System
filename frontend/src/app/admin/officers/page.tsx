@@ -375,10 +375,8 @@ export default function DistrictOfficersPage() {
     const handleOpenTransferModal = (officer: DisplayOfficer) => {
         setSelectedOfficerForTransfer(officer);
         setTargetDistrict("");
-        const currentDept = officer.category || "Environment";
-        setTargetDepartment(currentDept);
-        const roles = DEPARTMENT_ROLES_MAP[currentDept] || ["Municipal Corporation Officer"];
-        setTargetRole(roles[0] || officer.designation);
+        setTargetDepartment("");
+        setTargetRole("");
         setTargetOffice("");
         setTransferOrderNo("");
         setTransferReason("Administrative Routine Transfer / Public Interest");
@@ -388,8 +386,7 @@ export default function DistrictOfficersPage() {
 
     const handleDepartmentChange = (newDept: string) => {
         setTargetDepartment(newDept);
-        const roles = DEPARTMENT_ROLES_MAP[newDept] || ["Municipal Corporation Officer"];
-        setTargetRole(roles[0]);
+        setTargetRole("");
     };
 
     const handleExecuteTransfer = async (e: React.FormEvent) => {
@@ -401,6 +398,14 @@ export default function DistrictOfficersPage() {
         if (!selectedOfficerForTransfer) return;
         if (!targetDistrict.trim()) {
             setTransferError("Please select a destination district.");
+            return;
+        }
+        if (!targetDepartment.trim()) {
+            setTransferError("Please select a transfer department.");
+            return;
+        }
+        if (!targetRole.trim()) {
+            setTransferError("Please select a new designation.");
             return;
         }
         if (!targetOffice.trim()) {
@@ -1602,6 +1607,7 @@ export default function DistrictOfficersPage() {
                                                 color: "var(--text-main)", fontSize: "0.82rem", fontWeight: "600"
                                             }}
                                         >
+                                            <option value="">-- Select Transfer Department --</option>
                                             {Object.keys(DEPARTMENT_ROLES_MAP).map(dept => (
                                                 <option key={dept} value={dept}>{dept}</option>
                                             ))}
@@ -1624,7 +1630,8 @@ export default function DistrictOfficersPage() {
                                                 color: "var(--text-main)", fontSize: "0.82rem", fontWeight: "600"
                                             }}
                                         >
-                                            {(DEPARTMENT_ROLES_MAP[targetDepartment] || [targetRole]).map(role => (
+                                            <option value="">-- Select Designation --</option>
+                                            {(DEPARTMENT_ROLES_MAP[targetDepartment] || []).map(role => (
                                                 <option key={role} value={role}>{role}</option>
                                             ))}
                                         </select>
