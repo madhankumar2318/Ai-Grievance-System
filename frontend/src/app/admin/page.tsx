@@ -915,7 +915,7 @@ export default function AdminDashboard() {
                                 whiteSpace: "normal",
                             }}>
                                 <span>{isDistrictHead ? "🏛️" : (CATEGORY_ICONS[assignedDepartment || ""] || "🎖️")}</span>
-                                <span>{user?.authorityRole || (isDistrictHead ? "District Collector" : "Department Authority Officer")}</span>
+                                <span>{(user?.authorityRole || (isDistrictHead ? "District Collector" : "Department Authority Officer")).replace(/\s*&\s*District Magistrate/gi, "")}</span>
                             </div>
                         </div>
                         <p className="admin-header-desc" style={{ margin: "0.25rem 0 0 0", color: "var(--text-muted)", fontSize: "0.85rem", width: "100%", maxWidth: "100%", boxSizing: "border-box", wordBreak: "break-word" }}>
