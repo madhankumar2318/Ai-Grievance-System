@@ -312,16 +312,25 @@ export default function MyGrievancesPage() {
                                                         display: "inline-flex",
                                                         alignItems: "center",
                                                         gap: "0.3rem",
-                                                        padding: "0.35rem 0.85rem",
-                                                        borderRadius: "0.55rem",
-                                                        background: "rgba(236, 72, 153, 0.14)",
-                                                        border: "1px solid rgba(236, 72, 153, 0.35)",
-                                                        fontSize: "0.78rem",
-                                                        color: "#f472b6",
+                                                        padding: "0.42rem 0.95rem",
+                                                        borderRadius: "0.6rem",
+                                                        background: "linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(99, 102, 241, 0.28))",
+                                                        border: "1px solid rgba(236, 72, 153, 0.55)",
+                                                        fontSize: "0.8rem",
+                                                        color: "#fdf2f8",
                                                         fontWeight: "700",
                                                         textDecoration: "none",
+                                                        boxShadow: "0 4px 12px rgba(236, 72, 153, 0.22)",
                                                         transition: "all 0.2s ease",
                                                         whiteSpace: "nowrap",
+                                                    }}
+                                                    onMouseEnter={e => {
+                                                        e.currentTarget.style.transform = "translateY(-1px) scale(1.03)";
+                                                        e.currentTarget.style.boxShadow = "0 6px 18px rgba(236, 72, 153, 0.4)";
+                                                    }}
+                                                    onMouseLeave={e => {
+                                                        e.currentTarget.style.transform = "none";
+                                                        e.currentTarget.style.boxShadow = "0 4px 12px rgba(236, 72, 153, 0.22)";
                                                     }}
                                                 >
                                                     <span>{t("profile_track_btn")}</span>

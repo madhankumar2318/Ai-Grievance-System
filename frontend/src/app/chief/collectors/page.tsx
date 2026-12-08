@@ -182,24 +182,9 @@ export default function ChiefCollectorsRosterPage() {
                 setRegisteredCollectors(collRes.collectors);
             }
 
-            // 3. Fetch retirement notices
+            // 3. Fetch live pending retirement notices from server (never merge stale localStorage)
             const retRes = await getRetirementNoticesServerAction();
-            const localNotices: RetirementNotice[] = [];
-            if (typeof window !== "undefined") {
-                const keys = Object.keys(localStorage).filter(k => k.startsWith("gs_retirement_notice_"));
-                keys.forEach(k => {
-                    try {
-                        const parsed = JSON.parse(localStorage.getItem(k) || "");
-                        if (parsed && parsed.status === "pending") localNotices.push(parsed);
-                    } catch {}
-                });
-            }
-
-            const combinedNotices = [...(retRes.notices || [])];
-            localNotices.forEach(ln => {
-                if (!combinedNotices.some(c => c.id === ln.id)) combinedNotices.push(ln);
-            });
-            setRetirementNotices(combinedNotices);
+            setRetirementNotices((retRes.notices || []).filter(n => n.status === "pending"));
 
             // 4. Fetch sent Fort St. George directives
             const dirRes = await getChiefDirectivesServerAction();

@@ -1217,8 +1217,7 @@ export async function getRetirementNoticesServerAction(): Promise<{
             reason: r.reason,
             status: r.status,
           }));
-          const seen = new Set(mapped.map(m => m.id));
-          allNotices = [...mapped, ...allNotices.filter(n => !seen.has(n.id))];
+          allNotices = mapped;
         }
       }
     } catch {}
