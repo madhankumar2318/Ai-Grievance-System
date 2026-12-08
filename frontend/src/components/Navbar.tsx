@@ -86,14 +86,26 @@ function NavbarContent() {
                     unread: false,
                 });
                 if (isMounted) {
-                    setNotifications(notifs);
-                    setHasUnread(unreadFound);
+                    const readKey = user?.email ? `read_notif_ids_${user.email.toLowerCase().trim()}` : "";
+                    let readSet = new Set<string>();
+                    if (readKey && typeof window !== "undefined") {
+                        try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                    }
+                    const applied = notifs.map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
+                    setNotifications(applied);
+                    setHasUnread(applied.some(n => n.unread));
                 }
                 try {
                     const cRes = await getCitizenNotificationsServerAction();
                     if (isMounted && cRes.success && cRes.notifications.length > 0) {
-                        setNotifications([...cRes.notifications, ...notifs]);
-                        setHasUnread(true);
+                        const readKey = user?.email ? `read_notif_ids_${user.email.toLowerCase().trim()}` : "";
+                        let readSet = new Set<string>();
+                        if (readKey && typeof window !== "undefined") {
+                            try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                        }
+                        const combined = [...cRes.notifications, ...notifs].map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
+                        setNotifications(combined);
+                        setHasUnread(combined.some(n => n.unread));
                     }
                 } catch {}
             } else if (user.role === "authority") {
@@ -161,9 +173,14 @@ function NavbarContent() {
                             } catch {}
                         }
 
-                        const combined = [...serverNotifs, ...baseNotifs];
+                        const readKey = user?.email ? `read_notif_ids_${user.email.toLowerCase().trim()}` : "";
+                        let readSet = new Set<string>();
+                        if (readKey && typeof window !== "undefined") {
+                            try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                        }
+                        const combined = [...serverNotifs, ...baseNotifs].map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
                         setNotifications(combined);
-                        setHasUnread(res.hasUnread || serverNotifs.some(n => n.unread));
+                        setHasUnread(combined.some(n => n.unread));
                     }
                 } catch (err) {
                     console.error("Error loading live officer notifications:", err);
@@ -182,14 +199,26 @@ function NavbarContent() {
                     unread: true,
                 });
                 if (isMounted) {
-                    setNotifications(notifs);
-                    setHasUnread(true);
+                    const readKey = user?.email ? `read_notif_ids_${user.email.toLowerCase().trim()}` : "";
+                    let readSet = new Set<string>();
+                    if (readKey && typeof window !== "undefined") {
+                        try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                    }
+                    const applied = notifs.map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
+                    setNotifications(applied);
+                    setHasUnread(applied.some(n => n.unread));
                 }
                 try {
                     const chiefRes = await getOfficerNotificationsServerAction();
                     if (isMounted && chiefRes.success && chiefRes.notifications.length > 0) {
-                        setNotifications([...chiefRes.notifications, ...notifs]);
-                        setHasUnread(true);
+                        const readKey = user?.email ? `read_notif_ids_${user.email.toLowerCase().trim()}` : "";
+                        let readSet = new Set<string>();
+                        if (readKey && typeof window !== "undefined") {
+                            try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                        }
+                        const combined = [...chiefRes.notifications, ...notifs].map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
+                        setNotifications(combined);
+                        setHasUnread(combined.some(n => n.unread));
                     }
                 } catch {}
             }
@@ -415,7 +444,13 @@ function NavbarContent() {
                                                     setNotifications(prev => prev.map(n => ({ ...n, unread: false })));
                                                     if (typeof window !== "undefined" && user?.email) {
                                                         try {
-                                                            const officerKey = `officer_notifications_${user.email.toLowerCase().trim()}`;
+                                                            const emailKey = user.email.toLowerCase().trim();
+                                                            const readKey = `read_notif_ids_${emailKey}`;
+                                                            const existingIds: string[] = JSON.parse(localStorage.getItem(readKey) || "[]");
+                                                            const mergedIds = Array.from(new Set([...existingIds, ...notifications.map(n => n.id)]));
+                                                            localStorage.setItem(readKey, JSON.stringify(mergedIds));
+
+                                                            const officerKey = `officer_notifications_${emailKey}`;
                                                             const cached = JSON.parse(localStorage.getItem(officerKey) || "[]");
                                                             const updated = cached.map((n: any) => ({ ...n, unread: false }));
                                                             localStorage.setItem(officerKey, JSON.stringify(updated));
