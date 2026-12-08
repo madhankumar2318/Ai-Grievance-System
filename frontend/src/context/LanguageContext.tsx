@@ -344,7 +344,7 @@ const translations: Record<Language, Translations> = {
         transfer_cancel_btn: "Cancel & Dismiss",
         // Accountability Index
         accountability_title: "District Department Accountability Index",
-        accountability_command_badge: "District Magistrate Command",
+        accountability_command_badge: "District Collector Command",
         accountability_subtitle: "Live resolution velocity & executive compliance tracking across all 5 municipal wings. Click any row to filter complaints.",
         accountability_clearance: "District Clearance:",
         accountability_all_depts: "✓ All (5 Departments)",
@@ -767,8 +767,7 @@ export function translateRole(role: string, lang: Language): string {
         "Tahsildar (Revenue Administration)": "வட்டாட்சியர் (வருவாய் நிர்வாகம்)",
         "Zonal Revenue Officer": "மண்டல வருவாய் அதிகாரி",
         "Public Grievance Redressal Officer": "பொது மக்கள் குறைதீர்க்கும் அதிகாரி",
-        "District Collector & Magistrate": "மாவட்ட ஆட்சியர் & குற்றவியல் நடுவர்",
-        "District Magistrate / Collector": "மாவட்ட ஆட்சியர் / நடுவர்",
+        "District Collector & Magistrate": "மாவட்ட ஆட்சியர்",
         "Collector": "மாவட்ட ஆட்சியர்",
         "District Collector": "மாவட்ட ஆட்சியர்",
     };

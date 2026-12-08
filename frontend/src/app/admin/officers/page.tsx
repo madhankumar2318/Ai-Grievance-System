@@ -717,7 +717,7 @@ export default function DistrictOfficersPage() {
                             District Executive Roster Restricted
                         </h2>
                         <p style={{ color: "var(--text-muted)", maxWidth: "540px", margin: "0 auto 1.5rem", fontSize: "0.95rem" }}>
-                            The District Field Officers Duty Roster is confidential and exclusively accessible to the <strong>District Collector &amp; District Magistrate</strong> and State Chief Officers.
+                            The District Field Officers Duty Roster is confidential and exclusively accessible to the <strong>District Collector &amp; District Collector</strong> and State Chief Officers.
                         </p>
                         <Link
                             href="/admin"
@@ -1306,7 +1306,7 @@ export default function DistrictOfficersPage() {
                                                     minWidth: 0,
                                                 }}>
                                                     {/* Location */}
-                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "0.2rem", color: "var(--text-muted)", width: "100%", minWidth: 0 }}>
                                                         <span style={{ flexShrink: 0, marginLeft: "-2px" }}>📍</span>
                                                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }} title={officer.officeLocation}>
                                                             {officer.officeLocation}

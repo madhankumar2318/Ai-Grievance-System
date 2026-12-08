@@ -949,7 +949,7 @@ export async function issueCollectorDirectiveServerAction(
     directiveNote: String(directive.directiveNote || "").trim().slice(0, 800),
     priorityTarget: String(directive.priorityTarget || "24 Hours").slice(0, 120),
     officerTitle: String(session.user.authorityRole || directive.officerTitle || "District Collector").slice(0, 100),
-    officerName: String(session.user.username || directive.officerName || "District Magistrate").slice(0, 100),
+    officerName: String(session.user.username || directive.officerName || "District Collector").slice(0, 100),
     issuedAt: directive.issuedAt || new Date().toISOString(),
     deadlineHours: safeDeadlineHours,
   };

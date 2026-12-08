@@ -182,7 +182,7 @@ export default function AdminDashboard() {
                 directiveNote: directiveForm.note.trim(),
                 priorityTarget: finalTarget,
                 officerTitle: user?.authorityRole || "District Collector",
-                officerName: user?.username || "District Magistrate",
+                officerName: user?.username || "District Collector",
                 issuedAt: new Date().toISOString(),
                 deadlineHours: finalHours,
             };
@@ -1818,7 +1818,7 @@ export default function AdminDashboard() {
                                                                                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                                                     <span style={{ fontSize: "1.25rem" }}>🏛️</span>
                                                                                     <span style={{ fontWeight: "800", color: "#fbbf24", fontSize: "0.95rem" }}>
-                                                                                        District Magistrate Official Directive Order (#{directiveData.orderId})
+                                                                                        District Collector Official Directive Order (#{directiveData.orderId})
                                                                                     </span>
                                                                                 </div>
                                                                                 <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
@@ -2597,7 +2597,7 @@ export default function AdminDashboard() {
                                                             "{directiveData.directiveNote}"
                                                         </p>
                                                         <div style={{ fontSize: "0.68rem", color: "rgba(253, 230, 138, 0.75)" }}>
-                                                            Issued by {directiveData.officerName || "District Magistrate"}
+                                                            Issued by {directiveData.officerName || "District Collector"}
                                                         </div>
                                                     </div>
                                                 );
@@ -2996,7 +2996,7 @@ export default function AdminDashboard() {
                                 <span style={{ fontSize: "1.4rem" }}>🏛️</span>
                                 <div>
                                     <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: "800", color: "#fbbf24" }}>
-                                        District Magistrate Executive Directive
+                                        District Collector Executive Directive
                                     </h3>
                                     <p style={{ margin: "0.2rem 0 0", fontSize: "0.74rem", color: "rgba(253, 230, 138, 0.85)" }}>
                                         Issue priority mandate to {directingComplaint.category} Department ({directingComplaint.id})
