@@ -374,14 +374,13 @@ export default function DistrictOfficersPage() {
 
     const handleOpenTransferModal = (officer: DisplayOfficer) => {
         setSelectedOfficerForTransfer(officer);
-        // Default target to a major alternate district (e.g. Madurai)
-        setTargetDistrict("Madurai");
+        setTargetDistrict("");
         const currentDept = officer.category || "Environment";
         setTargetDepartment(currentDept);
         const roles = DEPARTMENT_ROLES_MAP[currentDept] || ["Municipal Corporation Officer"];
         setTargetRole(roles[0] || officer.designation);
-        setTargetOffice(`Madurai District Administration Office`);
-        setTransferOrderNo(`G.O. Ms. No. ${Math.floor(Math.random() * 80 + 100)}/2026`);
+        setTargetOffice("");
+        setTransferOrderNo("");
         setTransferReason("Administrative Routine Transfer / Public Interest");
         setTransferError("");
         setShowTransferModal(true);
@@ -400,6 +399,18 @@ export default function DistrictOfficersPage() {
         }
         e.preventDefault();
         if (!selectedOfficerForTransfer) return;
+        if (!targetDistrict.trim()) {
+            setTransferError("Please select a destination district.");
+            return;
+        }
+        if (!targetOffice.trim()) {
+            setTransferError("Please enter the target office / HQ.");
+            return;
+        }
+        if (!transferOrderNo.trim()) {
+            setTransferError("Please enter the Government Order (G.O.) reference number.");
+            return;
+        }
         setTransferLoading(true);
         setTransferError("");
         try {
@@ -1571,6 +1582,7 @@ export default function DistrictOfficersPage() {
                                                 color: "var(--text-main)", fontSize: "0.82rem", fontWeight: "600"
                                             }}
                                         >
+                                            <option value="">-- Select Destination District --</option>
                                             {TAMIL_NADU_DISTRICTS.map(dist => (
                                                 <option key={dist} value={dist}>{dist}</option>
                                             ))}
