@@ -1348,18 +1348,10 @@ export async function processRetirementNoticeServerAction(data: {
       return { success: false, error: "Retirement notice record not found." };
     }
 
-    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief Secretary to Government (IAS)
+    // Protocol check: A District Collector's retirement can ONLY be sanctioned by the Chief (IAS)
     const isNoticeFromCollector = (notice.authorityRole || "").toLowerCase().includes("collector") || (notice.authorityRole || "").toLowerCase().includes("magistrate");
-    if (isNoticeFromCollector) {
-      const chiefRole = (session.user.authorityRole || "").toLowerCase();
-      const isIasChief = session.user.role === "chief" && (
-        chiefRole === "" ||
-        chiefRole.includes("chief secretary") ||
-        (chiefRole.includes("ias") && !chiefRole.includes("p&ar") && !chiefRole.includes("personnel"))
-      );
-      if (!isIasChief) {
-        return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS) holds the statutory power to approve or decline a District Collector's retirement." };
-      }
+    if (isNoticeFromCollector && session.user.role !== "chief") {
+      return { success: false, error: "Constitutional Jurisdiction: Only the Chief Secretary to Government (IAS) holds the statutory power to approve or decline a District Collector's retirement." };
     }
 
     notice.status = data.decision;
