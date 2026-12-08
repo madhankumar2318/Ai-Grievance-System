@@ -148,8 +148,14 @@ function NavbarContent() {
                 ];
 
                 if (isMounted && notifs.length > 0) {
-                    setNotifications([...notifs, ...baseNotifs]);
-                    setHasUnread(unreadFound);
+                    const readKey = `read_notif_ids_${officerEmail}`;
+                    let readSet = new Set<string>();
+                    if (typeof window !== "undefined") {
+                        try { readSet = new Set(JSON.parse(localStorage.getItem(readKey) || "[]")); } catch {}
+                    }
+                    const applied = [...notifs, ...baseNotifs].map(n => readSet.has(n.id) ? { ...n, unread: false } : n);
+                    setNotifications(applied);
+                    setHasUnread(applied.some(n => n.unread));
                 }
 
                 // 2. Fetch live from server action (scans database for Collector assignments & directives)
